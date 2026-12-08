@@ -31,7 +31,7 @@ export default function KanjiDetail() {
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 p-4">
+    <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-3xl lg:py-8">
       <Card className="text-center">
         <div lang="ja" className="text-[96px] leading-none">{k.char}</div>
         <div className="mt-2 text-xl font-extrabold">{k.meanings.join(', ')}</div>

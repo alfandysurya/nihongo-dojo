@@ -8,7 +8,7 @@ export default function VocabHistory() {
   if (!history || !resolve) return <div className="p-4 text-muted">Loading…</div>;
   const rows = [...history].sort((a, b) => b.date.localeCompare(a.date));
   return (
-    <div className="mx-auto max-w-xl space-y-3 p-4">
+    <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
       <h1 className="text-2xl font-extrabold">Vocab of the day</h1>
       {rows.length === 0 && <p className="text-muted">No words yet. Your first one is on the home screen.</p>}
       {rows.map((r) => {

@@ -63,7 +63,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   return (
     <div className="space-y-3 pt-2">
       <p className="text-lg font-extrabold">New</p>
-      <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center">{body}</div>
+      <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center md:py-10">{body}</div>
     </div>
   );
 }

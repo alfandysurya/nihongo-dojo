@@ -87,14 +87,14 @@ export default function Duel() {
   const right = picked?.id === r.target.id;
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface">
-      <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
+      <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:mx-auto md:w-full md:max-w-[45rem] md:px-6 md:pt-8">
         <button type="button" aria-label="Quit" onClick={() => navigate('/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
         <div className="flex-1"><ProgressBar value={i / rounds.length} label="Duel progress" /></div>
       </header>
-      <main className="flex flex-1 flex-col px-4">
-        <p className="pt-2 text-lg font-extrabold">Which one is “{r.target.romaji}”?</p>
-        <div className="mt-auto grid grid-cols-2 gap-3 pb-4">
+      <main className="flex w-full flex-1 flex-col px-4 md:mx-auto md:max-w-2xl md:px-6">
+        <p className="pt-2 text-lg font-extrabold md:text-2xl">Which one is “{r.target.romaji}”?</p>
+        <div className="mt-auto grid grid-cols-2 gap-3 pb-4 md:my-auto md:gap-6">
           {r.options.map((k) => {
             const state = !picked ? 'border-border bg-surface' : k.id === r.target.id ? 'border-primary bg-success-bg' : k.id === picked.id ? 'border-danger bg-danger-bg' : 'border-border bg-surface';
             return (
@@ -105,10 +105,10 @@ export default function Duel() {
           })}
         </div>
       </main>
-      <footer className="space-y-3 border-t-2 border-border px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <footer className="border-t-2 border-border px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pt-5 md:pb-6"><div className="mx-auto max-w-2xl space-y-3">
         {picked ? (right ? <Banner kind="success" title="Correct!" /> : <Banner kind="error" title="Correct answer:"><span lang="ja" className="text-lg font-extrabold">{r.target.char}</span></Banner>) : null}
-        <Button block disabled={!picked} onClick={next} autoFocus={!!picked}>Continue</Button>
-      </footer>
+        <Button block className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={!picked} onClick={next} autoFocus={!!picked}>Continue</Button>
+      </div></footer>
     </div>
   );
 }

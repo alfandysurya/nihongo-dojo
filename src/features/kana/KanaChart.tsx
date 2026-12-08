@@ -26,7 +26,7 @@ export default function KanaChart() {
   const twin = sel ? content.kanaById.get(sel.twinId) : undefined;
 
   return (
-    <div className="space-y-5 p-4">
+    <div className="mx-auto max-w-xl space-y-5 p-4 md:max-w-3xl lg:max-w-5xl lg:py-8">
       <h1 className="text-2xl font-extrabold">Kana</h1>
       <div role="tablist" aria-label="Script" className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-2 p-1">
         {(['h', 'k'] as const).map((s) => (
@@ -36,9 +36,9 @@ export default function KanaChart() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
         <Link to="/kana/placement"><Button block variant="blue" tabIndex={-1}>Placement check</Button></Link>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:col-span-2">
           <Link to="/kana/speed"><Button block variant="secondary" tabIndex={-1}>Speed tap</Button></Link>
           <Link to="/kana/duel"><Button block variant="secondary" tabIndex={-1}>Look-alike duel</Button></Link>
         </div>

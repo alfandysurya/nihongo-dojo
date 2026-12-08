@@ -14,6 +14,11 @@ import { nextLesson } from '../path/unlock';
 import { accuracyByFacet, bankStats, bestStageByItem, computeCoverage, dailyXpMap, examPace, upcomingDue, weakestCards, weeklyRecap, type Acc } from './stats';
 
 const pct = (a: Acc) => (a.total ? Math.round((a.right / a.total) * 100) : null);
+// Phone order is the source order of the cards; lg+ resets it and places cards by column.
+const ORD = [
+  'order-1 lg:order-none', 'order-2 lg:order-none', 'order-3 lg:order-none', 'order-4 lg:order-none', 'order-5 lg:order-none', 'order-6 lg:order-none', 'order-7 lg:order-none',
+  'order-8 lg:order-none', 'order-9 lg:order-none', 'order-10 lg:order-none', 'order-11 lg:order-none', 'order-12 lg:order-none', 'order-13 lg:order-none',
+];
 const Title = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-base font-extrabold">{children}</h2>;
 
 export default function Dashboard() {
@@ -89,11 +94,12 @@ export default function Dashboard() {
   const dayNames = date ? upcoming.map((_, i) => (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : addDays(date, i).slice(5))) : [];
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 p-4">
-      {saved && <div role="status" className="rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold">🔥 Streak saved! A freeze covered your missed day.</div>}
+    <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:px-2 lg:py-8">
+      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+      {saved && <div role="status" className={`${ORD[0]} rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold`}>🔥 Streak saved! A freeze covered your missed day.</div>}
 
       {nothingYet && (
-        <Card className="border-primary text-center">
+        <Card className={`${ORD[1]} border-primary text-center`}>
           <h2 className="text-xl font-extrabold">Welcome to Nihongo Dojo</h2>
           <p className="my-2 text-muted">Already know some kana? Take a quick placement check. Otherwise start from <span lang="ja">あ</span>.</p>
           <div className="grid gap-2">
@@ -104,7 +110,7 @@ export default function Dashboard() {
       )}
 
       {recapOpen && recap && (
-        <Card className="border-blue">
+        <Card className={`${ORD[2]} border-blue`}>
           <div className="flex items-start justify-between">
             <Title>Last week ({recap.week})</Title>
             <button className="text-sm font-bold text-muted" onClick={() => setRecapOpen(false)} aria-label="Dismiss recap">✕</button>
@@ -118,8 +124,8 @@ export default function Dashboard() {
         </Card>
       )}
 
-      <Card>
-        <div className="flex items-center gap-4">
+      <Card className={ORD[3]}>
+        <div className="flex items-center gap-4 lg:gap-6">
           <ProgressRing value={goalRatio} size={84} color={today?.goalMet ? 'var(--color-warning)' : 'var(--color-primary)'}>
             <span aria-label={`${today?.xp ?? 0} of ${today?.goal ?? 0} XP`}>{today?.xp ?? 0}/{today?.goal ?? settings.goal}</span>
           </ProgressRing>
@@ -128,7 +134,7 @@ export default function Dashboard() {
             <div className="text-sm text-muted">Streak <b className="text-text">🔥 {today?.streak ?? 0}</b> {today?.streak === 1 ? 'day' : 'days'}</div>
           </div>
         </div>
-        <div className="mt-4 grid gap-2">
+        <div className="mt-4 grid gap-2 lg:grid-cols-2">
           <Button block disabled={due === 0} onClick={() => navigate('/review')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
           {next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
@@ -139,11 +145,11 @@ export default function Dashboard() {
         {due > 100 && <p className="mt-2 text-center text-sm font-bold text-danger">Lots of reviews waiting. Clear some before new lessons.</p>}
       </Card>
 
-      <VocabOfDayCard />
+      <div className={ORD[4]}><VocabOfDayCard /></div>
 
-      <Card>
+      <Card className={ORD[5]}>
         <Title>Coverage</Title>
-        <div className="space-y-2">
+        <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-3 lg:space-y-0">
           {coverage.map((c) => (
             <div key={c.key}>
               <div className="mb-1 flex justify-between text-sm"><span className="font-bold">{c.label}</span><span className="text-muted">{c.learned}/{c.total} ({c.total ? Math.round((c.learned / c.total) * 100) : 0}%)</span></div>
@@ -157,17 +163,26 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <Card>
+      <Card className={ORD[6]}>
         <Title>Activity</Title>
         {date && <Heatmap values={xpMap} endDate={date} goal={settings.goal} />}
       </Card>
 
-      <Card>
+      <Card className={ORD[7]}>
         <Title>XP, last 30 days</Title>
         <BarChart data={bars} goal={settings.goal} label="XP per day, last 30 days" unit=" XP" />
       </Card>
 
-      <Card>
+      <Card className={ORD[11]}>
+        <div className="flex items-center justify-between"><Title>My bank</Title><Link to="/bank" className="text-sm font-bold text-blue">Open</Link></div>
+        <div className="grid grid-cols-3 text-center">
+          <Stat n={bstats.items} label="Items" /><Stat n={bstats.learned} label="Learned" /><Stat n={bstats.due} label="Due" />
+        </div>
+      </Card>
+      </div>
+
+      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+      <Card className={ORD[8]}>
         <Title>Accuracy</Title>
         <div className="grid grid-cols-2 gap-3 text-center">
           {([['Meaning', 'meaning'], ['Reading', 'reading']] as const).map(([label, k]) => (
@@ -180,7 +195,7 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      <Card>
+      <Card className={ORD[9]}>
         <Title>Weakest items</Title>
         {weak.length === 0 ? <p className="text-sm text-muted">No misses in the last 30 days.</p> : (
           <>
@@ -199,7 +214,7 @@ export default function Dashboard() {
         )}
       </Card>
 
-      <Card>
+      <Card className={ORD[10]}>
         <Title>Upcoming reviews</Title>
         <div className="flex h-24 items-end gap-1" role="img" aria-label={`Reviews due over the next 7 days: ${upcoming.join(', ')}`}>
           {upcoming.map((n, i) => (
@@ -212,15 +227,8 @@ export default function Dashboard() {
         <div className="mt-1 flex gap-1 text-center text-[10px] text-muted">{dayNames.map((d, i) => <span key={i} className="flex-1">{d}</span>)}</div>
       </Card>
 
-      <Card>
-        <div className="flex items-center justify-between"><Title>My bank</Title><Link to="/bank" className="text-sm font-bold text-blue">Open</Link></div>
-        <div className="grid grid-cols-3 text-center">
-          <Stat n={bstats.items} label="Items" /><Stat n={bstats.learned} label="Learned" /><Stat n={bstats.due} label="Due" />
-        </div>
-      </Card>
-
       {settings.examDate && pace && (
-        <Card>
+        <Card className={ORD[12]}>
           <Title>Exam countdown</Title>
           {pace.daysLeft < 0 ? <p className="text-sm text-muted">The exam date has passed. Update it in Settings.</p> : (
             <>
@@ -232,6 +240,7 @@ export default function Dashboard() {
           )}
         </Card>
       )}
+      </div>
     </div>
   );
 }

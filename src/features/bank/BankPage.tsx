@@ -49,12 +49,12 @@ export default function BankPage() {
   const sel = 'min-h-10 rounded-xl border-2 border-border bg-surface px-2 text-sm font-bold';
 
   return (
-    <div className="mx-auto max-w-xl space-y-3 p-4">
+    <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:max-w-5xl lg:py-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-extrabold">My bank</h1>
         <span className="text-sm text-muted">{entries.length} items</span>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 md:max-w-md">
         <Link to="/bank/new" className="rounded-xl border-2 border-b-4 border-primary-dark bg-primary p-2 text-center text-sm font-extrabold uppercase text-white">Add</Link>
         <Link to="/bank/import" className="rounded-xl border-2 border-b-4 border-border p-2 text-center text-sm font-extrabold uppercase">Import</Link>
         <button className="rounded-xl border-2 border-b-4 border-border p-2 text-sm font-extrabold uppercase" onClick={async () => downloadBlob(await exportBankCsv(), 'my-bank.csv')}>Export</button>
@@ -82,9 +82,9 @@ export default function BankPage() {
       ) : shown.length === 0 ? (
         <p className="text-center text-muted">Nothing matches.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
           {shown.map(({ row, meaning, reading }) => (
-            <li key={row.id}>
+            <li key={row.id} className="min-w-0">
               <Link to={`/bank/${encodeURIComponent(row.id)}`}>
                 <Card className="flex items-center gap-3">
                   <div lang="ja" className="min-w-14 text-center text-3xl">{row.written}</div>

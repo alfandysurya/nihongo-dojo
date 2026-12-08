@@ -83,8 +83,8 @@ export default function SettingsPage() {
   const closeReset = () => { setResetOpen(false); setTyped(''); };
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 p-4">
-      <h1 className="text-2xl font-extrabold">Settings</h1>
+    <div className="mx-auto grid max-w-xl gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:py-8">
+      <h1 className="text-2xl font-extrabold lg:col-span-2">Settings</h1>
       <Account />
 
       <Card>

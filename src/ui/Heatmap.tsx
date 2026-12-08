@@ -60,7 +60,7 @@ export function Heatmap({ values, endDate, days = 365, goal = 20, label = 'Daily
   }
   return (
     <div ref={ref} className="overflow-x-auto">
-      <svg role="img" aria-label={label} width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <svg role="img" aria-label={label} width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="md:h-auto md:w-full md:min-w-[520px]">
         {cells}
       </svg>
     </div>

@@ -125,7 +125,7 @@ export default function PathMap() {
   const due = today?.due ?? 0;
 
   return (
-    <div className="mx-auto max-w-xl p-4">
+    <div className="mx-auto max-w-xl p-4 md:max-w-2xl lg:max-w-3xl lg:py-8">
       {due > 100 && (
         <Link to="/review" className="mb-4 block rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 font-extrabold">
           Review first: {due} reviews are waiting. New lessons can wait.
