@@ -1,0 +1,57 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppShell } from './features/shell/AppShell';
+
+// Route-level code splitting. Each feature folder owns its screens.
+const Dashboard = lazy(() => import('./features/dashboard/Dashboard'));
+const PathMap = lazy(() => import('./features/path/PathMap'));
+const LessonPage = lazy(() => import('./features/lesson/LessonPage'));
+const LevelTestPage = lazy(() => import('./features/lesson/LevelTestPage'));
+const MiniLessonPage = lazy(() => import('./features/lesson/MiniLessonPage'));
+const ReviewPage = lazy(() => import('./features/review/ReviewPage'));
+const KanaChart = lazy(() => import('./features/kana/KanaChart'));
+const Placement = lazy(() => import('./features/kana/Placement'));
+const SpeedTap = lazy(() => import('./features/kana/SpeedTap'));
+const Duel = lazy(() => import('./features/kana/Duel'));
+const KanjiDetail = lazy(() => import('./features/detail/KanjiDetail'));
+const WordDetail = lazy(() => import('./features/detail/WordDetail'));
+const VocabHistory = lazy(() => import('./features/vocab/VocabHistory'));
+const BankPage = lazy(() => import('./features/bank/BankPage'));
+const BankForm = lazy(() => import('./features/bank/BankForm'));
+const BankImport = lazy(() => import('./features/bank/BankImport'));
+const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
+const AchievementsPage = lazy(() => import('./features/achievements/AchievementsPage'));
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div className="grid h-full place-items-center text-muted">Loading…</div>}>
+        <Routes>
+          {/* Full-screen study flows (no nav) */}
+          <Route path="/lesson/:id" element={<LessonPage />} />
+          <Route path="/level-test/:level" element={<LevelTestPage />} />
+          <Route path="/mini/:itemId" element={<MiniLessonPage />} />
+          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/kana/placement" element={<Placement />} />
+          <Route path="/kana/speed" element={<SpeedTap />} />
+          <Route path="/kana/duel" element={<Duel />} />
+          {/* Screens with header and bottom nav */}
+          <Route element={<AppShell />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/learn" element={<PathMap />} />
+            <Route path="/kana" element={<KanaChart />} />
+            <Route path="/kanji/:char" element={<KanjiDetail />} />
+            <Route path="/word/:id" element={<WordDetail />} />
+            <Route path="/vocab-of-day" element={<VocabHistory />} />
+            <Route path="/bank" element={<BankPage />} />
+            <Route path="/bank/new" element={<BankForm />} />
+            <Route path="/bank/import" element={<BankImport />} />
+            <Route path="/bank/:id" element={<BankForm />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}

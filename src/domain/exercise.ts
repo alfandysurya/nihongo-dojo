@@ -1,0 +1,41 @@
+// Exercises produced by the session builder and rendered by the lesson player.
+// Each type maps to one component in features/lesson/exercises (exerciseRegistry), so grammar types plug in later.
+import type { Furi } from '../content/types';
+import type { Facet } from './model';
+
+export interface Prompt {
+  text: string;
+  lang: 'ja' | 'en' | 'romaji';
+  furigana?: Furi[]; // shown when shouldShowFurigana says so
+  hint?: string; // e.g. 'suffix', 'katakana', 'reading', 'meaning'
+}
+
+interface Base {
+  key: string; // unique within a session
+  cardId: string | null; // null for intro/match
+  itemId: string;
+  facet: Facet | null;
+}
+
+export type Exercise =
+  | (Base & { type: 'intro' })
+  /** Pick one of 4 options. */
+  | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number })
+  /** Type a reading in romaji (auto kana). script picks hiragana/katakana IME. */
+  | (Base & { type: 'reading'; prompt: Prompt; script: 'h' | 'k'; accepted: string[]; other: string[] })
+  /** Type an English meaning. */
+  | (Base & { type: 'meaning'; prompt: Prompt; accepted: string[] })
+  /** Kana -> type romaji. */
+  | (Base & { type: 'romaji'; prompt: Prompt })
+  /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
+  | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
+
+export type ExerciseType = Exercise['type'];
+
+/** Result reported by an exercise component back to the player. */
+export interface ExerciseResult {
+  correct: boolean;
+  soft?: 'soft-other' | 'soft-near'; // soft: no penalty, one retry
+  given: string;
+  expected: string;
+}
