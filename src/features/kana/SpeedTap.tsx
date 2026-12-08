@@ -16,7 +16,7 @@ function makeQuestion(pool: Kana[], rng: () => number): Q {
   const kana = pool[Math.floor(rng() * pool.length)]!;
   const toRomaji = rng() < 0.5;
   const text = (k: Kana) => (toRomaji ? k.romaji : k.char);
-  const others = shuffle(pool.filter((k) => text(k) !== text(kana) && k.script === kana.script), rng);
+  const others = shuffle(pool.filter((k) => k.romaji !== kana.romaji && k.script === kana.script), rng);
   const seen = new Set([text(kana)]);
   const picks: string[] = [];
   for (const k of others) {
