@@ -1,0 +1,278 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import type { Exercise, ExerciseResult } from '../../domain/exercise';
+import { ACHIEVEMENTS } from '../../domain/achievements';
+import { countCombos } from '../../domain/xp';
+import type { AnswerInput } from '../../data/repo';
+import { Banner } from '../../ui/Banner';
+import { Button } from '../../ui/Button';
+import { Modal } from '../../ui/Modal';
+import { ProgressBar } from '../../ui/Progress';
+import { useToast } from '../../ui/Toast';
+import { exerciseRegistry } from './exerciseRegistry';
+import type { ExerciseEnv, ExerciseHandle, ExerciseViewProps } from './exercises/types';
+
+export interface SessionStats {
+  total: number; // first-try counted answers
+  right: number;
+  accuracy: number; // 0..1 (1 when nothing was graded)
+  perfect: boolean;
+  combos: number;
+  answers: AnswerInput[];
+}
+
+export interface FinishInfo {
+  xp?: number;
+  newAchievements?: string[];
+  passed?: boolean;
+  title?: string;
+  extra?: ReactNode;
+}
+
+export interface SessionPlayerProps {
+  exercises: Exercise[];
+  env: ExerciseEnv;
+  /** Fires once per card per session, on its first (graded) answer. */
+  onAnswer?: (ex: Exercise, r: ExerciseResult, ms: number) => void;
+  /** Called when the last exercise is done; may save data. Its result fills the summary. */
+  onFinish: (stats: SessionStats) => Promise<FinishInfo | void> | FinishInfo | void;
+  onQuit: () => void;
+  onContinue: () => void;
+  continueLabel?: string;
+  summaryTitle?: string;
+  /** Live note under the summary stats (review: "N more due"). */
+  summaryNote?: ReactNode;
+  headerRight?: ReactNode;
+  /** Re-ask missed exercises once at the end (default true). */
+  requeueMissed?: boolean;
+}
+
+type Phase = 'question' | 'feedback' | 'soft' | 'summary';
+const REQUEUE_SUFFIX = '~r';
+const SOFT_TEXT = { 'soft-other': 'That is another reading of this kanji, but we want the one used here.', 'soft-near': 'Almost: check the long vowel or double consonant.' } as const;
+const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
+const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
+
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true }: SessionPlayerProps) {
+  const [queue, setQueue] = useState<Exercise[]>(exercises);
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<Phase>('question');
+  const [attempt, setAttempt] = useState(0);
+  const [last, setLast] = useState<ExerciseResult | null>(null);
+  const [canCheck, setCanCheck] = useState(false);
+  const [confirmQuit, setConfirmQuit] = useState(false);
+  const [info, setInfo] = useState<FinishInfo | null>(null);
+  const [stats, setStats] = useState<SessionStats | null>(null);
+  const [finishError, setFinishError] = useState(false);
+  const { show: showToast, node: toastNode } = useToast();
+
+  const handle = useRef<ExerciseHandle | null>(null);
+  const counted = useRef(new Set<string>());
+  const firstTry = useRef<boolean[]>([]);
+  const answers = useRef<AnswerInput[]>([]);
+  const softUsed = useRef(false);
+  const startedAt = useRef(Date.now());
+  const phaseRef = useRef<Phase>('question');
+  phaseRef.current = phase;
+
+  const ex = queue[index];
+
+  const finish = useCallback(async () => {
+    const ft = firstTry.current;
+    const right = ft.filter(Boolean).length;
+    const s: SessionStats = { total: ft.length, right, accuracy: ft.length ? right / ft.length : 1, perfect: ft.length > 0 && right === ft.length, combos: countCombos(ft), answers: answers.current };
+    setStats(s);
+    setPhase('summary');
+    try {
+      setInfo((await onFinish(s)) ?? {});
+    } catch {
+      setFinishError(true);
+      setInfo({});
+    }
+  }, [onFinish]);
+
+  const next = useCallback(() => {
+    if (index + 1 < queue.length) {
+      setIndex(index + 1);
+      setPhase('question');
+      setAttempt(0);
+      setLast(null);
+      setCanCheck(false);
+      softUsed.current = false;
+      startedAt.current = Date.now();
+    } else {
+      void finish();
+    }
+  }, [index, queue.length, finish]);
+
+  const handleResult = useCallback(
+    (r0: ExerciseResult) => {
+      if (!ex) return;
+      if (ex.type === 'intro' || ex.type === 'match') {
+        next();
+        return;
+      }
+      let r = r0;
+      if (r.soft && !softUsed.current && !r.correct) {
+        softUsed.current = true;
+        setLast(r);
+        setPhase('soft');
+        return;
+      }
+      if (r.soft) r = { ...r, soft: undefined };
+      const isRequeue = ex.key.endsWith(REQUEUE_SUFFIX);
+      if (ex.cardId && !isRequeue) {
+        // Accuracy, perfect and combos count every first-try exercise answer.
+        firstTry.current.push(r.correct);
+        const ms = Date.now() - startedAt.current;
+        // Only the first answer per card per session is logged and may change its SRS stage.
+        if (!counted.current.has(ex.cardId)) {
+          counted.current.add(ex.cardId);
+          answers.current.push({ cardId: ex.cardId, correct: r.correct, given: r.given, expected: r.expected, ms });
+          onAnswer?.(ex, r, ms);
+        }
+        if (r.correct) {
+          let run = 0;
+          for (let i = firstTry.current.length - 1; i >= 0 && firstTry.current[i]; i--) run++;
+          if (run % 5 === 0) showToast(`${run} in a row! +2 XP`);
+        }
+      }
+      if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
+      setLast(r);
+      setPhase('feedback');
+    },
+    [ex, next, onAnswer, requeueMissed, showToast],
+  );
+
+  const primary = useCallback(() => {
+    const p = phaseRef.current;
+    if (p === 'question') handle.current?.check();
+    else if (p === 'soft') {
+      setAttempt((a) => a + 1);
+      setPhase('question');
+      setLast(null);
+      setCanCheck(false);
+    } else if (p === 'feedback') next();
+  }, [next]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat || e.defaultPrevented || confirmQuit) return;
+      const p = phaseRef.current;
+      if (p === 'summary') return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'BUTTON' || t.tagName === 'A')) return; // native activation
+      if (p === 'question' && t?.tagName === 'INPUT') return; // the input handles it
+      e.preventDefault();
+      primary();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [primary, confirmQuit]);
+
+  const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
+
+  if (phase === 'summary') {
+    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} />;
+  }
+  if (!ex || !View) return null;
+
+  const isIntro = ex.type === 'intro';
+  const isMatch = ex.type === 'match';
+  const progress = index / queue.length;
+  const expectedText = last?.expected ?? '';
+  const buttonLabel = phase === 'question' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
+
+  return (
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface">
+      <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <button type="button" aria-label="Quit session" onClick={() => setConfirmQuit(true)} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
+          ✕
+        </button>
+        <div className="flex-1">
+          <ProgressBar value={progress} label="Session progress" />
+        </div>
+        {headerRight ? <div className="text-sm font-extrabold text-muted">{headerRight}</div> : null}
+      </header>
+
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
+        <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+      </main>
+
+      {!isMatch ? (
+        <footer className="space-y-3 border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {phase === 'feedback' && last ? (
+            last.correct ? (
+              <Banner kind="success" title={CHEERS[index % CHEERS.length]} />
+            ) : (
+              <Banner kind="error" title="Correct answer:">
+                <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
+              </Banner>
+            )
+          ) : null}
+          {phase === 'soft' && last?.soft ? <Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner> : null}
+          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} disabled={phase === 'question' && !canCheck} onClick={primary}>
+            {buttonLabel}
+          </Button>
+        </footer>
+      ) : (
+        <div className="pb-[max(1rem,env(safe-area-inset-bottom))]" />
+      )}
+
+      {toastNode}
+      <Modal
+        open={confirmQuit}
+        title="Quit this session?"
+        onClose={() => setConfirmQuit(false)}
+        actions={
+          <>
+            <Button block onClick={() => setConfirmQuit(false)}>Keep going</Button>
+            <Button block variant="danger" onClick={onQuit}>Quit</Button>
+          </>
+        }
+      >
+        Your progress in this session will be lost.
+      </Modal>
+    </div>
+  );
+}
+
+function Summary({ stats, info, error, title, note, continueLabel, onContinue }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void }) {
+  const pct = stats ? Math.round(stats.accuracy * 100) : 0;
+  const heading = info?.title ?? title ?? 'Session complete!';
+  return (
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+      <main className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto text-center">
+        <div className="text-6xl" aria-hidden>{info?.passed === false ? '💪' : '🎉'}</div>
+        <h1 className="text-3xl font-extrabold">{heading}</h1>
+        {!info ? <p className="font-bold text-muted">Saving…</p> : null}
+        {error ? <Banner kind="error" title="Could not save your progress" /> : null}
+        {stats?.perfect ? <span className="rounded-full bg-warning px-4 py-1 text-base font-extrabold text-text">⭐ Perfect!</span> : null}
+        <div className="grid w-full grid-cols-2 gap-3">
+          {info?.xp !== undefined ? (
+            <div className="rounded-2xl border-2 border-warning-dark bg-warning/20 p-3">
+              <div className="text-xs font-extrabold uppercase text-warning-dark">XP earned</div>
+              <div className="text-3xl font-extrabold">+{info.xp}</div>
+            </div>
+          ) : null}
+          <div className="rounded-2xl border-2 border-primary bg-success-bg p-3">
+            <div className="text-xs font-extrabold uppercase text-primary-text">Accuracy</div>
+            <div className="text-3xl font-extrabold">{pct}%</div>
+          </div>
+        </div>
+        {stats && stats.combos > 0 ? <p className="font-bold text-secondary-dark">{stats.combos} combo bonus{stats.combos > 1 ? 'es' : ''}</p> : null}
+        {info?.passed !== undefined ? <Banner kind={info.passed ? 'success' : 'info'} title={info.passed ? 'Level test passed!' : 'Not quite yet: you need 80% to pass.'} /> : null}
+        {info?.newAchievements?.length ? (
+          <div className="w-full space-y-2">
+            {info.newAchievements.map((id) => {
+              const a = ACHIEVEMENTS.find((x) => x.id === id);
+              return <Banner key={id} kind="info" title={`${a?.icon ?? '🏆'} ${a?.title ?? id}`}>{a?.description ?? 'New achievement unlocked'}</Banner>;
+            })}
+          </div>
+        ) : null}
+        {info?.extra}
+        {note ? <p className="font-bold text-muted">{note}</p> : null}
+      </main>
+      <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
+    </div>
+  );
+}

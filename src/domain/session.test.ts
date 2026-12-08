@@ -1,0 +1,236 @@
+import { describe, expect, it } from 'vitest';
+import type { Kana, Kanji, Lesson, Word } from '../content/types';
+import type { Exercise } from './exercise';
+import { gradeMeaning, normMeaning, normReading } from './grading';
+import type { Item } from './model';
+import { makeRng } from './rng';
+import { ladder } from './srs';
+import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, facetsFor, type SessionContext } from './session';
+
+const kanaRows: [string, string, string[], string[]][] = [
+  ['あ', 'a', [], []], ['い', 'i', [], []], ['う', 'u', [], []], ['え', 'e', [], []], ['お', 'o', [], []],
+  ['か', 'ka', [], []], ['し', 'shi', ['si'], ['kana:k:tsu']], ['つ', 'tsu', ['tu'], []], ['ち', 'chi', ['ti'], ['kana:h:sa']], ['さ', 'sa', [], ['kana:h:chi']],
+];
+const kana: Kana[] = [];
+for (const [c, r, alt, look] of kanaRows) {
+  kana.push({ id: `kana:h:${r}`, char: c, script: 'h', romaji: r, alt, group: 'basic', row: 'a', col: 0, twinId: `kana:k:${r}`, lookAlikes: look.map((x) => x.replace('kana:k:tsu', 'kana:h:tsu')) });
+}
+const kata = ['ア', 'イ', 'ウ'].map((c, i): Kana => ({ id: `kana:k:${'aiu'[i]}`, char: c, script: 'k', romaji: 'aiu'[i], alt: [], group: 'basic', row: 'a', col: i, twinId: `kana:h:${'aiu'[i]}`, lookAlikes: [] }));
+
+const kj = (char: string, meanings: string[], on: string[], kun: string[], quiz: string[]): Kanji => ({
+  id: `kanji:${char}`, char, level: 'n5', meanings, primaryMeaning: meanings[0], on, kun, quizReadings: quiz, strokes: 4, freq: 1, wordIds: [],
+});
+const kanji: Kanji[] = [
+  kj('日', ['day', 'sun'], ['ニチ', 'ジツ'], ['ひ', 'か'], ['にち', 'ひ']),
+  kj('月', ['month', 'moon'], ['ゲツ', 'ガツ'], ['つき'], ['げつ', 'つき']),
+  kj('火', ['fire'], ['カ'], ['ひ'], ['か', 'ひ']),
+  kj('水', ['water'], ['スイ'], ['みず'], ['すい', 'みず']),
+  kj('木', ['tree', 'wood'], ['モク', 'ボク'], ['き'], ['もく', 'き']),
+  kj('金', ['gold', 'money'], ['キン'], ['かね'], ['きん', 'かね']),
+  kj('土', ['earth'], ['ド'], ['つち'], ['ど', 'つち']),
+  kj('食', ['eat'], ['ショク'], ['た.べる'], ['しょく', 'た']),
+];
+const wd = (n: number, written: string, reading: string, meanings: string[], over: Partial<Word> = {}): Word => ({
+  id: `word:${n}`, level: 'n5', written, reading, forms: [written], readings: [reading], meaning: meanings.join('; '), meanings,
+  kanaOnly: false, affix: '', kanjiIds: [], furigana: [[written, reading]], theme: 't', ...over,
+});
+const words: Word[] = [
+  wd(1, '食べる', 'たべる', ['to eat']),
+  wd(2, '水', 'みず', ['water']),
+  wd(3, '犬', 'いぬ', ['dog']),
+  wd(4, '猫', 'ねこ', ['cat']),
+  wd(5, 'コーヒー', 'コーヒー', ['coffee'], { kanaOnly: true, furigana: [['コーヒー']] }),
+  wd(6, 'さん', 'さん', ['Mr.; Ms.'], { kanaOnly: true, affix: 'suffix', furigana: [['さん']] }),
+  wd(7, '山', 'やま', ['mountain']),
+  wd(8, '川', 'かわ', ['river']),
+  wd(9, '車', 'くるま', ['car']),
+  wd(10, '本', 'ほん', ['book']),
+  wd(11, '日', 'ひ', ['day']),
+];
+const items: Item[] = [
+  ...kana.map((d): Item => ({ kind: 'kana', id: d.id, data: d })),
+  ...kata.map((d): Item => ({ kind: 'kana', id: d.id, data: d })),
+  ...kanji.map((d): Item => ({ kind: 'kanji', id: d.id, data: d })),
+  ...words.map((d): Item => ({ kind: 'word', id: d.id, data: d })),
+];
+const byId = new Map(items.map((i) => [i.id, i]));
+const ctx: SessionContext = {
+  getItem: (id) => byId.get(id),
+  pool: (item) => items.filter((i) => i.kind === item.kind),
+};
+const lesson = (kind: Lesson['kind'], ids: string[], newIds = ids): Lesson => ({ id: 'lesson:n5:0001', kind, title: 't', skillId: 's', newItemIds: newIds, itemIds: ids });
+
+/** Checks every choice exercise: the answer is in range, options unique and no distractor is also right. */
+function validate(exs: Exercise[]) {
+  const keys = new Set<string>();
+  for (const ex of exs) {
+    expect(keys.has(ex.key)).toBe(false);
+    keys.add(ex.key);
+    const item = byId.get(ex.itemId)!;
+    expect(item).toBeTruthy();
+    if (ex.type === 'choice') {
+      expect(ex.options.length).toBeGreaterThanOrEqual(2);
+      expect(ex.options.length).toBeLessThanOrEqual(4);
+      expect(ex.answer).toBeGreaterThanOrEqual(0);
+      expect(ex.answer).toBeLessThan(ex.options.length);
+      const norm = (s: string) => (ex.optionLang === 'en' ? normMeaning(s) : normReading(s));
+      expect(new Set(ex.options.map(norm)).size).toBe(ex.options.length);
+      ex.options.forEach((o, i) => {
+        if (i === ex.answer) return;
+        if (ex.optionLang === 'en' && item.kind !== 'kana') {
+          const mine = item.kind === 'kanji' ? item.data.meanings : item.data.meanings;
+          expect(gradeMeaning(o, mine)).toBe(false);
+        }
+        if (ex.facet === 'reading' && item.kind === 'kanji') {
+          expect([...item.data.quizReadings, ...item.data.on, ...item.data.kun].map(normReading)).not.toContain(normReading(o.replace('.', '')));
+        }
+        if (ex.facet === 'reading' && item.kind === 'word') expect(item.data.readings.map(normReading)).not.toContain(normReading(o));
+        if (item.kind === 'kana') {
+          const right = ex.optionLang === 'romaji' ? [item.data.romaji, ...item.data.alt] : [item.data.char];
+          expect(right).not.toContain(o);
+          if (ex.optionLang === 'ja') expect(ex.prompt.text).toBe(item.data.romaji);
+          const other = items.find((i) => i.kind === 'kana' && i.data.char === o);
+          if (ex.optionLang === 'ja' && other?.kind === 'kana') expect(other.data.romaji).not.toBe(item.data.romaji);
+        }
+      });
+      if (ex.optionLang === 'ja' && ex.facet === 'meaning') expect(ex.options[ex.answer]).toBe(item.kind === 'word' ? item.data.written : (item.data as Kanji).char);
+    }
+    if (ex.type === 'match') {
+      expect(ex.pairs.length).toBeGreaterThanOrEqual(2);
+      expect(ex.pairs.length).toBeLessThanOrEqual(5);
+      expect(new Set(ex.pairs.map((p) => p.right)).size).toBe(ex.pairs.length);
+      expect(ex.cardId).toBeNull();
+    }
+    if (ex.type === 'intro') expect(ex.cardId).toBeNull();
+    else if (ex.type !== 'match') expect(ex.cardId).toBe(`${ex.itemId}#${ex.facet}`);
+  }
+}
+const order = (exs: Exercise[]) => exs.map((e) => (e.type === 'intro' ? 0 : e.type === 'choice' ? 1 : e.type === 'match' ? 2 : 3));
+
+describe('facetsFor', () => {
+  it('per kind', () => {
+    expect(facetsFor(byId.get('kana:h:a')!)).toEqual(['recognize']);
+    expect(facetsFor(byId.get('kanji:日')!)).toEqual(['meaning', 'reading']);
+    expect(facetsFor(byId.get('word:1')!)).toEqual(['meaning', 'reading']);
+    expect(facetsFor(byId.get('word:5')!)).toEqual(['meaning']);
+    expect(facetsFor(byId.get('word:6')!)).toEqual(['meaning']);
+  });
+});
+
+describe('buildLesson', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    it(`kana lesson valid (seed ${seed})`, () => {
+      const ids = ['kana:h:shi', 'kana:h:chi', 'kana:h:tsu', 'kana:h:sa', 'kana:h:a'];
+      const exs = buildLesson(lesson('kana', ids), ctx, makeRng(seed));
+      validate(exs);
+      expect(exs.filter((e) => e.type === 'intro')).toHaveLength(5);
+      expect(exs.length).toBeGreaterThanOrEqual(10);
+      const o = order(exs);
+      expect(o).toEqual([...o].sort((a, b) => a - b));
+      expect(exs.some((e) => e.type === 'romaji')).toBe(true);
+      expect(exs.some((e) => e.type === 'choice' && e.optionLang === 'romaji')).toBe(true);
+      expect(exs.some((e) => e.type === 'choice' && e.optionLang === 'ja')).toBe(true);
+      // romaji -> kana never offers the twin romaji (し vs シ is excluded by script, し vs si is the same kana)
+      for (const e of exs) if (e.type === 'choice' && e.optionLang === 'romaji') expect(e.options.filter((x) => x === 'shi').length).toBeLessThanOrEqual(1);
+    });
+    it(`kanji lesson valid (seed ${seed})`, () => {
+      const ids = ['kanji:日', 'kanji:月', 'kanji:火', 'kanji:水', 'kanji:木', 'kanji:食'];
+      const exs = buildLesson(lesson('kanji', ids), ctx, makeRng(seed));
+      validate(exs);
+      expect(exs.length).toBeGreaterThanOrEqual(12);
+      const o = order(exs);
+      expect(o).toEqual([...o].sort((a, b) => a - b));
+      expect(exs.some((e) => e.type === 'reading')).toBe(true);
+      expect(exs.some((e) => e.type === 'match')).toBe(true);
+    });
+    it(`word lesson valid (seed ${seed})`, () => {
+      const ids = words.map((w) => w.id);
+      const exs = buildLesson(lesson('vocab', ids), ctx, makeRng(seed));
+      validate(exs);
+      for (const e of exs) {
+        if (e.type === 'reading') expect(['word:5', 'word:6']).not.toContain(e.itemId);
+        if (e.type === 'choice' && e.facet === 'reading') expect(['word:5', 'word:6']).not.toContain(e.itemId);
+      }
+    });
+  }
+  it('word specifics: furigana, katakana script, affix hint', () => {
+    const exs = buildLesson(lesson('vocab', ['word:1', 'word:5', 'word:6', 'word:2', 'word:3', 'word:4']), ctx, makeRng(3));
+    const meaning = exs.find((e) => e.type === 'choice' && e.itemId === 'word:1' && e.facet === 'meaning' && e.optionLang === 'en');
+    if (meaning && meaning.type === 'choice') expect(meaning.prompt.furigana).toEqual([['食べる', 'たべる']]);
+    for (const e of exs) if (e.type === 'choice' && e.itemId === 'word:6' && e.prompt.lang === 'ja') expect(e.prompt.hint).toBe('suffix');
+    const mini = buildMiniLesson(byId.get('word:6')!, ctx, makeRng(1));
+    expect(mini.some((e) => e.type === 'reading')).toBe(false);
+    const k = buildMiniLesson(byId.get('word:1')!, ctx, makeRng(1)).find((e) => e.type === 'reading');
+    expect(k && k.type === 'reading' && k.script).toBe('h');
+    const typing = buildReviewExercise({ ...ladder.introduce('word:5', 'meaning', 0, 3) }, ctx, makeRng(1));
+    expect(typing?.type).toBe('meaning');
+  });
+  it('kanji reading typing uses accepted/other readings', () => {
+    const exs = buildLesson(lesson('kanji', ['kanji:日', 'kanji:食', 'kanji:月']), ctx, makeRng(2));
+    const r = exs.find((e) => e.type === 'reading' && e.itemId === 'kanji:食');
+    expect(r).toBeTruthy();
+    const r2 = exs.find((e) => e.type === 'reading' && e.itemId === 'kanji:日');
+    if (r2 && r2.type === 'reading') expect(r2.other).toEqual(['じつ', 'か']);
+    if (r && r.type === 'reading') {
+      expect(r.accepted).toEqual(expect.arrayContaining(['しょく', 'た', 'たべる']));
+      expect(r.other).toEqual([]);
+    }
+  });
+  it('practice lessons have no intros; missing items are skipped', () => {
+    const exs = buildLesson(lesson('kana', ['kana:h:a', 'kana:h:i', 'kana:h:u', 'nope'], []), ctx, makeRng(1));
+    expect(exs.some((e) => e.type === 'intro')).toBe(false);
+    validate(exs);
+    expect(exs.length).toBeGreaterThan(0);
+  });
+  it('is deterministic for a seed', () => {
+    const l = lesson('kanji', kanji.map((k) => k.id));
+    expect(buildLesson(l, ctx, makeRng(9))).toEqual(buildLesson(l, ctx, makeRng(9)));
+  });
+  it('distractors with look-alikes first', () => {
+    let hit = 0;
+    for (let s = 1; s <= 10; s++) {
+      const exs = buildLesson(lesson('kana', ['kana:h:chi', 'kana:h:sa'], []), ctx, makeRng(s));
+      const e = exs.find((x) => x.type === 'choice' && x.itemId === 'kana:h:chi' && x.optionLang === 'ja');
+      if (e && e.type === 'choice' && e.options.includes('さ')) hit++;
+    }
+    expect(hit).toBe(10);
+  });
+});
+
+describe('buildReviewExercise', () => {
+  const card = (id: string, facet: 'recognize' | 'meaning' | 'reading', stage: 0 | 1 | 2 | 3 | 4) => ladder.introduce(id, facet, 0, stage);
+  it('kana: choice at 1, romaji typing from 2', () => {
+    expect(buildReviewExercise(card('kana:h:a', 'recognize', 1), ctx, makeRng(1))?.type).toBe('choice');
+    expect(buildReviewExercise(card('kana:h:a', 'recognize', 2), ctx, makeRng(1))?.type).toBe('romaji');
+  });
+  it('kanji reading and meaning ladders', () => {
+    expect(buildReviewExercise(card('kanji:日', 'reading', 1), ctx, makeRng(1))?.type).toBe('choice');
+    expect(buildReviewExercise(card('kanji:日', 'reading', 2), ctx, makeRng(1))?.type).toBe('reading');
+    expect(buildReviewExercise(card('kanji:日', 'meaning', 2), ctx, makeRng(1))?.type).toBe('choice');
+    expect(buildReviewExercise(card('kanji:日', 'meaning', 3), ctx, makeRng(1))?.type).toBe('meaning');
+  });
+  it('null for unknown items or absent facets', () => {
+    expect(buildReviewExercise(card('nope', 'meaning', 1), ctx, makeRng(1))).toBeNull();
+    expect(buildReviewExercise(card('word:5', 'reading', 1), ctx, makeRng(1))).toBeNull();
+  });
+});
+
+describe('buildMiniLesson / buildLevelTest', () => {
+  it('mini lesson: intro + 3 questions', () => {
+    for (const id of ['kana:h:a', 'kanji:日', 'word:1', 'word:5']) {
+      const exs = buildMiniLesson(byId.get(id)!, ctx, makeRng(4));
+      validate(exs);
+      expect(exs[0].type).toBe('intro');
+      expect(exs).toHaveLength(4);
+    }
+  });
+  it('level test: 30 valid mixed questions', () => {
+    const pool = items.filter((i) => i.kind !== 'kana');
+    const exs = buildLevelTest(pool, ctx, makeRng(5));
+    validate(exs);
+    expect(exs).toHaveLength(30);
+    expect(exs.some((e) => e.type === 'choice')).toBe(true);
+    expect(exs.some((e) => e.type === 'reading' || e.type === 'meaning')).toBe(true);
+    expect(buildLevelTest([], ctx, makeRng(1))).toEqual([]);
+  });
+});

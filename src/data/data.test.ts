@@ -1,0 +1,162 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Item } from '../domain/model';
+
+const word = (n: number) => ({
+  id: `word:${n}`, level: 'n5' as const, written: '水', reading: 'みず', forms: ['水'], readings: ['みず'], meaning: 'water', meanings: ['water'],
+  kanaOnly: false, affix: '' as const, kanjiIds: [], furigana: [], theme: '',
+});
+const kanji = { id: 'kanji:水', char: '水', level: 'n5' as const, meanings: ['water'], primaryMeaning: 'water', on: [], kun: [], quizReadings: ['みず'], strokes: 4, freq: null, wordIds: [] };
+const track = (id: 'kana' | 'n5' | 'n4', lessons: unknown[] = [], extra: object = {}) => ({ id, contentVersion: '1', units: [], skills: [], lessons, ...extra });
+const lessonA = { id: 'lesson:n5:0001', kind: 'vocab', title: 'A', skillId: 's', newItemIds: ['word:1', 'kanji:水'], itemIds: [] };
+const content = {
+  kana: track('kana', [], { kana: [] }),
+  n5: track('n5', [lessonA], { kanji: [kanji], words: [word(1), word(2)] }),
+  n4: track('n4', [], { kanji: [], words: [] }),
+};
+
+vi.mock('../content/load', () => ({
+  loadAll: async () => content,
+  buildIndex: (c: any) => ({
+    ...c,
+    wordById: new Map(c.n5.words.map((w: any) => [w.id, w])),
+    item(id: string): Item | undefined {
+      if (id === 'kanji:水') return { kind: 'kanji', id, data: kanji };
+      const w = c.n5.words.find((x: any) => x.id === id);
+      return w ? { kind: 'word', id, data: w } : undefined;
+    },
+  }),
+  useContent: () => null,
+}));
+
+import { db, SYNCED_TABLES } from './db';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards } from './repo';
+import { exportBackup, readBackup, resetProgress } from './backup';
+import { xpByDate } from './derive';
+import { previewCsv, importCsvRows, exportBankCsv } from './bankio';
+
+async function wipe() {
+  for (const t of db.tables) await t.clear();
+}
+const NOW = new Date(2026, 11, 8, 12, 0, 0).getTime();
+const result = { accuracy: 0.8, perfect: false, combos: 1, answers: [{ cardId: 'word:1#meaning', correct: true, given: 'water', expected: 'water', ms: 900 }] };
+
+beforeEach(wipe);
+
+describe('repo', () => {
+  it('writes rows and outbox entries, activity per device', async () => {
+    const dev = await getDeviceId();
+    const r = await completeLesson(lessonA as never, result, NOW);
+    expect(r.xp).toBeGreaterThan(0);
+    expect(await db.cards.count()).toBe(4); // word meaning+reading, kanji meaning+reading
+    const keys = (await db.outbox.toArray()).map((o) => `${o.table}/${o.key}`);
+    expect(keys).toContain('lessons/lesson:n5:0001');
+    expect(keys).toContain('cards/word:1#meaning');
+    expect(keys.some((k) => k.startsWith('activity/') && k.endsWith(`:${dev}`))).toBe(true);
+    expect(keys.some((k) => k.startsWith('answers/'))).toBe(true);
+    const lesson = await db.lessons.get('lesson:n5:0001');
+    expect(lesson?.updatedAt).toBeGreaterThan(0);
+  });
+
+  it('never lowers a stage and keeps earliest completedAt / best accuracy', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    const card = (await db.cards.get('word:1#meaning'))!;
+    await db.cards.put({ ...card, stage: 3 });
+    await completeLesson(lessonA as never, { ...result, accuracy: 0.5, perfect: true }, NOW + 86_400_000);
+    expect((await db.cards.get('word:1#meaning'))!.stage).toBe(3);
+    const l = (await db.lessons.get('lesson:n5:0001'))!;
+    expect(l.completedAt).toBe(NOW);
+    expect(l.accuracy).toBe(0.8);
+    expect(l.perfect).toBe(true);
+  });
+
+  it('updatedAt is at least lastServerMs + 1', async () => {
+    await getDeviceId();
+    const l = (await db.local.get('local'))!;
+    await db.local.put({ ...l, lastServerMs: Date.now() + 10_000_000 });
+    await saveSettings({ goal: 30 });
+    expect((await db.settings.get('settings'))!.updatedAt).toBeGreaterThan(Date.now() + 9_999_000);
+  });
+
+  it('recordReview logs answer and review counts; ensureCards stage 0', async () => {
+    await ensureCards(['word:2'], 0, NOW);
+    const c = (await db.cards.get('word:2#meaning'))!;
+    expect(c.stage).toBe(0);
+    await recordReview(c, { cardId: c.id, correct: true, given: 'water', expected: 'water', ms: 5 }, NOW);
+    const act = (await db.activity.toArray())[0];
+    expect(act.reviews).toBe(1);
+    expect(act.reviewsCorrect).toBe(1);
+    expect(await db.answers.count()).toBe(1);
+  });
+
+  it('bank soft delete', async () => {
+    const id = await saveBankItem({ type: 'word', written: '猫', reading: 'ねこ', meanings: ['cat'], note: '', example: '', tags: ['Anime'], source: 'manual', datasetRef: null });
+    expect((await db.bank.get(id))!.tags).toEqual(['anime']);
+    await deleteBankItem(id);
+    expect((await db.bank.get(id))!.deletedAt).not.toBeNull();
+  });
+});
+
+describe('per-day sums across devices', () => {
+  it('sums two devices rows once', () => {
+    const base = { tz: 'UTC', lessonXp: 0, reviewsCorrect: 0, reviews: 0, answered: 0, correct: 0, newItems: 0, updatedAt: 1 };
+    const rows = [
+      { ...base, id: '2026-12-08:a', date: '2026-12-08', deviceId: 'a', lessonXp: 10, reviewsCorrect: 15 },
+      { ...base, id: '2026-12-08:b', date: '2026-12-08', deviceId: 'b', lessonXp: 12, reviewsCorrect: 15 },
+    ];
+    const m = xpByDate(rows, []);
+    expect(m.get('2026-12-08')).toBe(22 + 20); // reviews capped at 20 across devices
+  });
+});
+
+describe('backup', () => {
+  it('export -> reset -> import gives identical tables', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    await saveSettings({ goal: 30 });
+    const before: Record<string, unknown[]> = {};
+    for (const t of SYNCED_TABLES) before[t] = await db.syncedTable(t).toArray();
+    const blob = await exportBackup();
+    const file = new File([await blob.text()], 'b.json');
+    await wipe();
+    const { summary, apply } = await readBackup(file);
+    expect(summary.cards).toBe(4);
+    await apply();
+    for (const t of SYNCED_TABLES) {
+      const strip = (rows: unknown[]) => rows.map((r) => ({ ...(r as object), updatedAt: 0 })).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      expect(strip(await db.syncedTable(t).toArray())).toEqual(strip(before[t]));
+    }
+    expect(await db.outbox.count()).toBeGreaterThan(0);
+  });
+
+  it('bad backup changes nothing', async () => {
+    await saveSettings({ goal: 30 });
+    await expect(readBackup(new File(['{"app":"nope"}'], 'x.json'))).rejects.toThrow();
+    await expect(readBackup(new File(['not json'], 'x.json'))).rejects.toThrow();
+    expect((await db.settings.get('settings'))!.goal).toBe(30);
+  });
+
+  it('reset empties progress but keeps settings', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    await saveSettings({ goal: 30 });
+    await resetProgress();
+    expect(await db.cards.count()).toBe(0);
+    expect((await db.settings.get('settings'))!.goal).toBe(30);
+  });
+});
+
+describe('bank csv', () => {
+  it('previews, imports and exports with BOM', async () => {
+    await saveBankItem({ type: 'word', written: '猫', reading: 'ねこ', meanings: ['cat'], note: '', example: '', tags: [], source: 'manual', datasetRef: null });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [] })));
+    const rows = await previewCsv('type,written,reading,meaning,tags\nword,猫,ねこ,cat,a\nword,犬,いぬ,dog;hound,x|Y\nword,鳥,,bird,\n');
+    expect(rows.map((r) => r.status)).toEqual(['duplicate', 'new', 'needs-reading']);
+    expect(rows[1].meanings).toEqual(['dog', 'hound']);
+    expect(rows[1].tags).toEqual(['x', 'y']);
+    expect(await importCsvRows(rows)).toBe(1);
+    const blob = await exportBankCsv();
+    const bytes = new Uint8Array(await new Promise<ArrayBuffer>((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result as ArrayBuffer); fr.readAsArrayBuffer(blob); }));
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const text = await blob.text();
+    expect(text).toContain('stage_meaning');
+    expect(text).toContain('犬');
+  });
+});

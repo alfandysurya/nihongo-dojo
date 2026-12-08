@@ -1,0 +1,41 @@
+import type { Kana } from '../content/types';
+import { STAGE_NAMES, stageColor } from './StageChip';
+
+/** Gojuon-style grid: rows by kana.row, columns by kana.col. Cells coloured by SRS stage (stage 4 = gold). */
+export function KanaGrid({ kana, stageOf, onSelect }: { kana: Kana[]; stageOf: (id: string) => number | undefined; onSelect?: (k: Kana) => void }) {
+  const rows: string[] = [];
+  const byRow = new Map<string, Kana[]>();
+  for (const k of kana) {
+    if (!byRow.has(k.row)) {
+      byRow.set(k.row, []);
+      rows.push(k.row);
+    }
+    byRow.get(k.row)!.push(k);
+  }
+  const cols = Math.max(1, ...kana.map((k) => k.col + 1));
+  return (
+    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {rows.flatMap((r) => {
+        const cells: (Kana | undefined)[] = Array.from({ length: cols }, () => undefined);
+        for (const k of byRow.get(r)!) cells[k.col] = k;
+        return cells.map((k, i) => {
+          if (!k) return <div key={`${r}-${i}`} aria-hidden />;
+          const stage = stageOf(k.id) ?? 0;
+          return (
+            <button
+              key={k.id}
+              type="button"
+              onClick={() => onSelect?.(k)}
+              aria-label={`${k.char}, ${k.romaji}, ${STAGE_NAMES[stage]}`}
+              style={{ background: stageColor(stage) }}
+              className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-black/10 text-text focus-visible:outline-3 focus-visible:outline-blue ${stage === 4 ? 'ring-2 ring-warning-dark' : ''}`}
+            >
+              <span lang="ja" className="text-2xl font-bold leading-none">{k.char}</span>
+              <span className="mt-0.5 text-[11px] font-bold opacity-70">{k.romaji}</span>
+            </button>
+          );
+        });
+      })}
+    </div>
+  );
+}

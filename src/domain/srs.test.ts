@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import type { Card, Stage } from './model';
+import { makeRng } from './rng';
+import { SRS } from './srs.config';
+import { cardId, isDue, ladder, orderDue, overdueRatio, skillStrength } from './srs';
+import { DAY_MS, startOfStudyDay } from './time';
+
+const now = new Date(2026, 11, 8, 15, 0).getTime();
+const card = (stage: Stage, over: Partial<Card> = {}): Card => ({ ...ladder.introduce('kanji:曜', 'meaning', now - 10 * DAY_MS, stage), ...over });
+
+describe('srs', () => {
+  it('introduce: stage 1 due next study day, stage 0 due now', () => {
+    const c = ladder.introduce('kana:h:a', 'recognize', now);
+    expect(c.id).toBe(cardId('kana:h:a', 'recognize'));
+    expect(c.dueAt).toBe(startOfStudyDay(now) + DAY_MS);
+    expect(ladder.introduce('x', 'meaning', now, 0).dueAt).toBe(now);
+  });
+  it('right: stage+1 and interval', () => {
+    let c = card(1);
+    c = ladder.answer(c, true, now);
+    expect(c.stage).toBe(2);
+    expect(c.dueAt).toBe(startOfStudyDay(now) + 3 * DAY_MS);
+    expect(c.correct).toBe(1);
+    expect(c.lastSeenAt).toBe(now);
+    c = ladder.answer(ladder.answer(c, true, now), true, now);
+    expect(c.stage).toBe(4);
+    expect(ladder.answer(c, true, now).stage).toBe(4);
+  });
+  it('jitter only for >= 7 days and with rng, within 10%', () => {
+    const rng = makeRng(3);
+    for (let i = 0; i < 50; i++) {
+      const c = ladder.answer(card(3), true, now, rng);
+      const d = (c.dueAt - startOfStudyDay(now)) / DAY_MS;
+      expect(d).toBeGreaterThanOrEqual(30 * 0.9 - 1e-6);
+      expect(d).toBeLessThanOrEqual(30 * 1.1 + 1e-6);
+    }
+    expect(ladder.answer(card(3), true, now).dueAt).toBe(startOfStudyDay(now) + 30 * DAY_MS);
+    expect(ladder.answer(card(1), true, now, rng).dueAt).toBe(startOfStudyDay(now) + 3 * DAY_MS);
+    const d7 = (ladder.answer(card(2), true, now, rng).dueAt - startOfStudyDay(now)) / DAY_MS;
+    expect(d7).toBeGreaterThanOrEqual(7 * 0.9 - 1e-6);
+    expect(d7).toBeLessThanOrEqual(7 * 1.1 + 1e-6);
+  });
+  it('wrong at Mastered drops to Familiar; Strong drops to Learning; never below 1', () => {
+    expect(ladder.answer(card(4), false, now).stage).toBe(2);
+    expect(ladder.answer(card(3), false, now).stage).toBe(1);
+    expect(ladder.answer(card(2), false, now).stage).toBe(1);
+    expect(ladder.answer(card(1), false, now).stage).toBe(1);
+    expect(ladder.answer(card(0), false, now).stage).toBe(1);
+    const w = ladder.answer(card(4), false, now);
+    expect(w.lapses).toBe(1);
+    expect(w.wrong).toBe(1);
+    expect(w.dueAt).toBe(startOfStudyDay(now) + DAY_MS);
+  });
+  it('raiseTo never lowers', () => {
+    expect(ladder.raiseTo(card(3), 2, now).stage).toBe(3);
+    expect(ladder.raiseTo(card(1), 2, now).stage).toBe(2);
+  });
+  it('isDue / overdueRatio', () => {
+    const c = card(2, { dueAt: now - 3 * DAY_MS });
+    expect(isDue(c, now)).toBe(true);
+    expect(isDue({ ...c, orphaned: true }, now)).toBe(false);
+    expect(isDue({ ...c, dueAt: now + 1 }, now)).toBe(false);
+    expect(overdueRatio(c, now)).toBeCloseTo(1);
+  });
+  it('orderDue: most overdue first, no back-to-back facets of one item when avoidable, limit', () => {
+    const mk = (item: string, facet: 'meaning' | 'reading', daysOver: number): Card =>
+      ({ ...ladder.introduce(item, facet, now, 2), dueAt: now - daysOver * DAY_MS });
+    const cards = [mk('a', 'meaning', 9), mk('a', 'reading', 8), mk('b', 'meaning', 2), mk('c', 'meaning', 1), mk('d', 'meaning', -1)];
+    const out = orderDue(cards, now);
+    expect(out.map((c) => c.id)).not.toContain('d#meaning');
+    expect(out.map((c) => c.id)).toEqual(['a#meaning', 'b#meaning', 'a#reading', 'c#meaning']);
+    for (let i = 1; i < out.length; i++) expect(out[i].itemId).not.toBe(out[i - 1].itemId);
+    expect(orderDue(cards, now, 2)).toHaveLength(2);
+  });
+  it('orderDue falls back when unavoidable', () => {
+    const a = { ...ladder.introduce('a', 'meaning', now, 2), dueAt: now - DAY_MS };
+    const b = { ...ladder.introduce('a', 'reading', now, 2), dueAt: now - DAY_MS };
+    expect(orderDue([a, b], now)).toHaveLength(2);
+  });
+  it('skillStrength', () => {
+    const cs = [card(4, { dueAt: now + DAY_MS }), card(4, { id: 'x#meaning', itemId: 'x', dueAt: now + DAY_MS })];
+    expect(skillStrength(cs, 2, now)).toBe(5);
+    expect(skillStrength(cs, 4, now)).toBe(3); // avg 2 -> 2.5 -> round 3
+    expect(skillStrength([], 5, now)).toBe(0);
+    const overdue = [card(4, { dueAt: now - 1 }), card(4, { id: 'y#meaning', dueAt: now + DAY_MS })];
+    expect(skillStrength(overdue, 2, now)).toBe(4); // 1 of 2 overdue is more than a third
+  });
+  it('config sanity', () => { expect(SRS.intervalDays[4]).toBe(30) });
+});

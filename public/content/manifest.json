@@ -1,0 +1,25 @@
+{
+  "contentVersion": "702d7c677b",
+  "builtAt": "2026-12-08T15:45:24.736Z",
+  "counts": {
+    "kana.hiragana": 104,
+    "kana.katakana": 104,
+    "kanji.n5": 149,
+    "kanji.n4": 216,
+    "words.n5": 718,
+    "words.n4": 668,
+    "lessons.kana": 98,
+    "lessons.n5": 306,
+    "lessons.n4": 325,
+    "lookup.kanji": 13108,
+    "lookup.words": 18736,
+    "lookup.shards": 685
+  },
+  "files": {
+    "kana.json": "0aa71dc9d900708b",
+    "n5.json": "568d4eea06df55d8",
+    "n4.json": "fa6ea8285604f1cd",
+    "grammar-n5.json": "4f53cda18c2baa0c",
+    "grammar-n4.json": "4f53cda18c2baa0c"
+  }
+}

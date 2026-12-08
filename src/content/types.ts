@@ -49,6 +49,8 @@ export interface Word {
   kanjiIds: string[]; // kanji of the main form that exist in content
   furigana: Furi[];
   theme: string;
+  /** Set when the main form has a kanji not taught earlier in the path: always show furigana. */
+  showFurigana?: boolean;
 }
 
 export type LessonKind = 'kana' | 'kanji' | 'vocab' | 'grammar';

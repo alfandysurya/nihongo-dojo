@@ -1,11 +1,19 @@
 // Builds lesson and review sessions. Pure: takes items, cards and an rng.
+import { isKatakana } from 'wanakana';
 import type { Lesson } from '../content/types';
-import type { Exercise } from './exercise';
+import type { Exercise, Prompt } from './exercise';
+import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
 import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
+import { shuffle } from './rng';
+import { cardId } from './srs';
 
 /** Facets an item has: kana -> recognize; kanji -> meaning, reading; word -> meaning (+ reading unless kanaOnly or affix). */
-export function facetsFor(item: Item): Facet[] { void item; throw new Error('TODO') }
+export function facetsFor(item: Item): Facet[] {
+  if (item.kind === 'kana') return ['recognize'];
+  if (item.kind === 'kanji') return ['meaning', 'reading'];
+  return item.data.kanaOnly || item.data.affix ? ['meaning'] : ['meaning', 'reading'];
+}
 
 export interface SessionContext {
   getItem(id: string): Item | undefined;
@@ -14,21 +22,329 @@ export interface SessionContext {
   /** Merged overrides already applied by getItem. */
 }
 
+/** Stage given to cards created by completing a lesson. */
+export const LESSON_STAGE: Stage = 1;
+export const LEVEL_TEST_PASS = 0.8;
+
+// ---------------------------------------------------------------- helpers
+
+type Lang = 'ja' | 'en' | 'romaji';
+
+function written(item: Item): string {
+  return item.kind === 'word' ? item.data.written : item.data.char;
+}
+function primaryMeaning(item: Item): string {
+  if (item.kind === 'kana') return item.data.romaji;
+  if (item.kind === 'kanji') return item.data.primaryMeaning || item.data.meanings[0] || '';
+  return item.data.meanings[0] || splitGloss(item.data.meaning)[0] || item.data.meaning;
+}
+/** Every accepted English meaning of an item. */
+function meaningList(item: Item): string[] {
+  if (item.kind === 'kana') return [item.data.romaji];
+  if (item.kind === 'kanji') {
+    const all = [item.data.primaryMeaning, ...item.data.meanings].flatMap((m) => [m, ...splitGloss(m)]);
+    return [...new Set(all.filter(Boolean))];
+  }
+  const all = item.data.meanings.length ? item.data.meanings : splitGloss(item.data.meaning);
+  return all.filter(Boolean);
+}
+function meaningNorms(item: Item): Set<string> {
+  return new Set(meaningList(item).map(normMeaning));
+}
+/** Readings accepted for a reading question (hiragana for kanji, as given for words). */
+function acceptedReadings(item: Item): string[] {
+  if (item.kind === 'kanji') return acceptedKanjiReadings(item.data);
+  if (item.kind === 'word') return item.data.readings.length ? item.data.readings : [item.data.reading];
+  return [];
+}
+function otherReadings(item: Item): string[] {
+  return item.kind === 'kanji' ? otherKanjiReadings(item.data) : [];
+}
+function displayReading(item: Item): string {
+  if (item.kind === 'word') return item.data.reading;
+  if (item.kind === 'kanji') return acceptedKanjiReadings(item.data)[0] ?? otherKanjiReadings(item.data)[0] ?? '';
+  return '';
+}
+function readingScript(item: Item): 'h' | 'k' {
+  return item.kind === 'word' && isKatakana(item.data.reading.replace(/ー/g, '')) ? 'k' : 'h';
+}
+function scriptHint(item: Item): string | undefined {
+  return item.kind === 'kana' ? (item.data.script === 'k' ? 'katakana' : 'hiragana') : undefined;
+}
+function wordHint(item: Item, fallback: string): string {
+  return item.kind === 'word' && item.data.affix ? item.data.affix : fallback;
+}
+function writtenPrompt(item: Item, hint: string, withFurigana: boolean): Prompt {
+  const p: Prompt = { text: written(item), lang: 'ja', hint: wordHint(item, hint) };
+  if (withFurigana && item.kind === 'word') p.furigana = item.data.furigana;
+  return p;
+}
+
+class Builder {
+  private n = 0;
+  ctx: SessionContext;
+  rng: Rng;
+  constructor(ctx: SessionContext, rng: Rng) { this.ctx = ctx; this.rng = rng }
+  key(type: string, itemId: string): string { return `${type}:${itemId}:${this.n++}` }
+
+  /** Up to `count` distractor texts, never equal (after `norm`) to a right answer or each other. */
+  distractors(
+    item: Item,
+    textOf: (c: Item) => string | null,
+    norm: (s: string) => string,
+    bad: Iterable<string>,
+    conflict?: (c: Item) => boolean,
+    count = 3,
+  ): string[] {
+    const seen = new Set<string>(bad);
+    let cands = this.ctx.pool(item).filter((c) => c.id !== item.id && c.kind === item.kind);
+    if (item.kind === 'kana') {
+      const sameScript = cands.filter((c) => c.kind === 'kana' && c.data.script === item.data.script);
+      cands = sameScript;
+      const look = item.data.lookAlikes
+        .map((id) => this.ctx.getItem(id))
+        .filter((c): c is Item => !!c && c.kind === 'kana' && c.id !== item.id && c.data.script === item.data.script);
+      const lookIds = new Set(look.map((c) => c.id));
+      cands = [...shuffle(look, this.rng), ...shuffle(cands.filter((c) => !lookIds.has(c.id)), this.rng)];
+    } else {
+      cands = shuffle(cands, this.rng);
+    }
+    const out: string[] = [];
+    for (const c of cands) {
+      if (out.length >= count) break;
+      if (conflict?.(c)) continue;
+      const t = textOf(c);
+      if (!t) continue;
+      const k = norm(t);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(t);
+    }
+    return out;
+  }
+
+  private choice(item: Item, facet: Facet, prompt: Prompt, correct: string, optionLang: Lang, wrong: string[]): Exercise | null {
+    if (wrong.length < 1) return null;
+    const options = shuffle([correct, ...wrong], this.rng);
+    return {
+      type: 'choice', key: this.key('choice', item.id), cardId: cardId(item.id, facet), itemId: item.id, facet,
+      prompt, options, optionLang, answer: options.indexOf(correct),
+    };
+  }
+
+  /** Written form -> English meaning. */
+  meaningChoice(item: Item): Exercise | null {
+    const mine = meaningNorms(item);
+    const correct = primaryMeaning(item);
+    const wrong = this.distractors(item, primaryMeaning, normMeaning, mine, (c) => sharesMeaning(c, mine) || (c.kind === 'word' && item.kind === 'word' && c.data.written === item.data.written));
+    return this.choice(item, 'meaning', writtenPrompt(item, 'meaning', true), correct, 'en', wrong);
+  }
+  /** English meaning -> written form. */
+  reverseChoice(item: Item): Exercise | null {
+    const mine = meaningNorms(item);
+    const wrong = this.distractors(item, written, (s) => s, [written(item)], (c) => sharesMeaning(c, mine));
+    const prompt: Prompt = { text: primaryMeaning(item), lang: 'en', hint: wordHint(item, 'meaning') };
+    return this.choice(item, 'meaning', prompt, written(item), 'ja', wrong);
+  }
+  readingChoice(item: Item): Exercise | null {
+    const correct = displayReading(item);
+    if (!correct) return null;
+    const mine = new Set([...acceptedReadings(item), ...otherReadings(item)].map(normReading));
+    const wrong = this.distractors(item, displayReading, normReading, mine, (c) => {
+      const theirs = [...acceptedReadings(c), ...otherReadings(c)].map(normReading);
+      return theirs.some((r) => mine.has(r));
+    });
+    return this.choice(item, 'reading', writtenPrompt(item, 'reading', false), correct, 'ja', wrong);
+  }
+  readingTyping(item: Item): Exercise | null {
+    if (item.kind === 'kana' || !facetsFor(item).includes('reading')) return null;
+    return {
+      type: 'reading', key: this.key('reading', item.id), cardId: cardId(item.id, 'reading'), itemId: item.id, facet: 'reading',
+      prompt: writtenPrompt(item, 'reading', false), script: readingScript(item),
+      accepted: acceptedReadings(item), other: otherReadings(item),
+    };
+  }
+  meaningTyping(item: Item): Exercise | null {
+    if (item.kind === 'kana') return null;
+    return {
+      type: 'meaning', key: this.key('meaning', item.id), cardId: cardId(item.id, 'meaning'), itemId: item.id, facet: 'meaning',
+      prompt: writtenPrompt(item, 'meaning', true), accepted: meaningList(item),
+    };
+  }
+  kanaToRomajiChoice(item: Item): Exercise | null {
+    if (item.kind !== 'kana') return null;
+    const mine = new Set([item.data.romaji, ...item.data.alt]);
+    const wrong = this.distractors(item, (c) => (c.kind === 'kana' ? c.data.romaji : null), (s) => s, mine);
+    const prompt: Prompt = { text: item.data.char, lang: 'ja', hint: scriptHint(item) };
+    return this.choice(item, 'recognize', prompt, item.data.romaji, 'romaji', wrong);
+  }
+  romajiToKanaChoice(item: Item): Exercise | null {
+    if (item.kind !== 'kana') return null;
+    const mine = new Set([item.data.romaji, ...item.data.alt]);
+    const wrong = this.distractors(item, written, (s) => s, [item.data.char],
+      (c) => c.kind === 'kana' && (mine.has(c.data.romaji) || c.data.alt.some((a) => mine.has(a))));
+    const prompt: Prompt = { text: item.data.romaji, lang: 'romaji', hint: scriptHint(item) };
+    return this.choice(item, 'recognize', prompt, item.data.char, 'ja', wrong);
+  }
+  romajiTyping(item: Item): Exercise | null {
+    if (item.kind !== 'kana') return null;
+    return {
+      type: 'romaji', key: this.key('romaji', item.id), cardId: cardId(item.id, 'recognize'), itemId: item.id, facet: 'recognize',
+      prompt: { text: item.data.char, lang: 'ja', hint: scriptHint(item) },
+    };
+  }
+  intro(item: Item): Exercise {
+    return { type: 'intro', key: this.key('intro', item.id), cardId: null, itemId: item.id, facet: null };
+  }
+  /** Match up to 5 items (of one kind) as pairs. */
+  match(items: Item[]): Exercise | null {
+    const pairs: { itemId: string; left: string; right: string }[] = [];
+    const lefts = new Set<string>();
+    const rights = new Set<string>();
+    for (const it of items) {
+      if (pairs.length >= 5) break;
+      const left = written(it);
+      const right = primaryMeaning(it);
+      const rk = it.kind === 'kana' ? right : normMeaning(right);
+      if (!left || !right || lefts.has(left) || rights.has(rk)) continue;
+      lefts.add(left);
+      rights.add(rk);
+      pairs.push({ itemId: it.id, left, right });
+    }
+    if (pairs.length < 2) return null;
+    return { type: 'match', key: this.key('match', pairs[0].itemId), cardId: null, itemId: pairs[0].itemId, facet: null, pairs };
+  }
+
+  choiceVariants(item: Item): (() => Exercise | null)[] {
+    if (item.kind === 'kana') return [() => this.kanaToRomajiChoice(item), () => this.romajiToKanaChoice(item)];
+    const v = [() => this.meaningChoice(item), () => this.reverseChoice(item)];
+    if (facetsFor(item).includes('reading')) v.push(() => this.readingChoice(item));
+    return v;
+  }
+  typingVariants(item: Item): (() => Exercise | null)[] {
+    if (item.kind === 'kana') return [() => this.romajiTyping(item)];
+    return facetsFor(item).includes('reading') ? [() => this.readingTyping(item)] : [() => this.meaningTyping(item)];
+  }
+}
+
+function sharesMeaning(c: Item, mine: Set<string>): boolean {
+  return [...meaningNorms(c)].some((m) => mine.has(m));
+}
+
+/** Round-robin over per-item thunk lists until `count` exercises are produced. */
+function takeRoundRobin(lists: (() => Exercise | null)[][], count: number): Exercise[] {
+  const out: Exercise[] = [];
+  const idx = lists.map(() => 0);
+  let progressed = true;
+  while (out.length < count && progressed) {
+    progressed = false;
+    for (let i = 0; i < lists.length && out.length < count; i++) {
+      while (idx[i] < lists[i].length) {
+        const ex = lists[i][idx[i]++]();
+        if (ex) { out.push(ex); progressed = true; break }
+      }
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- public builders
+
+const LESSON_SIZE = 12;
+
 /** Lesson: intro cards for newItemIds, then ~12 exercises from choice to typing; for kana: kana->romaji choice,
  *  romaji->kana choice, romaji typing; kanji: meaning choice, reading choice, reading typing, reverse meaning, match;
  *  words: same, kana-only words / affixes meaning only. Items missed are re-asked by the player (not here). */
-export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exercise[] { void lesson; void ctx; void rng; throw new Error('TODO') }
+export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const out: Exercise[] = [];
+  const seenIntro = new Set<string>();
+  for (const id of lesson.newItemIds) {
+    const it = ctx.getItem(id);
+    if (it && !seenIntro.has(id)) { seenIntro.add(id); out.push(b.intro(it)) }
+  }
+  const ids = [...new Set([...lesson.newItemIds, ...lesson.itemIds])];
+  const items = shuffle(ids.map((id) => ctx.getItem(id)).filter((i): i is Item => !!i), rng);
+  if (items.length === 0) return out;
+
+  // match groups (one kind each, up to 5 items)
+  const matches: Exercise[] = [];
+  for (const kind of ['kana', 'kanji', 'word'] as const) {
+    const ofKind = items.filter((i) => i.kind === kind);
+    for (let i = 0; i < ofKind.length && matches.length < 2; i += 5) {
+      const m = b.match(ofKind.slice(i, i + 5));
+      if (m) matches.push(m);
+    }
+  }
+  const typingLists = items.map((it) => shuffle(b.typingVariants(it), rng));
+  const choiceLists = items.map((it) => shuffle(b.choiceVariants(it), rng));
+  const maxTyping = Math.max(2, Math.round((LESSON_SIZE - matches.length) * 0.35));
+  const typing = takeRoundRobin(typingLists, maxTyping);
+  const choices = takeRoundRobin(choiceLists, LESSON_SIZE - matches.length - typing.length);
+  // fewer choices than needed: top up with more typing
+  const extraTyping = choices.length < LESSON_SIZE - matches.length - typing.length
+    ? takeRoundRobin(typingLists, LESSON_SIZE - matches.length - typing.length - choices.length)
+    : [];
+  out.push(...choices, ...matches, ...typing, ...extraTyping);
+  return out;
+}
 
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
  *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2. */
-export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null { void card; void ctx; void rng; throw new Error('TODO') }
+export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
+  const item = ctx.getItem(card.itemId);
+  if (!item || !facetsFor(item).includes(card.facet)) return null;
+  const b = new Builder(ctx, rng);
+  const flip = rng() < 0.5;
+  if (item.kind === 'kana') {
+    if (card.stage >= 2) return b.romajiTyping(item);
+    return (flip ? b.romajiToKanaChoice(item) : b.kanaToRomajiChoice(item)) ?? b.kanaToRomajiChoice(item);
+  }
+  if (card.facet === 'reading') {
+    return card.stage >= 2 ? b.readingTyping(item) : b.readingChoice(item);
+  }
+  if (card.stage >= 3) return b.meaningTyping(item);
+  return (flip ? b.reverseChoice(item) : b.meaningChoice(item)) ?? b.meaningChoice(item);
+}
 
 /** 3-question mini lesson for one item (vocab of the day "Add", bank items). */
-export function buildMiniLesson(item: Item, ctx: SessionContext, rng: Rng): Exercise[] { void item; void ctx; void rng; throw new Error('TODO') }
+export function buildMiniLesson(item: Item, ctx: SessionContext, rng: Rng): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const out: Exercise[] = [b.intro(item)];
+  let thunks: (() => Exercise | null)[];
+  if (item.kind === 'kana') {
+    thunks = [() => b.kanaToRomajiChoice(item), () => b.romajiToKanaChoice(item), () => b.romajiTyping(item)];
+  } else if (facetsFor(item).includes('reading')) {
+    thunks = [() => b.meaningChoice(item), () => b.readingChoice(item), () => b.readingTyping(item)];
+  } else {
+    thunks = [() => b.meaningChoice(item), () => b.reverseChoice(item), () => b.meaningTyping(item)];
+  }
+  for (const t of thunks) {
+    const ex = t();
+    if (ex) out.push(ex);
+  }
+  // keep three questions when a choice could not be built (small pool)
+  const typing = b.typingVariants(item)[0]();
+  if (out.length < 4 && typing && !out.some((e) => e.type === typing.type)) out.push(typing);
+  return out;
+}
 
 /** Level test: 30 questions sampled across a level's kanji and words. Pass = 80%. */
-export function buildLevelTest(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] { void items; void ctx; void rng; throw new Error('TODO') }
-export const LEVEL_TEST_PASS = 0.8;
-
-/** Stage given to cards created by completing a lesson. */
-export const LESSON_STAGE: Stage = 1;
+export function buildLevelTest(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const pool = shuffle(items, rng);
+  if (pool.length === 0) return [];
+  const out: Exercise[] = [];
+  const total = 30;
+  for (let i = 0; i < total * 3 && out.length < total; i++) {
+    const item = pool[i % pool.length];
+    const round = Math.floor(i / pool.length);
+    const typingTurn = out.length % 2 === 1;
+    const variants = typingTurn
+      ? [...b.typingVariants(item), ...(item.kind === 'kana' ? [] : [() => b.meaningTyping(item)])]
+      : b.choiceVariants(item);
+    const ex = variants[round % variants.length]() ?? variants.map((v) => v()).find(Boolean) ?? null;
+    if (ex) out.push(ex);
+  }
+  return shuffle(out, rng);
+}

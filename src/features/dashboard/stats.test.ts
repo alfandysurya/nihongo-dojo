@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import type { Card } from '../../domain/model';
+import { upcomingDue, weakestCards, accuracyByFacet, examPace, bestStageByItem } from './stats';
+
+const card = (itemId: string, stage: 0 | 1 | 2 | 3 | 4, dueAt: number): Card => ({ id: `${itemId}#meaning`, itemId, facet: 'meaning', stage, dueAt, lapses: 0, correct: 0, wrong: 0, lastSeenAt: null, orphaned: false, updatedAt: 0 });
+const ans = (cardId: string, correct: boolean, at: number) => ({ id: cardId + at, cardId, at, correct, given: '', expected: '', ms: 0, updatedAt: at });
+
+describe('dashboard stats', () => {
+  it('buckets upcoming reviews by day, overdue into today', () => {
+    const D = 86_400_000;
+    expect(upcomingDue([card('a', 1, -5), card('b', 1, 10), card('c', 1, D + 1), card('d', 1, 20 * D)], 0, 7)).toEqual([2, 1, 0, 0, 0, 0, 0]);
+  });
+  it('ranks weakest cards by misses', () => {
+    const now = 1e12;
+    const w = weakestCards([ans('x#meaning', false, now), ans('x#meaning', false, now), ans('y#reading', false, now), ans('z#reading', true, now)], now);
+    expect(w.map((r) => r.cardId)).toEqual(['x#meaning', 'y#reading']);
+  });
+  it('splits accuracy by facet and window', () => {
+    const now = 1e12;
+    const a = accuracyByFacet([ans('x#meaning', true, now), ans('x#meaning', false, now), ans('y#reading', true, now - 20 * 86_400_000)], now, 7);
+    expect(a.meaning).toEqual({ right: 1, total: 2 });
+    expect(a.reading.total).toBe(0);
+  });
+  it('flags pace', () => {
+    expect(examPace('2027-01-10', '2026-12-31', 100, []).onPace).toBe(false);
+    expect(bestStageByItem([card('a', 1, 0), card('a', 3, 0)]).get('a')).toBe(3);
+  });
+});
