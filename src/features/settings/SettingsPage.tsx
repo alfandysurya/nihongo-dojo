@@ -1,1 +1,157 @@
-export default function SettingsPage() { return <div className="p-4">TODO: SettingsPage</div> }
+import { useState } from 'react';
+import { signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
+import { exportBackup, readBackup, resetProgress } from '../../data/backup';
+import { useSettings } from '../../data/queries';
+import { saveSettings } from '../../data/repo';
+import { syncNow, useSyncStatus } from '../../data/sync';
+import { Button } from '../../ui/Button';
+import { Card } from '../../ui/Card';
+import { Modal } from '../../ui/Modal';
+import { downloadBlob } from '../bank/download';
+
+const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
+const GOALS = [10, 20, 30, 50] as const;
+const STATUS_LABEL = { off: 'Sync is off', synced: 'Synced', syncing: 'Syncing…', offline: 'Offline (changes saved on this device)', signin: 'Sign in again' } as const;
+
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-lg font-extrabold">{children}</h2>;
+const input = 'w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-base';
+
+function Account() {
+  const session = useSession();
+  const { status, lastSyncedAt } = useSyncStatus();
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setErr('');
+    try { await fn(); } catch (e) { setErr(e instanceof Error ? e.message : 'Something went wrong.'); } finally { setBusy(false); }
+  };
+
+  if (!syncConfigured) return <Card><H>Account and sync</H><p className="text-sm text-muted">Sync is not set up in this build. Your progress is saved on this device only. Use backups below to keep a copy.</p></Card>;
+
+  return (
+    <Card>
+      <H>Account and sync</H>
+      {session?.email ? (
+        <div className="space-y-2">
+          <p>Signed in as <b>{session.email}</b></p>
+          <p className="text-sm" role="status">{STATUS_LABEL[status]}{lastSyncedAt ? ` · last synced ${new Date(lastSyncedAt).toLocaleString()}` : ''}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button disabled={busy || status === 'syncing'} onClick={() => run(syncNow)}>Sync now</Button>
+            <Button variant="outline" disabled={busy} onClick={() => run(signOut)}>Sign out</Button>
+          </div>
+        </div>
+      ) : step === 'email' ? (
+        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(async () => { await sendEmailCode(email.trim()); setStep('code'); }); }}>
+          <label className="block text-sm font-bold">Email
+            <input className={input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </label>
+          <Button type="submit" block disabled={busy || !email.trim()}>Send me a code</Button>
+          <Button type="button" variant="outline" block disabled={busy} onClick={() => run(signInWithGoogle)}>Continue with Google</Button>
+        </form>
+      ) : (
+        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(() => verifyEmailCode(email.trim(), code.trim())); }}>
+          <p className="text-sm text-muted">We sent a 6-digit code to {email}.</p>
+          <label className="block text-sm font-bold">Code
+            <input className={`${input} text-center text-2xl tracking-widest`} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} />
+          </label>
+          <Button type="submit" block disabled={busy || code.length !== 6}>Sign in</Button>
+          <Button type="button" variant="ghost" block onClick={() => { setStep('email'); setCode(''); setErr(''); }}>Use a different email</Button>
+        </form>
+      )}
+      {err && <p role="alert" className="mt-2 text-sm font-bold text-danger">{err}</p>}
+    </Card>
+  );
+}
+
+export default function SettingsPage() {
+  const settings = useSettings();
+  const [pending, setPending] = useState<{ summary: Record<string, number>; apply(): Promise<void> } | null>(null);
+  const [backupMsg, setBackupMsg] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const [working, setWorking] = useState(false);
+
+  const doExport = async () => downloadBlob(await exportBackup(), `jlpt-backup-${new Date().toISOString().slice(0, 10)}.json`);
+  const doImportPick = async (file: File | undefined) => {
+    if (!file) return;
+    setBackupMsg('');
+    try { setPending(await readBackup(file)); } catch (e) { setBackupMsg(e instanceof Error ? e.message : 'That file is not a valid backup.'); }
+  };
+  const closeReset = () => { setResetOpen(false); setTyped(''); };
+
+  return (
+    <div className="mx-auto max-w-xl space-y-4 p-4">
+      <h1 className="text-2xl font-extrabold">Settings</h1>
+      <Account />
+
+      <Card>
+        <H>Study</H>
+        <div className="mb-1 text-sm font-bold" id="goal-label">Daily goal (XP)</div>
+        <div role="radiogroup" aria-labelledby="goal-label" className="mb-4 grid grid-cols-4 gap-2">
+          {GOALS.map((g) => (
+            <button key={g} role="radio" aria-checked={settings.goal === g} onClick={() => saveSettings({ goal: g })} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${settings.goal === g ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{g}</button>
+          ))}
+        </div>
+        <label className="mb-4 block text-sm font-bold">New items per day
+          <input className={input} type="number" min={1} max={100} value={settings.newPerDay} onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 100) void saveSettings({ newPerDay: n }); }} />
+        </label>
+        <label className="block text-sm font-bold">Exam date
+          <div className="flex gap-2">
+            <input className={input} type="date" value={settings.examDate ?? ''} onChange={(e) => saveSettings({ examDate: e.target.value || null })} />
+            {settings.examDate && <Button variant="outline" onClick={() => saveSettings({ examDate: null })}>Clear</Button>}
+          </div>
+        </label>
+      </Card>
+
+      <Card>
+        <H>Backup</H>
+        <p className="mb-2 text-sm text-muted">Export a file with all your progress, or restore one. Restoring replaces what is on this device and your account.</p>
+        <div className="grid gap-2">
+          <Button variant="outline" onClick={doExport}>Export backup</Button>
+          <label className="block">
+            <span className="mb-1 block text-sm font-bold">Import backup</span>
+            <input type="file" accept="application/json,.json" aria-label="Backup file" onChange={(e) => { void doImportPick(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+        </div>
+        {backupMsg && <p role="alert" className="mt-2 text-sm font-bold text-danger">{backupMsg}</p>}
+      </Card>
+
+      <Card>
+        <H>Reset progress</H>
+        <p className="mb-2 text-sm text-muted">Deletes all progress, XP, streak and My bank on this device and your account.</p>
+        <Button variant="danger" onClick={() => setResetOpen(true)}>Reset progress</Button>
+      </Card>
+
+      <Card>
+        <H>Credits and licenses</H>
+        <ul className="space-y-2 text-sm">
+          <li>Kanji data from KANJIDIC via kanjiapi.dev, © EDRDG, <a className="font-bold text-blue" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</li>
+          <li>Word lists from open-anki-jlpt-decks, MIT license.</li>
+          <li>WanaKana for romaji to kana input, MIT license.</li>
+        </ul>
+        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION}</p>
+      </Card>
+
+      <Modal open={!!pending} title="Restore this backup?" onClose={() => setPending(null)}
+        actions={<>
+          <Button variant="danger" disabled={working} onClick={async () => { setWorking(true); try { await pending!.apply(); setBackupMsg(''); setPending(null); } catch (e) { setBackupMsg(e instanceof Error ? e.message : 'Restore failed.'); setPending(null); } finally { setWorking(false); } }}>Replace my data</Button>
+          <Button variant="outline" onClick={() => setPending(null)}>Cancel</Button>
+        </>}>
+        <ul className="mb-2">{pending && Object.entries(pending.summary).map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>
+        This replaces your current progress on every device. Unsynced changes on other devices are dropped.
+      </Modal>
+
+      <Modal open={resetOpen} title="Reset all progress?" onClose={closeReset}
+        actions={<>
+          <Button variant="danger" disabled={typed !== 'RESET' || working} onClick={async () => { setWorking(true); try { await resetProgress(); closeReset(); } finally { setWorking(false); } }}>Reset everything</Button>
+          <Button variant="outline" onClick={closeReset}>Cancel</Button>
+        </>}>
+        <p className="mb-2">This cannot be undone. Type <b>RESET</b> to confirm.</p>
+        <input aria-label="Type RESET to confirm" className={input} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoCapitalize="characters" />
+      </Modal>
+    </div>
+  );
+}

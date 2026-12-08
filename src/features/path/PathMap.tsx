@@ -1,1 +1,182 @@
-export default function PathMap() { return <div className="p-4">TODO: PathMap</div> }
+import { memo, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useContent } from '../../content/load';
+import type { Skill, Track } from '../../content/types';
+import type { Card } from '../../domain/model';
+import { skillStrength } from '../../domain/srs';
+import { useCards, useLessons, useToday } from '../../data/queries';
+import { Card as Panel } from '../../ui/Card';
+import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
+
+type TabId = 'kana' | 'n5' | 'n4';
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'kana', label: 'Kana' },
+  { id: 'n5', label: 'N5' },
+  { id: 'n4', label: 'N4' },
+];
+const WIND = [0, 36, 56, 36, 0, -36, -56, -36];
+
+function StrengthBars({ value }: { value: number }) {
+  return (
+    <div className="flex gap-1" role="img" aria-label={`Strength ${value} of 5`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className={`h-2 w-4 rounded-full ${i < value ? 'bg-primary' : 'bg-border'}`} />
+      ))}
+    </div>
+  );
+}
+
+const nodeStyle: Record<NodeState, string> = {
+  done: 'bg-primary border-primary-dark text-white',
+  current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
+  locked: 'bg-border border-border text-muted',
+};
+
+function Node({ id, title, state, perfect, offset }: { id: string; title: string; state: NodeState; perfect: boolean; offset: number }) {
+  const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
+  const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
+  const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
+  const label = `${title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  return (
+    <div style={{ transform: `translateX(${offset}px)` }} className="flex flex-col items-center">
+      {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
+      {state === 'locked' ? (
+        <span role="img" aria-label={label} className={base}>{icon}</span>
+      ) : (
+        <Link to={`/lesson/${id}`} aria-label={label} className={base + gold}>{icon}</Link>
+      )}
+      <span className="mt-1 max-w-28 truncate text-center text-xs text-muted">{title}</span>
+    </div>
+  );
+}
+
+const SkillBlock = memo(function SkillBlock({ skill, track, states, done, strength, startIndex }: {
+  skill: Skill;
+  track: Track;
+  states: Map<string, NodeState>;
+  done: Map<string, { perfect: boolean }>;
+  strength: number;
+  startIndex: number;
+}) {
+  const lessons = skill.lessonIds.map((id) => track.lessons.find((l) => l.id === id)).filter((l) => !!l);
+  return (
+    <section className="mb-6" aria-label={skill.title}>
+      <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
+        <h3 className="text-base font-extrabold">{skill.title}</h3>
+        <StrengthBars value={strength} />
+      </div>
+      <div className="flex flex-col items-center gap-3">
+        {lessons.map((l, i) => (
+          <Node key={l.id} id={l.id} title={l.title} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
+        ))}
+      </div>
+    </section>
+  );
+});
+
+export default function PathMap() {
+  const content = useContent();
+  const lessons = useLessons();
+  const cards = useCards();
+  const now = useMemo(() => Date.now(), []);
+  const today = useToday(now);
+  const [params, setParams] = useSearchParams();
+  const done = useMemo(() => lessons ?? new Map(), [lessons]);
+
+  const defaultTab = useMemo<TabId>(() => {
+    if (!content) return 'kana';
+    const n = nextLesson(content, done);
+    return n?.id.startsWith('lesson:n4') ? 'n4' : n?.id.startsWith('lesson:n5') ? 'n5' : 'kana';
+  }, [content, done]);
+  const q = params.get('track');
+  const tab: TabId = q === 'kana' || q === 'n5' || q === 'n4' ? q : defaultTab;
+
+  const byItem = useMemo(() => {
+    const m = new Map<string, Card[]>();
+    for (const c of cards ?? []) {
+      const a = m.get(c.itemId);
+      if (a) a.push(c);
+      else m.set(c.itemId, [c]);
+    }
+    return m;
+  }, [cards]);
+
+  const track: Track | null = content ? content[tab] : null;
+  const states = useMemo(() => (track ? lessonStates(track, done) : new Map<string, NodeState>()), [track, done]);
+  const strengths = useMemo(() => {
+    const m = new Map<string, number>();
+    if (!track) return m;
+    for (const s of track.skills) {
+      const cs = s.itemIds.flatMap((id) => byItem.get(id) ?? []);
+      m.set(s.id, cs.length ? skillStrength(cs, s.itemIds.length, now) : 0);
+    }
+    return m;
+  }, [track, byItem, now]);
+
+  if (!content || !track) return <div className="p-4 text-muted">Loading…</div>;
+
+  const startIndex = new Map<string, number>();
+  let counter = 0;
+  for (const u of track.units) for (const sid of u.skillIds) {
+    startIndex.set(sid, counter);
+    counter += track.skills.find((s) => s.id === sid)?.lessonIds.length ?? 0;
+  }
+  const complete = trackComplete(track, done);
+  const due = today?.due ?? 0;
+
+  return (
+    <div className="mx-auto max-w-xl p-4">
+      {due > 100 && (
+        <Link to="/review" className="mb-4 block rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 font-extrabold">
+          Review first: {due} reviews are waiting. New lessons can wait.
+        </Link>
+      )}
+      <div role="tablist" aria-label="Track" className="mb-4 flex gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setParams({ track: t.id }, { replace: true })}
+            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-dark bg-blue text-white' : 'border-border bg-surface text-text'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'kana' && (
+        <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm font-extrabold">
+          <Link to="/kana" className="rounded-xl border-2 border-border p-2">Kana chart</Link>
+          <Link to="/kana/speed" className="rounded-xl border-2 border-border p-2">Speed tap</Link>
+          <Link to="/kana/duel" className="rounded-xl border-2 border-border p-2">Look-alike duel</Link>
+        </div>
+      )}
+
+      {track.units.map((u) => (
+        <div key={u.id}>
+          <h2 className="mb-3 mt-2 text-xl font-extrabold">{u.title}</h2>
+          {u.skillIds.map((sid) => {
+            const s = content.skillById.get(sid) ?? track.skills.find((x) => x.id === sid);
+            if (!s) return null;
+            return <SkillBlock key={sid} skill={s} track={track} states={states} done={done} strength={strengths.get(sid) ?? 0} startIndex={startIndex.get(sid) ?? 0} />;
+          })}
+        </div>
+      ))}
+
+      {tab !== 'kana' && (
+        <Panel className="mb-8 text-center">
+          <div className="flex justify-center">
+            {complete ? (
+              <Link to={`/level-test/${tab}`} aria-label={`${tab.toUpperCase()} level test`} className="grid h-20 w-20 place-items-center rounded-full border-b-4 border-warning-dark bg-warning text-3xl">🏆</Link>
+            ) : (
+              <span role="img" aria-label="Level test, locked" className="grid h-20 w-20 place-items-center rounded-full bg-border text-3xl text-muted">🔒</span>
+            )}
+          </div>
+          <p className="mt-2 font-extrabold">{tab.toUpperCase()} level test</p>
+          <p className="text-sm text-muted">{complete ? 'Pass with 80% to earn 50 XP.' : 'Finish every lesson in this level to unlock it.'}</p>
+        </Panel>
+      )}
+    </div>
+  );
+}

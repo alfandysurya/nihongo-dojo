@@ -1,6 +1,8 @@
 // Fixed 5-stage ladder behind a Scheduler interface (FSRS can replace it later).
 import type { Card, Facet, Stage } from './model';
 import type { Rng } from './rng';
+import { SRS } from './srs.config';
+import { DAY_MS, startOfNextStudyDay, startOfStudyDay } from './time';
 
 export interface Scheduler {
   /** New card for an item facet, at `stage` (default 1), due at the start of the next study day (stage 0: due now). */
@@ -12,17 +14,74 @@ export interface Scheduler {
   raiseTo(card: Card, stage: Stage, now: number): Card;
 }
 
+export function cardId(itemId: string, facet: Facet): string { return `${itemId}#${facet}` }
+
+function dueFor(stage: Stage, now: number): number {
+  return stage === 0 ? now : startOfNextStudyDay(now);
+}
+
 export const ladder: Scheduler = {
-  introduce() { throw new Error('TODO') },
-  answer() { throw new Error('TODO') },
-  raiseTo() { throw new Error('TODO') },
+  introduce(itemId, facet, now, stage = 1) {
+    return {
+      id: cardId(itemId, facet),
+      itemId,
+      facet,
+      stage,
+      dueAt: dueFor(stage, now),
+      lapses: 0,
+      correct: 0,
+      wrong: 0,
+      lastSeenAt: null,
+      orphaned: false,
+      updatedAt: now,
+    };
+  },
+  answer(card, correct, now, rng) {
+    if (correct) {
+      const stage = Math.min(4, card.stage + 1) as Stage;
+      const days = SRS.intervalDays[stage];
+      let interval = days * DAY_MS;
+      if (rng && days >= SRS.jitterFromDays) interval = Math.round(interval * (1 + (rng() * 2 - 1) * SRS.jitter));
+      return { ...card, stage, dueAt: startOfStudyDay(now) + interval, correct: card.correct + 1, lastSeenAt: now, updatedAt: now };
+    }
+    const stage = Math.max(1, card.stage - SRS.drop[card.stage]) as Stage;
+    return { ...card, stage, dueAt: startOfNextStudyDay(now), lapses: card.lapses + 1, wrong: card.wrong + 1, lastSeenAt: now, updatedAt: now };
+  },
+  raiseTo(card, stage, now) {
+    if (card.stage >= stage) return card;
+    return { ...card, stage, dueAt: startOfStudyDay(now) + SRS.intervalDays[stage] * DAY_MS, updatedAt: now };
+  },
 };
 
-export function cardId(itemId: string, facet: Facet): string { return `${itemId}#${facet}` }
-export function isDue(card: Card, now: number): boolean { void card; void now; throw new Error('TODO') }
+export function isDue(card: Card, now: number): boolean { return !card.orphaned && card.dueAt <= now }
 /** Overdue time divided by the card's current interval (higher = more urgent). */
-export function overdueRatio(card: Card, now: number): number { void card; void now; throw new Error('TODO') }
-/** Due cards, most overdue first, with the two facets of one item never back to back. Limit applied. */
-export function orderDue(cards: Card[], now: number, limit?: number): Card[] { void cards; void now; void limit; throw new Error('TODO') }
+export function overdueRatio(card: Card, now: number): number {
+  const days = SRS.intervalDays[card.stage] || 1;
+  return (now - card.dueAt) / (days * DAY_MS);
+}
+/** Due cards, most overdue first, with the two facets of one item never back to back (when avoidable). Limit applied. */
+export function orderDue(cards: Card[], now: number, limit?: number): Card[] {
+  const rest = cards
+    .filter((c) => isDue(c, now))
+    .map((c) => ({ c, r: overdueRatio(c, now) }))
+    .sort((a, b) => b.r - a.r)
+    .map((x) => x.c);
+  const out: Card[] = [];
+  while (rest.length) {
+    const last = out[out.length - 1];
+    let i = last ? rest.findIndex((c) => c.itemId !== last.itemId) : 0;
+    if (i < 0) i = 0;
+    out.push(rest.splice(i, 1)[0]);
+  }
+  return limit === undefined ? out : out.slice(0, limit);
+}
 /** Skill strength 0..5 = round(avg stage of cards / 4 * 5), minus 1 when more than a third are overdue. Cards absent count as 0. */
-export function skillStrength(cards: Card[], itemCount: number, now: number): number { void cards; void itemCount; void now; throw new Error('TODO') }
+export function skillStrength(cards: Card[], itemCount: number, now: number): number {
+  const n = Math.max(itemCount, cards.length);
+  if (n === 0 || cards.length === 0) return 0;
+  const avg = cards.reduce((s, c) => s + c.stage, 0) / n;
+  let strength = Math.round((avg / 4) * 5);
+  const overdue = cards.filter((c) => isDue(c, now)).length;
+  if (overdue > cards.length / 3) strength -= 1;
+  return Math.max(0, Math.min(5, strength));
+}
