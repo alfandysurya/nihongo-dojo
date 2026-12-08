@@ -36,7 +36,7 @@ export function ChoiceExercise({ exercise: ex, env, locked, onResult, onCanCheck
   return (
     <div className="flex min-h-full flex-col gap-6">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Choose the right answer" />
-      <div className="mt-auto grid gap-3" role="group" aria-label="Answers">
+      <div className="mt-auto grid gap-3 md:grid-cols-2" role="group" aria-label="Answers">
         {ex.options.map((o, i) => (
           <ChoiceTile key={i} index={i + 1} lang={ex.optionLang} state={state(i)} disabled={locked} onClick={() => setSel(i)}>
             {o}

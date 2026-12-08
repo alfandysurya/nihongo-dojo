@@ -183,8 +183,8 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const buttonLabel = phase === 'question' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface">
-      <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
+      <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:mx-auto md:w-full md:max-w-[45rem] md:px-6 md:pt-8">
         <button type="button" aria-label="Quit session" onClick={() => setConfirmQuit(true)} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
           ✕
         </button>
@@ -194,12 +194,15 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         {headerRight ? <div className="text-sm font-extrabold text-muted">{headerRight}</div> : null}
       </header>
 
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2">
-        <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
+        <div className="mx-auto h-full max-w-2xl">
+          <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+        </div>
       </main>
 
       {!isMatch ? (
-        <footer className="space-y-3 border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <footer className="border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
+          <div className="mx-auto max-w-2xl space-y-3">
           {phase === 'feedback' && last ? (
             last.correct ? (
               <Banner kind="success" title={CHEERS[index % CHEERS.length]} />
@@ -210,12 +213,13 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             )
           ) : null}
           {phase === 'soft' && last?.soft ? <Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner> : null}
-          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} disabled={phase === 'question' && !canCheck} onClick={primary}>
+          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={phase === 'question' && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
+          </div>
         </footer>
       ) : (
-        <div className="pb-[max(1rem,env(safe-area-inset-bottom))]" />
+        <div className="pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-6" />
       )}
 
       {toastNode}
@@ -240,8 +244,8 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
   const pct = stats ? Math.round(stats.accuracy * 100) : 0;
   const heading = info?.title ?? title ?? 'Session complete!';
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
-      <main className="flex flex-1 flex-col items-center justify-center gap-5 overflow-y-auto text-center">
+    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface px-4 md:max-w-none md:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+      <main className="mx-auto flex w-full flex-1 flex-col items-center justify-center gap-5 overflow-y-auto text-center md:max-w-xl md:gap-6">
         <div className="text-6xl" aria-hidden>{info?.passed === false ? '💪' : '🎉'}</div>
         <h1 className="text-3xl font-extrabold">{heading}</h1>
         {!info ? <p className="font-bold text-muted">Saving…</p> : null}
@@ -272,7 +276,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
         {info?.extra}
         {note ? <p className="font-bold text-muted">{note}</p> : null}
       </main>
-      <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
+      <Button block className="md:mx-auto md:max-w-xl" disabled={!info} onClick={onContinue}>{continueLabel}</Button>
     </div>
   );
 }

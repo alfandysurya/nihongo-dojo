@@ -110,7 +110,7 @@ export default function BankForm() {
   if (editId && bank && !existing) return <div className="p-4"><p>Item not found.</p><Link to="/bank" className="font-bold text-blue">Back to My bank</Link></div>;
 
   return (
-    <div className="mx-auto max-w-xl space-y-3 p-4">
+    <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
       <h1 className="text-2xl font-extrabold">{existing ? 'Edit item' : 'Add to My bank'}</h1>
       {!existing && (
         <div role="radiogroup" aria-label="Type" className="grid grid-cols-2 gap-2">

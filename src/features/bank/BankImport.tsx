@@ -49,7 +49,7 @@ export default function BankImport() {
   const field = 'w-full rounded-xl border-2 border-border bg-surface px-3 py-2 font-mono text-sm';
 
   return (
-    <div className="mx-auto max-w-xl space-y-3 p-4">
+    <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
       <div className="flex items-center justify-between"><h1 className="text-2xl font-extrabold">Import</h1><Link to="/bank" className="text-sm font-bold text-blue">My bank</Link></div>
       <div role="tablist" className="grid grid-cols-2 gap-2">
         {(['csv', 'paste'] as const).map((m) => (

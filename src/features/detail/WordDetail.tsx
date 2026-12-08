@@ -35,7 +35,7 @@ export default function WordDetail() {
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-4 p-4">
+    <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-3xl lg:py-8">
       <Card className="text-center">
         <div className="text-5xl leading-relaxed" lang="ja">{w.furigana.length ? <Ruby segments={w.furigana} showRuby={showAll} /> : w.written}</div>
         <div lang="ja" className="text-lg text-muted">{w.reading}</div>

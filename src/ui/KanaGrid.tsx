@@ -14,7 +14,7 @@ export function KanaGrid({ kana, stageOf, onSelect }: { kana: Kana[]; stageOf: (
   }
   const cols = Math.max(1, ...kana.map((k) => k.col + 1));
   return (
-    <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+    <div className="grid gap-1.5 md:gap-2 lg:max-w-2xl lg:gap-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {rows.flatMap((r) => {
         const cells: (Kana | undefined)[] = Array.from({ length: cols }, () => undefined);
         for (const k of byRow.get(r)!) cells[k.col] = k;
@@ -30,8 +30,8 @@ export function KanaGrid({ kana, stageOf, onSelect }: { kana: Kana[]; stageOf: (
               style={{ background: stageColor(stage) }}
               className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-black/10 text-text focus-visible:outline-3 focus-visible:outline-blue ${stage === 4 ? 'ring-2 ring-warning-dark' : ''}`}
             >
-              <span lang="ja" className="text-2xl font-bold leading-none">{k.char}</span>
-              <span className="mt-0.5 text-[11px] font-bold opacity-70">{k.romaji}</span>
+              <span lang="ja" className="text-2xl font-bold leading-none md:text-3xl lg:text-4xl">{k.char}</span>
+              <span className="mt-0.5 text-[11px] font-bold opacity-70 lg:text-sm">{k.romaji}</span>
             </button>
           );
         });

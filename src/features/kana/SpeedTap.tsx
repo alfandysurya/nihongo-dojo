@@ -125,7 +125,7 @@ export default function SpeedTap() {
     );
   }
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
+    <div className="mx-auto flex h-dvh max-w-md flex-col md:max-w-2xl md:pt-8 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
       <header className="flex items-center gap-3">
         <button type="button" aria-label="Quit" onClick={() => navigate('/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
         <div className="flex-1"><ProgressBar value={left / DURATION} color="var(--color-blue)" label="Time left" /></div>
@@ -135,11 +135,11 @@ export default function SpeedTap() {
       {q ? (
         <>
           <div className="my-auto text-center">
-            <div lang={q.toRomaji ? 'ja' : undefined} className="text-8xl font-bold" aria-live="polite">{q.toRomaji ? q.kana.char : q.kana.romaji}</div>
+            <div lang={q.toRomaji ? 'ja' : undefined} className="text-8xl font-bold md:text-9xl" aria-live="polite">{q.toRomaji ? q.kana.char : q.kana.romaji}</div>
           </div>
-          <div className="grid grid-cols-2 gap-3" role="group" aria-label="Answers">
+          <div className="grid grid-cols-2 gap-3 md:gap-4" role="group" aria-label="Answers">
             {q.options.map((o, i) => (
-              <button key={o} type="button" lang={q.toRomaji ? undefined : 'ja'} onClick={() => pick(o)} className={`min-h-20 rounded-xl border-2 border-b-4 text-3xl font-bold focus-visible:outline-3 focus-visible:outline-blue active:translate-y-[2px] ${bad === o ? 'shake border-danger bg-danger-bg text-danger-dark' : 'border-border bg-surface'}`}>
+              <button key={o} type="button" lang={q.toRomaji ? undefined : 'ja'} onClick={() => pick(o)} className={`min-h-20 md:min-h-28 rounded-xl border-2 border-b-4 text-3xl font-bold focus-visible:outline-3 focus-visible:outline-blue active:translate-y-[2px] ${bad === o ? 'shake border-danger bg-danger-bg text-danger-dark' : 'border-border bg-surface'}`}>
                 <span aria-hidden className="mr-2 text-xs font-extrabold text-muted">{i + 1}</span>{o}
               </button>
             ))}
