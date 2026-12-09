@@ -73,7 +73,7 @@ export function weakestCards(answers: AnswerRow[], now: number, days = 30, n = 1
   return [...m.values()].filter((w) => w.wrong > 0).sort((a, b) => b.wrong - a.wrong || b.wrong / b.total - a.wrong / a.total).slice(0, n);
 }
 
-/** Due count per study day, today (incl. overdue) first. `dayStart` = ms of 04:00 today. */
+/** Due count per study day, today (incl. overdue) first. `dayStart` = ms of the start of today (DAY_START_HOUR). */
 export function upcomingDue(cards: Card[], dayStart: number, days = 7): number[] {
   const out = new Array<number>(days).fill(0);
   for (const c of cards) {

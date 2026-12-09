@@ -1,5 +1,5 @@
-// Study-day helpers. A study day starts at 04:00 local time. All functions take `now` (ms).
-export const DAY_START_HOUR = 4;
+// Study-day helpers. A study day starts at midnight local time (DAY_START_HOUR). All functions take `now` (ms).
+export const DAY_START_HOUR = 0; // midnight (Alfandy chose 2026-12-10; was 04:00)
 export const DAY_MS = 86_400_000;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -14,12 +14,12 @@ export function studyDate(now: number): string {
   const d = new Date(now - DAY_START_HOUR * 3_600_000);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
-/** ms of 04:00 local on the study date that contains `now`. */
+/** ms of DAY_START_HOUR local on the study date that contains `now`. */
 export function startOfStudyDay(now: number): number {
   const [y, m, d] = parts(studyDate(now));
   return new Date(y, m - 1, d, DAY_START_HOUR, 0, 0, 0).getTime();
 }
-/** ms of 04:00 local on the study day after the one containing `now`. */
+/** ms of DAY_START_HOUR local on the study day after the one containing `now`. */
 export function startOfNextStudyDay(now: number): number {
   const [y, m, d] = parts(studyDate(now));
   return new Date(y, m - 1, d + 1, DAY_START_HOUR, 0, 0, 0).getTime();

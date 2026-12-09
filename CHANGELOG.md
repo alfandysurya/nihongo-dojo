@@ -5,6 +5,13 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#29)
+- **Day resets at midnight** (was 4 AM): daily goal, streak days and "today" now roll over at 00:00. The home
+  screen also refreshes "today" when the day changes while the app stays open.
+- **Liquid glass tab bar** (phone): clear Apple-style glass with a bright rim and a glass lens under the current
+  tab. Turn it off in Settings > Appearance (falls back to the frosted bar).
+- **Slide between tabs**: press the bar and slide your finger; the lens follows and lifting opens that tab.
+
 ### Changed (#28)
 - **Avatar in the tab bar** (phone): the floating 🔥 button is gone. The last tab is your avatar with your streak;
   tap it for streak, XP, sync, theme, awards and settings.

@@ -1,3 +1,4 @@
+import { setLiquidGlass, useLiquidGlass } from '../../app/glass';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
 import { useState } from 'react';
 import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
@@ -74,6 +75,7 @@ const THEMES: { id: ThemePref; label: string }[] = [{ id: 'system', label: 'Auto
 function Appearance() {
   const { pref } = useTheme();
   const sound = useSoundOn();
+  const glass = useLiquidGlass();
   return (
     <Card>
       <H>Appearance and sound</H>
@@ -86,6 +88,13 @@ function Appearance() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
+      <div className="mb-1 mt-4 text-sm font-bold" id="glass-label">Liquid glass bar</div>
+      <div role="radiogroup" aria-labelledby="glass-label" className="grid grid-cols-2 gap-2">
+        {([true, false] as const).map((on) => (
+          <button key={String(on)} role="radio" aria-checked={glass === on} onClick={() => setLiquidGlass(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${glass === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">Apple-style clear glass for the phone's bottom bar. Off uses a plain frosted bar.</p>
       <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sounds and pronunciation</div>
       <div role="radiogroup" aria-labelledby="sound-label" className="grid grid-cols-2 gap-2">
         {([true, false] as const).map((on) => (

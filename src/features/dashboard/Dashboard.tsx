@@ -1,3 +1,4 @@
+import { useStudyNow } from '../../ui/useStudyNow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
@@ -31,7 +32,7 @@ export default function Dashboard() {
   const vocab = useVocabOfDayHistory();
   const bank = useBank();
   const resolve = useItemResolver();
-  const now = useMemo(() => Date.now(), []);
+  const now = useStudyNow();
   const answers = useAnswers(now - 30 * DAY_MS);
   const today = useToday(now);
   const [saved, setSaved] = useState(false);
