@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from './features/shell/AppShell';
+import { AuthGate } from './features/auth/AuthGate';
 
 // Route-level code splitting. Each feature folder owns its screens.
 const Dashboard = lazy(() => import('./features/dashboard/Dashboard'));
@@ -24,6 +25,7 @@ const AchievementsPage = lazy(() => import('./features/achievements/Achievements
 
 export function App() {
   return (
+    <AuthGate>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
       <Suspense fallback={<div className="grid h-full place-items-center text-muted">Loading…</div>}>
         <Routes>
@@ -53,5 +55,6 @@ export function App() {
         </Routes>
       </Suspense>
     </BrowserRouter>
+    </AuthGate>
   );
 }
