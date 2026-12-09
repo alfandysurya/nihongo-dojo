@@ -5,6 +5,12 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Changed
+- **Clearer new-kanji card** (#19): readings are labelled in plain English ("Japanese reading (kun): on its own
+  or with hiragana", "Chinese reading (on): in words of 2+ kanji"), the `-` and `.` dictionary marks are gone,
+  readings used in your words are blue, and each word says which reading the kanji takes there
+  ("日 reads にち here") or flags a special reading (明後日 あさって).
+
 ### Added
 - **Example sentences** for N5/N4 words (#18): one sentence on the word of the day and up to two on each
   word page, with furigana, English and a speaker button. 935 of 1,386 words have one. From Tatoeba via Kanjium.
