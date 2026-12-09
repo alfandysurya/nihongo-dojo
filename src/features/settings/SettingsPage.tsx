@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
+import { setSoundOn, useSoundOn } from '../../ui/sound';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
@@ -71,9 +72,10 @@ const THEMES: { id: ThemePref; label: string }[] = [{ id: 'system', label: 'Auto
 
 function Appearance() {
   const { pref } = useTheme();
+  const sound = useSoundOn();
   return (
     <Card>
-      <H>Appearance</H>
+      <H>Appearance and sound</H>
       <div className="mb-1 text-sm font-bold" id="theme-label">Theme</div>
       <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-2">
         {THEMES.map((t) => (
@@ -81,6 +83,13 @@ function Appearance() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
+      <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sound effects</div>
+      <div role="radiogroup" aria-labelledby="sound-label" className="grid grid-cols-2 gap-2">
+        {([true, false] as const).map((on) => (
+          <button key={String(on)} role="radio" aria-checked={sound === on} onClick={() => setSoundOn(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${sound === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">On iPhone, sounds follow the ring/silent switch.</p>
     </Card>
   );
 }

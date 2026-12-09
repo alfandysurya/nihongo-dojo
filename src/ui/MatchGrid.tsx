@@ -1,3 +1,4 @@
+import { play } from './sound';
 import { useMemo, useState } from 'react';
 
 export interface MatchPair { id: string; left: string; right: string }
@@ -24,11 +25,13 @@ export function MatchGrid({ pairs, leftLang = 'ja', rightLang = 'en', onDone }: 
     if (l === r) {
       const next = new Set(matched).add(l);
       setMatched(next);
+      play('pop');
       setSelLeft(null);
       setSelRight(null);
       if (next.size === pairs.length) onDone(mistakes);
     } else {
       setMistakes((m) => m + 1);
+      play('wrong');
       setWrong({ l, r });
       setTimeout(() => {
         setWrong(null);

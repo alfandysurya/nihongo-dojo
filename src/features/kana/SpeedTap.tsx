@@ -1,3 +1,4 @@
+import { play } from '../../ui/sound';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Kana } from '../../content/types';
@@ -75,6 +76,7 @@ export default function SpeedTap() {
       if (!q) return;
       const correct = o === q.answer;
       void logAnswer({ cardId: `${q.kana.id}#recognize`, correct, given: o, expected: q.answer, ms: 0 }, Date.now()).catch(() => {});
+      play(correct ? 'pop' : 'wrong');
       if (correct) {
         scoreRef.current += 1;
         setScore(scoreRef.current);
