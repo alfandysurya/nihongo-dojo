@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './ui/tokens.css';
 
+/* short: = the screen is short, e.g. a phone with the keyboard open. */
+@custom-variant short (@media (max-height: 560px));
+
 @theme inline {
   --color-primary: var(--color-primary);
   --color-primary-dark: var(--color-primary-dark);
