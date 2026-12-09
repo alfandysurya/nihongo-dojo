@@ -270,12 +270,12 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
           {info?.xp !== undefined ? (
             <div className="anim-pop rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 [animation-delay:150ms]">
               <div className="text-xs font-extrabold uppercase text-warning-dark">XP earned</div>
-              <div className="text-3xl font-extrabold">+<CountUp to={info.xp} /></div>
+              <div className="text-3xl font-extrabold"><CountUp to={info.xp} prefix="+" /></div>
             </div>
           ) : null}
           <div className="anim-pop rounded-2xl border-2 border-primary bg-success-bg p-3 [animation-delay:300ms]">
             <div className="text-xs font-extrabold uppercase text-primary-text">Accuracy</div>
-            <div className="text-3xl font-extrabold"><CountUp to={pct} />%</div>
+            <div className="text-3xl font-extrabold"><CountUp to={pct} suffix="%" /></div>
           </div>
         </div>
         {stats && stats.combos > 0 ? <p className="font-bold text-secondary-dark">{stats.combos} combo bonus{stats.combos > 1 ? 'es' : ''}</p> : null}
@@ -297,10 +297,10 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
 }
 
 /** Counts up from 0 to `to` over ~0.8s (jumps straight there with reduced motion). */
-function CountUp({ to }: { to: number }) {
+function CountUp({ to, prefix = '', suffix = '' }: { to: number; prefix?: string; suffix?: string }) {
   const [n, setN] = useState(0);
   useEffect(() => {
-    if (typeof requestAnimationFrame !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(to); return; }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(to); return; }
     let raf = 0;
     const t0 = performance.now();
     const step = (t: number) => {
@@ -311,5 +311,6 @@ function CountUp({ to }: { to: number }) {
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [to]);
-  return <>{n}</>;
+  // Screen readers (and tests) get the final value; the rolling number is decoration.
+  return <><span className="sr-only">{`${prefix}${to}${suffix}`}</span><span aria-hidden>{`${prefix}${n}${suffix}`}</span></>;
 }
