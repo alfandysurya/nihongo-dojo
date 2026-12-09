@@ -5,6 +5,10 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#32)
+- **Liquid glass bar is off by default**: the tab bar uses the plain frosted look unless you turn liquid glass on
+  in Settings > Appearance.
+
 ### Changed (#31)
 - **Review tab keeps the tab bar**: Review is now a page inside the app showing what's due today (by kana, kanji,
   words and bank), how many open at midnight, and a Start button; the session itself still runs full screen.
