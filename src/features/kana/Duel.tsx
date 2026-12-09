@@ -52,7 +52,7 @@ export default function Duel() {
       <StudyScreen emoji="⚔️" title="Look-alike duel" actions={
         <>
           {rounds.length ? <Button block onClick={() => setStarted(true)}>Start</Button> : null}
-          <Button block variant="outline" onClick={() => navigate('/kana')}>Back</Button>
+          <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Back</Button>
         </>
       }>
         {rounds.length ? `${rounds.length} rounds: pick the kana that matches the sound. Misses count as review misses.` : 'No look-alike pairs available.'}
@@ -66,7 +66,7 @@ export default function Duel() {
       <StudyScreen emoji="🏁" title={`${score} / ${rounds.length}`} actions={
         <>
           <Button block onClick={() => { setSeed(Date.now()); setI(0); setScore(0); setXp(null); setPicked(null); }}>Play again</Button>
-          <Button block variant="outline" onClick={() => navigate('/kana')}>Back to kana</Button>
+          <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Done</Button>
         </>
       }>
         {xp === null ? 'Saving…' : `+${xp} XP`}

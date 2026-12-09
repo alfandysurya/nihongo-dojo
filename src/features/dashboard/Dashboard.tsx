@@ -1,5 +1,5 @@
 import { useStudyNow } from '../../ui/useStudyNow';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
 import { checkStreakFreeze, saveSettings } from '../../data/repo';
@@ -7,6 +7,8 @@ import { useActivity, useAnswers, useBank, useCards, useItemResolver, useLessons
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
 import { useGotIt } from '../../app/gotIt';
 import { GamesSection } from '../../ui/GamesSection';
+import { HOME_SECTIONS, homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
+import { HomeHeader, HomeLayoutEditor } from './HomeChrome';
 import { Button } from '../../ui/Button';
 import { BarChart } from '../../ui/BarChart';
 import { Card } from '../../ui/Card';
@@ -82,6 +84,8 @@ export default function Dashboard() {
   const acc7 = useMemo(() => accuracyByFacet(answers ?? [], now, 7), [answers, now]);
   const acc30 = useMemo(() => accuracyByFacet(answers ?? [], now, 30), [answers, now]);
   const gotIt = useGotIt();
+  const layout = homeLayoutPref.use();
+  const [editing, setEditing] = useState(false);
   const weak = useMemo(() => weakestCards(answers ?? [], now, 30, 10, gotIt), [answers, now, gotIt]);
   const upcoming = useMemo(() => upcomingDue(cards ?? [], startOfStudyDay(now)), [cards, now]);
   const bstats = useMemo(() => bankStats(bank?.length ?? 0, cards ?? [], now), [bank, cards, now]);
@@ -102,38 +106,9 @@ export default function Dashboard() {
   const maxUp = Math.max(1, ...upcoming);
   const dayNames = date ? upcoming.map((_, i) => (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : addDays(date, i).slice(5))) : [];
 
-  return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:px-2 lg:py-8">
-      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
-      {saved && <div role="status" className={`${ORD[0]} rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold`}>🔥 Streak saved! A freeze covered your missed day.</div>}
-
-      {nothingYet && (
-        <Card className={`${ORD[1]} border-primary text-center`}>
-          <h2 className="text-xl font-extrabold">Welcome to Nihongo Dojo</h2>
-          <p className="my-2 text-muted">Already know some kana? Take a quick placement check. Otherwise start from <span lang="ja">あ</span>.</p>
-          <div className="grid gap-2">
-            <Button onClick={() => navigate('/kana/placement')}>Kana placement check</Button>
-            <Button variant="outline" onClick={startFromA}>Start from あ</Button>
-          </div>
-        </Card>
-      )}
-
-      {recapOpen && recap && (
-        <Card className={`${ORD[2]} border-blue`}>
-          <div className="flex items-start justify-between">
-            <Title>Last week ({recap.week})</Title>
-            <button className="text-sm font-bold text-muted" onClick={() => setRecapOpen(false)} aria-label="Dismiss recap">✕</button>
-          </div>
-          <ul className="space-y-1 text-sm">
-            <li><b>{recap.xp} XP</b> <Delta now={recap.xp} prev={recap.prevXp} /></li>
-            <li><b>{recap.newItems} new items</b> <Delta now={recap.newItems} prev={recap.prevNewItems} /></li>
-            <li><b>{recap.accuracy === null ? 'no answers' : `${Math.round(recap.accuracy * 100)}% accuracy`}</b>
-              {recap.accuracy !== null && recap.prevAccuracy !== null && <Delta now={Math.round(recap.accuracy * 100)} prev={Math.round(recap.prevAccuracy * 100)} suffix="%" />}</li>
-          </ul>
-        </Card>
-      )}
-
-      <Card className={ORD[3]}>
+  const sections: Record<HomeSectionId, ReactNode> = {
+    goal: (
+      <Card>
         <div className="flex items-center gap-4 lg:gap-6">
           <ProgressRing value={goalRatio} size={84} color={today?.goalMet ? 'var(--color-warning)' : 'var(--color-primary)'}>
             <span aria-label={`${today?.xp ?? 0} of ${today?.goal ?? 0} XP`}>{today?.xp ?? 0}/{today?.goal ?? settings.goal}</span>
@@ -153,12 +128,11 @@ export default function Dashboard() {
         </div>
         {due > 100 && <p className="mt-2 text-center text-sm font-bold text-danger">Lots of reviews waiting. Clear some before new lessons.</p>}
       </Card>
-
-      <GamesSection className={ORD[3]} />
-
-      <div className={ORD[4]}><VocabOfDayCard /></div>
-
-      <Card className={ORD[5]}>
+    ),
+    games: <GamesSection />,
+    vocab: <VocabOfDayCard />,
+    coverage: (
+      <Card>
         <Title>Coverage</Title>
         <div className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-3 lg:space-y-0">
           {coverage.map((c) => (
@@ -173,27 +147,29 @@ export default function Dashboard() {
           <Link to="/achievements" className="text-blue">Achievements</Link>
         </div>
       </Card>
-
-      <Card className={ORD[6]}>
+    ),
+    activity: (
+      <Card>
         <Title>Activity</Title>
         {date && <Heatmap values={itemsMap} endDate={date} />}
       </Card>
-
-      <Card className={ORD[7]}>
+    ),
+    xp: (
+      <Card>
         <Title>XP, last 30 days</Title>
         <BarChart data={bars} goal={settings.goal} label="XP per day, last 30 days" unit=" XP" />
       </Card>
-
-      <Card className={ORD[11]}>
+    ),
+    bank: (
+      <Card>
         <div className="flex items-center justify-between"><Title>My bank</Title><Link to="/bank" className="text-sm font-bold text-blue">Open</Link></div>
         <div className="grid grid-cols-3 text-center">
           <Stat n={bstats.items} label="Items" /><Stat n={bstats.learned} label="Learned" /><Stat n={bstats.due} label="Due" />
         </div>
       </Card>
-      </div>
-
-      <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
-      <Card className={ORD[8]}>
+    ),
+    accuracy: (
+      <Card>
         <Title>Accuracy</Title>
         <div className="grid grid-cols-2 gap-3 text-center">
           {([['Meaning', 'meaning'], ['Reading', 'reading']] as const).map(([label, k]) => (
@@ -205,10 +181,10 @@ export default function Dashboard() {
           ))}
         </div>
       </Card>
-
-      {/* Only shown while something is giving you trouble; "I got it" in practice takes an item off until you miss it again. */}
-      {weak.length > 0 ? (
-      <Card className={ORD[9]}>
+    ),
+    // Only shown while something is giving you trouble; "I got it" in practice takes an item off until you miss it again.
+    weak: weak.length > 0 ? (
+      <Card>
         <Title>Weakest items</Title>
         <p className="-mt-1 mb-2 text-xs font-semibold text-muted">What you've missed lately. Practise them and tap "I got it" once each one sticks.</p>
           <>
@@ -225,9 +201,9 @@ export default function Dashboard() {
             <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review/session?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
           </>
       </Card>
-      ) : null}
-
-      <Card className={ORD[10]}>
+    ) : null,
+    upcoming: (
+      <Card>
         <Title>Upcoming reviews</Title>
         <div className="flex h-24 items-end gap-1" role="img" aria-label={`Reviews due over the next 7 days: ${upcoming.join(', ')}`}>
           {upcoming.map((n, i) => (
@@ -239,9 +215,9 @@ export default function Dashboard() {
         </div>
         <div className="mt-1 flex gap-1 text-center text-[10px] text-muted">{dayNames.map((d, i) => <span key={i} className="flex-1">{d}</span>)}</div>
       </Card>
-
-      {settings.examDate && pace && (
-        <Card className={ORD[12]}>
+    ),
+    exam: settings.examDate && pace ? (
+        <Card>
           <Title>Exam countdown</Title>
           {pace.daysLeft < 0 ? <p className="text-sm text-muted">The exam date has passed. Update it in Settings.</p> : (
             <>
@@ -252,8 +228,54 @@ export default function Dashboard() {
             </>
           )}
         </Card>
+    ) : null,
+  };
+  const visible = layout.order.filter((id) => !layout.hidden.includes(id) && sections[id]);
+  const col = (c: 'main' | 'side') => visible.filter((id) => HOME_SECTIONS.find((h) => h.id === id)?.col === c);
+
+  return (
+    <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:px-2 lg:py-8">
+      <HomeHeader className="order-first lg:col-span-2" onCustomize={() => setEditing(true)} />
+      {saved && <div role="status" className={`${ORD[0]} lg:col-span-2 rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold`}>🔥 Streak saved! A freeze covered your missed day.</div>}
+
+      {nothingYet && (
+        <Card className={`${ORD[1]} lg:col-span-2 border-primary text-center`}>
+          <h2 className="text-xl font-extrabold">Welcome to Nihongo Dojo</h2>
+          <p className="my-2 text-muted">Already know some kana? Take a quick placement check. Otherwise start from <span lang="ja">あ</span>.</p>
+          <div className="grid gap-2">
+            <Button onClick={() => navigate('/kana/placement')}>Kana placement check</Button>
+            <Button variant="outline" onClick={startFromA}>Start from あ</Button>
+          </div>
+        </Card>
       )}
-      </div>
+
+      {recapOpen && recap && (
+        <Card className={`${ORD[2]} lg:col-span-2 border-blue`}>
+          <div className="flex items-start justify-between">
+            <Title>Last week ({recap.week})</Title>
+            <button className="text-sm font-bold text-muted" onClick={() => setRecapOpen(false)} aria-label="Dismiss recap">✕</button>
+          </div>
+          <ul className="space-y-1 text-sm">
+            <li><b>{recap.xp} XP</b> <Delta now={recap.xp} prev={recap.prevXp} /></li>
+            <li><b>{recap.newItems} new items</b> <Delta now={recap.newItems} prev={recap.prevNewItems} /></li>
+            <li><b>{recap.accuracy === null ? 'no answers' : `${Math.round(recap.accuracy * 100)}% accuracy`}</b>
+              {recap.accuracy !== null && recap.prevAccuracy !== null && <Delta now={Math.round(recap.accuracy * 100)} prev={Math.round(recap.prevAccuracy * 100)} suffix="%" />}</li>
+          </ul>
+        </Card>
+      )}
+
+      {/* Your sections, in your order. Phones: one column; wide screens: main and side columns, each in your order. */}
+      {(['main', 'side'] as const).map((c) => (
+        <div key={c} className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+          {col(c).map((id) => (
+            <div key={id} className="min-w-0 anim-fade-up order-(--o) lg:order-none" style={{ '--o': 10 + visible.indexOf(id), animationDelay: `${Math.min(visible.indexOf(id), 10) * 50}ms` } as CSSProperties}>
+              {sections[id]}
+            </div>
+          ))}
+        </div>
+      ))}
+      <button type="button" onClick={() => setEditing(true)} className="order-last mx-auto rounded-full px-4 py-2 text-sm font-extrabold text-blue hover:bg-blue/10 lg:col-span-2">✏️ Customize Home</button>
+      <HomeLayoutEditor open={editing} onClose={() => setEditing(false)} available={(id) => !!sections[id]} />
     </div>
   );
 }

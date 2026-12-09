@@ -107,7 +107,7 @@ export default function SpeedTap() {
       <StudyScreen emoji="⚡" title="Speed tap" actions={
         <>
           <Button block onClick={start}>Start</Button>
-          <Button block variant="outline" onClick={() => navigate('/kana')}>Back</Button>
+          <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Back</Button>
         </>
       }>
         60 seconds. Tap the matching answer as many times as you can. Your best: {settings.speedTapBest}.
@@ -120,7 +120,7 @@ export default function SpeedTap() {
       <StudyScreen emoji={isBest ? '🏆' : '⚡'} title={`Score: ${score}`} actions={
         <>
           <Button block onClick={start}>Play again</Button>
-          <Button block variant="outline" onClick={() => navigate('/kana')}>Back to kana</Button>
+          <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Done</Button>
         </>
       }>
         {isBest ? 'New best!' : `Best: ${best.current}`}{xp === null ? '' : ` · +${xp} XP`}
