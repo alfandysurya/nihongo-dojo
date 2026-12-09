@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useToday, useTotalXp } from '../../data/queries';
 import { useSyncStatus, type SyncStatus } from '../../data/sync';
+import { toggleTheme, useTheme } from '../../app/theme';
 
 const svg = (d: ReactNode) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
@@ -14,8 +15,21 @@ const NAV: NavItem[] = [
   { to: '/review', label: 'Review', icon: svg(<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4" />) },
   { to: '/bank', label: 'Bank', icon: svg(<path d="M4 7h16v13H4zM9 7V4h6v3" />) },
   { to: '/achievements', label: 'Achievements', icon: svg(<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8" />), wideOnly: true },
-  { to: '/settings', label: 'Settings', icon: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" /></>), wideOnly: true },
+  { to: '/settings', label: 'Settings', icon: svg(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>), wideOnly: true },
 ];
+
+const SUN = svg(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>);
+const MOON = svg(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />);
+
+function ThemeButton({ className = '' }: { className?: string }) {
+  const { theme } = useTheme();
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  return (
+    <button type="button" onClick={toggleTheme} aria-label={label} title={label} className={`grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue ${className}`}>
+      {theme === 'dark' ? SUN : MOON}
+    </button>
+  );
+}
 
 const WIDE = '(min-width: 768px)';
 function useWide(): boolean {
@@ -73,6 +87,7 @@ export function AppShell() {
           </span>
         </div>
         <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
+        <ThemeButton />
         <Link to="/settings" aria-label="Settings" className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
           {NAV[NAV.length - 1]!.icon}
         </Link>
@@ -116,6 +131,7 @@ export function AppShell() {
               <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
               <span className="hidden lg:inline">{sync.label}</span>
             </span>
+            <ThemeButton className="self-center lg:self-start" />
           </div>
         </div>
       </div>

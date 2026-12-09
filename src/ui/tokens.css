@@ -1,5 +1,5 @@
 /* Lingo design tokens. Every colour, font and radius comes from here.
-   Dark mode (next phase) = a [data-theme=dark] block redefining these variables. */
+   Dark mode = the [data-theme=dark] block below, which redefines the surface and text colours. */
 :root {
   --color-primary: #58cc02;
   --color-primary-dark: #58a700; /* 3D button edge */
@@ -35,4 +35,19 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+}
+
+[data-theme='dark'] {
+  --color-primary-text: #79d634;
+  --color-blue-dark: #49c0f8;
+  --color-warning-dark: #ffc800;
+  --color-danger-dark: #ff7878;
+  --color-surface: #131f24;
+  --color-surface-2: #1f2f36;
+  --color-border: #37464f;
+  --color-text: #f1f7fb;
+  --color-muted: #a3b3bc;
+  --color-success-bg: #24391a;
+  --color-danger-bg: #3d2226;
+  --stage-0: #37464f;
 }
