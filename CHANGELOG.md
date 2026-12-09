@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#30)
+- **GitHub-style activity graph**: each day's square is shaded by how many items you answered that day, from light
+  green (a few) to dark green (your busiest days), with month labels, a Less/More legend, a yearly total and
+  tap-a-day details. Matches GitHub's greens in light and dark mode.
+
 ### Changed (#29)
 - **Day resets at midnight** (was 4 AM): daily goal, streak days and "today" now roll over at 00:00. The home
   screen also refreshes "today" when the day changes while the app stays open.
