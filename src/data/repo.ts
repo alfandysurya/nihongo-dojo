@@ -182,6 +182,7 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   const date = studyDate(now);
   const have = await db.vocabOfDay.get(date);
   if (have) return { date, itemId: have.wordId, action: have.action };
+  await reviewSkippedVocabOfDay(now);
 
   const index = await getIndex();
   const lessons = await db.lessons.toArray();
@@ -218,7 +219,28 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   });
 }
 
-/** 'added': cards at stage 0 (+5 XP once a day); 'known': cards at stage 2. */
+/** Words of the day from the last 3 days that were shown but never added or marked: put them in
+ *  today's review (stage 1, due now) so every word you saw comes back the next day. Never lowers a card. */
+export async function reviewSkippedVocabOfDay(now: number): Promise<number> {
+  const today = studyDate(now);
+  const recent = (await db.vocabOfDay.toArray()).filter((r) => r.date < today && !r.action && r.date >= studyDate(now - 3 * 86_400_000));
+  if (!recent.length) return 0;
+  const items = [...(await resolveItems(recent.map((r) => r.wordId))).values()];
+  return writeTx(async (ctx) => {
+    let added = 0;
+    for (const item of items) {
+      for (const facet of facetsFor(item)) {
+        if (await db.cards.get(cardId(item.id, facet))) continue;
+        await ctx.put('cards', { ...ladder.introduce(item.id, facet, now, 1), dueAt: now });
+        added++;
+      }
+    }
+    return added;
+  });
+}
+
+/** 'added': cards at stage 0 (+5 XP once a day), learned in a mini lesson; 'known': cards at stage 1, due in
+ *  tomorrow's review (Alfandy wants everything from the day before reviewed). */
 export async function actOnVocabOfDay(action: 'added' | 'known', now: number): Promise<void> {
   const date = studyDate(now);
   const row = await db.vocabOfDay.get(date);
@@ -227,7 +249,7 @@ export async function actOnVocabOfDay(action: 'added' | 'known', now: number): P
   await writeTx(async (ctx) => {
     const cur = (await db.vocabOfDay.get(date)) ?? row;
     if (cur.action) return; // one action per day: first write wins
-    await ensureCardsTx(ctx, items, action === 'added' ? 0 : 2, now);
+    await ensureCardsTx(ctx, items, action === 'added' ? 0 : 1, now);
     await ctx.put('vocabOfDay', { ...cur, action, actedAt: now });
   });
 }

@@ -86,7 +86,7 @@ export function VocabOfDayCard() {
         </div>
       ) : (
         <p className="mt-4 rounded-xl bg-success-bg p-2 text-center text-sm font-extrabold text-primary-text">
-          {action === 'added' ? '✓ Added to your reviews. +5 XP' : '✓ Marked as known'}
+          {action === 'added' ? '✓ Added to your reviews. +5 XP' : '✓ Got it. It comes back in tomorrow\u2019s review.'}
         </p>
       )}
     </Card>
