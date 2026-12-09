@@ -1,7 +1,48 @@
-# Nihongo Dojo
+<p align="center">
+  <img src="public/icon-192.png" alt="Nihongo Dojo logo" width="96" height="96">
+</p>
+<h1 align="center">Nihongo Dojo</h1>
+<p align="center">A personal JLPT N5 and N4 study app: kana, 365 kanji and 1,386 words, with spaced repetition, games and romaji everywhere.<br>
+<a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
-A personal JLPT N5 and N4 study app: hiragana and katakana, 365 kanji and 1,386 words, with romaji typing that turns into kana,
-spaced repetition, XP and streaks, vocab of the day and your own word bank. Local-first PWA with optional Supabase sync.
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Home" width="200">
+  <img src="docs/screenshots/review.png" alt="Review tab" width="200">
+  <img src="docs/screenshots/learn.png" alt="Learn path" width="200">
+</p>
+<p align="center">
+  <img src="docs/screenshots/kanji.png" alt="Kanji page" width="200">
+  <img src="docs/screenshots/flashcards.png" alt="Kanji flashcards" width="200">
+  <img src="docs/screenshots/lesson.png" alt="Review question" width="200">
+</p>
+
+## Features
+
+**Learn**
+- A guided path: hiragana and katakana first (pattern-based, with a placement check), then N5 and N4 kanji and vocabulary in small lessons, with a level test at the end of each level.
+- Kanji study cards in plain English: meaning, Japanese (kun) and Chinese (on) readings with romaji, which reading each word uses, building blocks (parts) and sound families, example words and audio.
+- Words with readings, romaji, example sentences (Tatoeba) and audio (device text-to-speech).
+- Type answers in romaji; they turn into kana as you type.
+
+**Remember**
+- Spaced repetition that runs by itself: right answers move a card up the ladder (1 day, 3 days, a week, a month), wrong ones bring it back tomorrow. Reviews open at midnight.
+- Review tab with what's due today, a "Memory" strength meter for every lesson group, and a cue on the tab when reviews are waiting.
+- Weakest items with "Practice these": a recap card, harder questions (which word uses this kanji, its Chinese reading, what its words mean) and an "I got it" button.
+- Word of the day: a new word every day, never one you're already reviewing.
+
+**Play**
+- Games: kanji flashcards (flip and swipe), typing challenge, look-alike duel (シ or ツ?) and kana speed tap. Games never change your reviews.
+
+**Track**
+- Daily goal, XP, levels, streaks with freezes and achievements.
+- GitHub-style activity graph, accuracy, coverage, upcoming reviews and an exam countdown.
+- Customizable Home: greeting that follows the clock (おはよう / こんにちは / こんばんは) with your name, and sections you can reorder, remove and add back.
+
+**Your stuff**
+- My bank: everything you've learned, searchable by romaji, plus your own words with tags and CSV import/export.
+- Light, dark or auto theme; avatar; sounds for answers; works offline; sign-in with email link or Google and sync between phone and computer.
+
+See [CHANGELOG.md](CHANGELOG.md) for every change.
 
 ## Run it
 ```bash

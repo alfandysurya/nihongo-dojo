@@ -3,9 +3,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link, useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
 import { checkStreakFreeze, saveSettings } from '../../data/repo';
-import { useActivity, useAnswers, useBank, useCards, useItemResolver, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
+import { useActivity, useAnswers, useBank, useCards, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
-import { useGotIt } from '../../app/gotIt';
 import { GamesSection } from '../../ui/GamesSection';
 import { HOME_SECTIONS, homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
 import { HomeHeader, HomeLayoutEditor } from './HomeChrome';
@@ -16,7 +15,7 @@ import { Heatmap } from '../../ui/Heatmap';
 import { ProgressBar, ProgressRing } from '../../ui/Progress';
 import { VocabOfDayCard } from '../vocab/VocabOfDayCard';
 import { nextLesson } from '../path/unlock';
-import { accuracyByFacet, bankStats, bestStageByItem, computeCoverage, dailyXpMap, examPace, upcomingDue, weakestCards, weeklyRecap, type Acc } from './stats';
+import { accuracyByFacet, bankStats, bestStageByItem, computeCoverage, dailyXpMap, examPace, upcomingDue, weeklyRecap, type Acc } from './stats';
 
 const pct = (a: Acc) => (a.total ? Math.round((a.right / a.total) * 100) : null);
 // Phone order is the source order of the cards; lg+ resets it and places cards by column.
@@ -35,7 +34,6 @@ export default function Dashboard() {
   const activity = useActivity();
   const vocab = useVocabOfDayHistory();
   const bank = useBank();
-  const resolve = useItemResolver();
   const now = useStudyNow();
   const answers = useAnswers(now - 30 * DAY_MS);
   const today = useToday(now);
@@ -83,10 +81,8 @@ export default function Dashboard() {
   }, [xpMap, date]);
   const acc7 = useMemo(() => accuracyByFacet(answers ?? [], now, 7), [answers, now]);
   const acc30 = useMemo(() => accuracyByFacet(answers ?? [], now, 30), [answers, now]);
-  const gotIt = useGotIt();
   const layout = homeLayoutPref.use();
   const [editing, setEditing] = useState(false);
-  const weak = useMemo(() => weakestCards(answers ?? [], now, 30, 10, gotIt), [answers, now, gotIt]);
   const upcoming = useMemo(() => upcomingDue(cards ?? [], startOfStudyDay(now)), [cards, now]);
   const bstats = useMemo(() => bankStats(bank?.length ?? 0, cards ?? [], now), [bank, cards, now]);
   const next = useMemo(() => (content && lessons ? nextLesson(content, lessons) : null), [content, lessons]);
@@ -182,26 +178,6 @@ export default function Dashboard() {
         </div>
       </Card>
     ),
-    // Only shown while something is giving you trouble; "I got it" in practice takes an item off until you miss it again.
-    weak: weak.length > 0 ? (
-      <Card>
-        <Title>Weakest items</Title>
-        <p className="-mt-1 mb-2 text-xs font-semibold text-muted">What you've missed lately. Practise them and tap "I got it" once each one sticks.</p>
-          <>
-            <ol className="space-y-1">
-              {weak.map((w) => {
-                const it = resolve?.(w.itemId);
-                const label = it?.kind === 'kana' ? it.data.char : it?.kind === 'kanji' ? it.data.char : it?.kind === 'word' ? it.data.written : w.itemId;
-                const mean = it?.kind === 'kanji' ? it.data.primaryMeaning : it?.kind === 'word' ? it.data.meaning : it?.kind === 'kana' ? it.data.romaji : '';
-                const to = w.itemId.startsWith('kanji:') ? `/kanji/${encodeURIComponent(w.itemId.slice(6))}` : w.itemId.startsWith('word:') ? `/word/${encodeURIComponent(w.itemId)}` : null;
-                const inner = (<><span lang="ja" className="w-20 truncate text-lg">{label}</span><span className="flex-1 truncate text-sm text-muted">{mean} ({w.facet})</span><span className="text-sm font-bold text-danger">{w.wrong}×</span></>);
-                return <li key={w.cardId}>{to ? <Link to={to} className="flex items-center gap-2">{inner}</Link> : <div className="flex items-center gap-2">{inner}</div>}</li>;
-              })}
-            </ol>
-            <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review/session?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
-          </>
-      </Card>
-    ) : null,
     upcoming: (
       <Card>
         <Title>Upcoming reviews</Title>

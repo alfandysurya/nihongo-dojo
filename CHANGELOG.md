@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#41)
+- **Memory label** on Learn path groups: the five pills now read "Memory 2/5"; tap them for what they mean.
+- **Weakest items and Practice these moved to the Review tab** (off Home).
+- **README** rewritten with the logo, a feature list and screenshots (`docs/screenshots/`).
+
 ### Added (#40)
 - **Home header**: the Nihongo Dojo logo and name, plus a greeting that follows the clock: おはよう (Ohayō) in the
   morning, こんにちは (Konnichiwa) in the day and こんばんは (Konbanwa) in the evening, with your name.

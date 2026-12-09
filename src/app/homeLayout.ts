@@ -10,7 +10,6 @@ export const HOME_SECTIONS = [
   { id: 'xp', label: 'XP, last 30 days', col: 'main' },
   { id: 'bank', label: 'My bank', col: 'main' },
   { id: 'accuracy', label: 'Accuracy', col: 'side' },
-  { id: 'weak', label: 'Weakest items', col: 'side' },
   { id: 'upcoming', label: 'Upcoming reviews', col: 'side' },
   { id: 'exam', label: 'Exam countdown', col: 'side' },
 ] as const;
