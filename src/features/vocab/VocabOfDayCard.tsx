@@ -52,7 +52,7 @@ export function VocabOfDayCard() {
   const act = async (a: 'added' | 'known') => {
     setBusy(true);
     try {
-      await actOnVocabOfDay(a, Date.now());
+      await actOnVocabOfDay(a, Date.now(), pick.itemId!);
       setPick({ ...pick, action: a });
       if (a === 'added') navigate(`/mini/${encodeURIComponent(pick.itemId!)}`);
     } finally {

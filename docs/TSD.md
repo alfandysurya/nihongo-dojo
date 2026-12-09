@@ -423,7 +423,7 @@ Detail pages (/kanji/:char, /word/:id): all meanings and readings, stroke count,
 /review runs rounds of up to 20 due cards (rules in the SRS section). The header shows how many remain. The question type depends on the facet and stage: choice at stage 1, reading typing from stage 2, and meaning typing from stage 3 up.
 ### Vocab of the day
 Chosen on the first open of each study day and stored in vocabOfDay, so it stays the same all day and across reloads.
-Pick: unlearned words at your current level (the level of the next lesson on your path), using a hash of the date as the random seed. Every 4th day: your most-missed word in the last 30 days instead. Every 7th day, if My bank has unlearned items: a bank item.
+Pick: unlearned words (no cards yet) at your current level (the level of the next lesson on your path), using a hash of the date as the random seed, skipping words shown in the last 14 days. Every 7th day, if My bank has unlearned items: a bank item. A stored pick you have not acted on is replaced on screen if it is already in review.
 Card: word, reading, meaning, its kanji (linked), and an example sentence if one exists (see open questions). Buttons: Add to my reviews (creates its cards at stage 0 for a 3-question mini lesson, +5 XP) or Got it (creates cards at stage 2).
 History: /vocab-of-day lists past words, newest first.
 ### Dashboard

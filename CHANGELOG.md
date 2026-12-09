@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Fixed (#34)
+- **Word of the day only shows new words**: it never picks a word that's already in your reviews (the "most-missed
+  word" day is gone) or one shown in the last 14 days. If today's word was already chosen and has since gone into
+  review, a fresh word replaces it; the word you add or mark as known is the one saved for the day.
+
 ### Changed (#33)
 - **Liquid glass removed**: the phone tab bar always uses the frosted look; the Settings switch is gone.
 - **Tab highlight fits the bar**: taller, with corners that follow the bar's rounded shape (a pill when the bar

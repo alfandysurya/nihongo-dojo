@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { pickVocabOfDay, type VocabPickInput } from './vocabOfDay';
+import { keepStoredPick, pickVocabOfDay, type VocabPickInput } from './vocabOfDay';
 
-const base: VocabPickInput = { date: '2026-12-08', dayIndex: 1, unlearnedAtLevel: ['w1', 'w2', 'w3'], mostMissed30d: 'm', unlearnedBank: ['b1'] };
+const base: VocabPickInput = { date: '2026-12-08', dayIndex: 1, unlearnedAtLevel: ['w1', 'w2', 'w3'], unlearnedBank: ['b1'] };
 
 describe('vocabOfDay', () => {
   it('is deterministic per date and from unlearned', () => {
@@ -13,16 +13,18 @@ describe('vocabOfDay', () => {
     expect(pickVocabOfDay({ ...base, dayIndex: 14 })).toBe('b1');
     expect(['w1', 'w2', 'w3']).toContain(pickVocabOfDay({ ...base, dayIndex: 14, unlearnedBank: [] }));
   });
-  it('every 4th day picks most missed', () => {
-    expect(pickVocabOfDay({ ...base, dayIndex: 8 })).toBe('m');
-    expect(['w1', 'w2', 'w3']).toContain(pickVocabOfDay({ ...base, dayIndex: 8, mostMissed30d: null }));
-  });
-  it('7 beats 4 (day 28) and nothing yields null', () => {
-    expect(pickVocabOfDay({ ...base, dayIndex: 28 })).toBe('b1');
-    expect(pickVocabOfDay({ ...base, unlearnedAtLevel: [], mostMissed30d: null, unlearnedBank: [] })).toBeNull();
+  it('never picks outside the unlearned lists, and nothing yields null', () => {
+    for (let d = 0; d < 30; d++) expect(['w1', 'w2', 'w3', 'b1']).toContain(pickVocabOfDay({ ...base, dayIndex: d }));
+    expect(pickVocabOfDay({ ...base, unlearnedAtLevel: [], unlearnedBank: [] })).toBeNull();
   });
   it('different dates can differ', () => {
     const picks = new Set(Array.from({ length: 20 }, (_, i) => pickVocabOfDay({ ...base, date: `2026-12-${10 + i}`, dayIndex: 1 })));
     expect(picks.size).toBeGreaterThan(1);
+  });
+  it('re-picks a stored word that is already in review or was shown recently, unless you acted on it today', () => {
+    expect(keepStoredPick({ wordId: 'w', action: '' }, false, false)).toBe(true);
+    expect(keepStoredPick({ wordId: 'w', action: '' }, true, false)).toBe(false);
+    expect(keepStoredPick({ wordId: 'w', action: '' }, false, true)).toBe(false);
+    expect(keepStoredPick({ wordId: 'w', action: 'added' }, true, true)).toBe(true);
   });
 });

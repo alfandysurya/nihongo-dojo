@@ -12,7 +12,7 @@ import { facetsFor } from '../domain/session';
 import { isoWeek, localTz, studyDate } from '../domain/time';
 import { XP, lessonXp } from '../domain/xp';
 import { autoFreezeDate, computeStreak } from '../domain/streak';
-import { pickVocabOfDay } from '../domain/vocabOfDay';
+import { keepStoredPick, pickVocabOfDay } from '../domain/vocabOfDay';
 import { bankToItem, metDates, xpByDate } from './derive';
 import { db, ensureLocal, uuid, writeTx, type WriteCtx } from './db';
 
@@ -179,11 +179,19 @@ function dayIndexOf(date: string): number {
 
 const RECENT_VOCAB_DAYS = 14;
 
-/** Today's vocab of the day row, choosing and storing one on first call of the study day. */
+/** Today's vocab of the day row, choosing and storing one on first call of the study day. A stored pick you
+ *  haven't acted on is replaced on screen if it is no longer new (already in review, or shown in the last 14 days).
+ *  The replacement is not written over the stored row (sync keeps the first unacted pick per day); it is saved
+ *  when you tap Add or Know it, and an acted row always wins in sync. */
 export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; itemId: string | null; action: '' | 'added' | 'known' }> {
   const date = studyDate(now);
+  const recentFrom = studyDate(now - RECENT_VOCAB_DAYS * 86_400_000);
+  const recentOf = async () => new Set((await db.vocabOfDay.toArray()).filter((r) => r.date >= recentFrom && r.date < date).map((r) => r.wordId));
   const have = await db.vocabOfDay.get(date);
-  if (have) return { date, itemId: have.wordId, action: have.action };
+  if (have) {
+    const hasCards = (await db.cards.where('itemId').equals(have.wordId).count()) > 0;
+    if (keepStoredPick(have, hasCards, (await recentOf()).has(have.wordId))) return { date, itemId: have.wordId, action: have.action };
+  }
   await reviewSkippedVocabOfDay(now);
 
   const index = await getIndex();
@@ -192,29 +200,16 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   const path = [...index.n5.lessons, ...index.n4.lessons];
   const firstOpen = path.find((l) => !done.has(l.id));
   const level: 'n5' | 'n4' = firstOpen ? (index.n5.lessons.includes(firstOpen) ? 'n5' : 'n4') : 'n4';
-  const cards = await db.cards.toArray();
-  const learned = new Set(cards.filter((c) => c.facet === 'meaning').map((c) => c.itemId));
-  // Never repeat a word shown in the last 14 days (the most-missed rule used to bring back yesterday's word).
-  const recentFrom = studyDate(now - RECENT_VOCAB_DAYS * 86_400_000);
-  const recent = new Set((await db.vocabOfDay.toArray()).filter((r) => r.date >= recentFrom && r.date < date).map((r) => r.wordId));
-  const unlearnedAtLevel = index[level].words.filter((w) => !learned.has(w.id) && !recent.has(w.id)).map((w) => w.id);
+  const withCards = new Set((await db.cards.toArray()).map((c) => c.itemId));
+  // Only words you haven't started and haven't seen as word of the day in the last 14 days.
+  const recent = await recentOf();
+  const fresh = (id: string) => !withCards.has(id) && !recent.has(id) && id !== have?.wordId;
+  const unlearnedAtLevel = index[level].words.map((w) => w.id).filter(fresh);
+  const unlearnedBank = (await db.bank.toArray()).filter((b) => !b.deletedAt).map((b) => b.id).filter(fresh);
 
-  const since = now - 30 * 86_400_000;
-  const missed = new Map<string, number>();
-  await db.answers.where('at').aboveOrEqual(since).each((a) => {
-    if (a.correct || !a.cardId.startsWith('word:')) return;
-    const id = a.cardId.slice(0, a.cardId.indexOf('#'));
-    if (index.wordById.has(id) && !recent.has(id)) missed.set(id, (missed.get(id) ?? 0) + 1);
-  });
-  let mostMissed30d: string | null = null;
-  let best = 0;
-  for (const [id, n] of missed) if (n > best) { best = n; mostMissed30d = id; }
-
-  const withCards = new Set(cards.map((c) => c.itemId));
-  const unlearnedBank = (await db.bank.toArray()).filter((b) => !b.deletedAt && !withCards.has(b.id) && !recent.has(b.id)).map((b) => b.id);
-
-  const itemId = pickVocabOfDay({ date, dayIndex: dayIndexOf(date), unlearnedAtLevel, mostMissed30d, unlearnedBank });
-  if (!itemId) return { date, itemId: null, action: '' };
+  const itemId = pickVocabOfDay({ date, dayIndex: dayIndexOf(date), unlearnedAtLevel, unlearnedBank });
+  if (!itemId) return have ? { date, itemId: have.wordId, action: have.action } : { date, itemId: null, action: '' };
+  if (have) return { date, itemId, action: '' };
   return writeTx(async (ctx) => {
     const again = await db.vocabOfDay.get(date);
     if (again) return { date, itemId: again.wordId, action: again.action };
@@ -246,16 +241,18 @@ export async function reviewSkippedVocabOfDay(now: number): Promise<number> {
 
 /** 'added': cards at stage 0 (+5 XP once a day), learned in a mini lesson; 'known': cards at stage 1, due in
  *  tomorrow's review (Alfandy wants everything from the day before reviewed). */
-export async function actOnVocabOfDay(action: 'added' | 'known', now: number): Promise<void> {
+export async function actOnVocabOfDay(action: 'added' | 'known', now: number, wordId?: string): Promise<void> {
   const date = studyDate(now);
   const row = await db.vocabOfDay.get(date);
-  if (!row) return;
-  const items = [...(await resolveItems([row.wordId])).values()];
+  const id = wordId ?? row?.wordId;
+  if (!id) return;
+  const items = [...(await resolveItems([id])).values()];
   await writeTx(async (ctx) => {
-    const cur = (await db.vocabOfDay.get(date)) ?? row;
-    if (cur.action) return; // one action per day: first write wins
+    const cur = await db.vocabOfDay.get(date);
+    if (cur?.action) return; // one action per day: first write wins
     await ensureCardsTx(ctx, items, action === 'added' ? 0 : 1, now);
-    await ctx.put('vocabOfDay', { ...cur, action, actedAt: now });
+    // The word shown on screen (it may have replaced a stale stored pick).
+    await ctx.put('vocabOfDay', { date, wordId: id, action, actedAt: now, updatedAt: 0 });
   });
 }
 
