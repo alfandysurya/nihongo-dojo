@@ -5,8 +5,11 @@ import { useItemResolver, useVocabOfDayHistory } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Ruby } from '../../ui/Ruby';
+import { toRomaji } from 'wanakana';
 
 const showAll = () => true;
+/** Romaji for a kana reading. Kanji readings can hold several (、) and okurigana dots, which are kept readable. */
+const romajiOf = (reading: string) => reading.split('、').map((r) => toRomaji(r.replace(/\./g, ''))).join(', ');
 
 export function VocabOfDayCard() {
   const navigate = useNavigate();
@@ -65,6 +68,7 @@ export function VocabOfDayCard() {
           {furi ? <Ruby segments={furi} showRuby={showAll} /> : written}
         </div>
         <div className="text-lg text-muted" lang="ja">{reading}</div>
+        {reading ? <div className="text-base font-bold text-muted">{romajiOf(reading)}</div> : null}
         <div className="mt-1 text-xl font-extrabold">{meaning}</div>
       </Link>
       {kanjiIds.length > 0 && (

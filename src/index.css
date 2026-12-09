@@ -30,6 +30,8 @@
 }
 
 html, body, #root { height: 100%; }
+/* Never let one wide element push the page sideways on phones. */
+html, body { overflow-x: clip; }
 body {
   margin: 0;
   font-family: var(--font-ui);
@@ -60,3 +62,6 @@ body {
   }
   button:disabled { cursor: not-allowed; }
 }
+
+/* iOS Safari gives date inputs a fixed intrinsic width, which overflowed the Settings card on phones. */
+input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 2.75rem; }

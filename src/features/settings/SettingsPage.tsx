@@ -8,13 +8,14 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
+import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
 const GOALS = [10, 20, 30, 50] as const;
 const STATUS_LABEL = { off: 'Sync is off', synced: 'Synced', syncing: 'Syncing…', offline: 'Offline (changes saved on this device)', signin: 'Sign in again' } as const;
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-lg font-extrabold">{children}</h2>;
-const input = 'w-full rounded-xl border-2 border-border bg-surface px-3 py-2 text-base';
+const input = 'w-full min-w-0 rounded-xl border-2 border-border bg-surface px-3 py-2 text-base';
 
 function Account() {
   const session = useSession();
@@ -66,6 +67,24 @@ function Account() {
   );
 }
 
+const THEMES: { id: ThemePref; label: string }[] = [{ id: 'system', label: 'Auto' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }];
+
+function Appearance() {
+  const { pref } = useTheme();
+  return (
+    <Card>
+      <H>Appearance</H>
+      <div className="mb-1 text-sm font-bold" id="theme-label">Theme</div>
+      <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-2">
+        {THEMES.map((t) => (
+          <button key={t.id} role="radio" aria-checked={pref === t.id} onClick={() => setThemePref(t.id)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${pref === t.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{t.label}</button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
+    </Card>
+  );
+}
+
 export default function SettingsPage() {
   const settings = useSettings();
   const [pending, setPending] = useState<{ summary: Record<string, number>; apply(): Promise<void> } | null>(null);
@@ -83,7 +102,7 @@ export default function SettingsPage() {
   const closeReset = () => { setResetOpen(false); setTyped(''); };
 
   return (
-    <div className="mx-auto grid max-w-xl gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:py-8">
+    <div className="mx-auto grid max-w-xl grid-cols-1 gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:py-8">
       <h1 className="text-2xl font-extrabold lg:col-span-2">Settings</h1>
       <Account />
 
@@ -99,12 +118,14 @@ export default function SettingsPage() {
           <input className={input} type="number" min={1} max={100} value={settings.newPerDay} onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 100) void saveSettings({ newPerDay: n }); }} />
         </label>
         <label className="block text-sm font-bold">Exam date
-          <div className="flex gap-2">
+          <div className="flex min-w-0 gap-2">
             <input className={input} type="date" value={settings.examDate ?? ''} onChange={(e) => saveSettings({ examDate: e.target.value || null })} />
             {settings.examDate && <Button variant="outline" onClick={() => saveSettings({ examDate: null })}>Clear</Button>}
           </div>
         </label>
       </Card>
+
+      <Appearance />
 
       <Card>
         <H>Backup</H>
