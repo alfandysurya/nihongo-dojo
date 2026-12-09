@@ -5,7 +5,7 @@ import { gradeMeaning, normMeaning, normReading } from './grading';
 import type { Item } from './model';
 import { makeRng } from './rng';
 import { ladder } from './srs';
-import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, buildTypingChallenge, facetsFor, type SessionContext } from './session';
+import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, buildTypingChallenge, buildWeakPractice, facetsFor, type SessionContext } from './session';
 
 const kanaRows: [string, string, string[], string[]][] = [
   ['あ', 'a', [], []], ['い', 'i', [], []], ['う', 'u', [], []], ['え', 'e', [], []], ['お', 'o', [], []],
@@ -260,5 +260,15 @@ describe('buildTypingChallenge', () => {
     expect(a).not.toEqual(b);
     const types = new Set(buildTypingChallenge(pool, ctx, makeRng(5), 8).map((e) => e.type));
     expect(types.size).toBe(2);
+  });
+});
+
+describe('buildWeakPractice', () => {
+  it('asks each kanji/word with a reading 3 ways, mostly typing, plus a match round', () => {
+    const picked = items.filter((i) => i.kind !== 'kana' && facetsFor(i).includes('reading')).slice(0, 4);
+    const exs = buildWeakPractice(picked, ctx, makeRng(5));
+    for (const it of picked) expect(exs.filter((e) => e.itemId === it.id && e.type !== 'match').length).toBe(3);
+    expect(exs.filter((e) => e.type === 'reading' || e.type === 'meaning').length).toBe(picked.length * 2);
+    expect(exs.some((e) => e.type === 'match')).toBe(true);
   });
 });

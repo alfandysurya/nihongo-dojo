@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import type { Card } from '../../domain/model';
-import { makeRng, shuffle } from '../../domain/rng';
-import { buildReviewExercise } from '../../domain/session';
+import { makeRng } from '../../domain/rng';
+import { buildReviewExercise, buildWeakPractice } from '../../domain/session';
 import { orderDue } from '../../domain/srs';
 import { SRS } from '../../domain/srs.config';
 import { checkAchievements, recordReview } from '../../data/repo';
@@ -41,7 +41,13 @@ export default function ReviewPage() {
     const rng = makeRng(Date.now());
     const cards = new Map<string, Card>();
     const exercises: Exercise[] = [];
-    for (const c of picked ? shuffle(filtered, rng) : orderDue(filtered, now, SRS.reviewRoundSize)) {
+    if (picked) {
+      const items = [...new Set(filtered.map((c) => c.itemId))].map((id) => env.ctx.getItem(id)).filter((i): i is NonNullable<typeof i> => !!i);
+      const ex = buildWeakPractice(items, env.ctx, rng);
+      if (ex.length) setRound({ exercises: ex, cards });
+      return;
+    }
+    for (const c of orderDue(filtered, now, SRS.reviewRoundSize)) {
       const e = buildReviewExercise(c, env.ctx, rng);
       if (e) {
         exercises.push(e);

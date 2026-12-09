@@ -366,3 +366,27 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
   }
   return out;
 }
+
+/** Harder practice for weak items: each item asked up to 3 ways, typing-heavy, in rounds (all items once, then again).
+ *  Round 1: meaning -> written choice. Round 2: type the reading. Round 3: type the meaning. A match round sits
+ *  between rounds 1 and 2. Kana: romaji -> kana choice, then romaji typing. Never touches SRS. */
+export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const rounds: (((it: Item) => Exercise | null))[] = [
+    (it) => (it.kind === 'kana' ? b.romajiToKanaChoice(it) : b.reverseChoice(it) ?? b.meaningChoice(it)),
+    (it) => (it.kind === 'kana' ? b.romajiTyping(it) : b.readingTyping(it) ?? b.meaningTyping(it)),
+    (it) => (it.kind === 'kana' ? null : facetsFor(it).includes('reading') ? b.meaningTyping(it) : null),
+  ];
+  const out: Exercise[] = [];
+  rounds.forEach((make, i) => {
+    for (const it of shuffle(items, rng)) {
+      const ex = make(it);
+      if (ex) out.push(ex);
+    }
+    if (i === 0) {
+      const m = b.match(shuffle(items, rng));
+      if (m) out.push(m);
+    }
+  });
+  return out;
+}
