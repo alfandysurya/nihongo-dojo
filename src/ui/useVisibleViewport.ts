@@ -16,11 +16,20 @@ export function useVisibleViewport(): CSSProperties | undefined {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => setBox({ top: vv.offsetTop, height: vv.height }));
     };
+    // Full-screen study screens: start from the top and stop the page behind from scrolling, so Safari's bars and
+    // the visible area settle where the layout expects (opening from a scrolled Home left a gap at top and bottom).
+    window.scrollTo(0, 0);
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = 'hidden';
     update();
+    const late = window.setTimeout(update, 350); // after Safari's toolbar finishes animating
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(late);
+      html.style.overflow = prevOverflow;
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
     };

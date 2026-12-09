@@ -5,6 +5,10 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Fixed (#38)
+- **Study screens opened from a scrolled Home** (e.g. Practice these) no longer sit shifted down with a gap under
+  Continue on iPhone: every new screen starts at the top, and the page behind a study screen can't scroll.
+
 ### Fixed (#37)
 - **"I got it" is always visible**: it moved next to the card's title, so tall kanji cards no longer push it off
   the screen.
