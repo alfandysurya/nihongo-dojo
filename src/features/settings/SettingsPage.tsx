@@ -153,7 +153,7 @@ export default function SettingsPage() {
           <li>Word lists from open-anki-jlpt-decks, MIT license.</li>
           <li>WanaKana for romaji to kana input, MIT license.</li>
         </ul>
-        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION}</p>
+        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION} · build {__BUILD_ID__}</p>
       </Card>
 
       <Modal open={!!pending} title="Restore this backup?" onClose={() => setPending(null)}

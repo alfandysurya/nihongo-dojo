@@ -9,11 +9,16 @@ const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
   base,
+  define: {
+    // Shown in Settings so it is easy to tell which build a phone is running.
+    __BUILD_ID__: JSON.stringify(`${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`),
+  },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false, // registered in src/main.tsx so updates reload the page
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Nihongo Dojo',
@@ -33,6 +38,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/manifest.json'],
         navigateFallback: base + 'index.html',
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
           { urlPattern: /\/content\/lookup\//, handler: 'NetworkFirst', options: { cacheName: 'lookup' } },
         ],

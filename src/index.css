@@ -64,4 +64,5 @@ body {
 }
 
 /* iOS Safari gives date inputs a fixed intrinsic width, which overflowed the Settings card on phones. */
-input[type='date'] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 2.75rem; }
+input[type='date'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 2.75rem; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; }
