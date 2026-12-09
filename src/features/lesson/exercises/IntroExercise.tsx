@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle } from 'react';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
 import { Ruby } from '../../../ui/Ruby';
+import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import type { ExerciseViewProps } from './types';
 
 /** Kana readings joined with 、, each followed by its romaji in smaller muted text. */
@@ -47,6 +48,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
       <>
         <div lang="ja" className="text-[96px] font-bold leading-none">{k.char}</div>
         <div className="text-2xl font-extrabold">{k.primaryMeaning}</div>
+        <KanjiPartsHint char={k.char} />
         <div className="space-y-1 text-base font-semibold">
           {k.on.length ? <p><span className="text-muted">On </span><Readings list={k.on} /></p> : null}
           {k.kun.length ? <p><span className="text-muted">Kun </span><Readings list={k.kun} /></p> : null}

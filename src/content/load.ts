@@ -21,6 +21,13 @@ function getJson<T>(file: string): Promise<T> {
   return p;
 }
 
+export interface KanjiPart { c: string; m: string; role?: 'meaning' | 'sound' }
+export interface KanjiParts { parts: KanjiPart[]; sound: { c: string; reading: string } | null; family: { c: string; on: string; m: string; app: boolean }[] }
+/** Parts and sound families for every app kanji (scripts/content/kanji-parts.ts). */
+export function loadKanjiParts(): Promise<Record<string, KanjiParts>> {
+  return getJson<Record<string, KanjiParts>>('kanji-parts');
+}
+
 export function loadKana(): Promise<KanaContent> {
   return getJson<KanaContent>('kana');
 }
