@@ -5,6 +5,7 @@ import type { Item } from '../../domain/model';
 import { makeRng } from '../../domain/rng';
 import { buildTypingChallenge } from '../../domain/session';
 import { useCards } from '../../data/queries';
+import { goBack } from '../../ui/goBack';
 import { Button } from '../../ui/Button';
 import { SessionPlayer } from '../lesson/SessionPlayer';
 import { LoadingScreen, StudyScreen } from '../lesson/StudyScreen';
@@ -41,7 +42,7 @@ export default function PracticePage() {
       exercises={round}
       env={env}
       onFinish={() => ({ title: 'Challenge complete!' })}
-      onQuit={() => navigate('/')}
+      onQuit={() => goBack(navigate)}
       headerRight="Typing challenge"
       summaryNote="Practice does not change your review schedule."
       continueLabel="Another challenge"

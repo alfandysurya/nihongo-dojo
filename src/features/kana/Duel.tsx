@@ -1,5 +1,6 @@
 import { play } from '../../ui/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { goBack } from '../../ui/goBack';
 import { useNavigate } from 'react-router-dom';
 import type { Kana } from '../../content/types';
 import { useContent } from '../../content/load';
@@ -91,7 +92,7 @@ export default function Duel() {
   return (
     <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
       <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:mx-auto md:w-full md:max-w-[45rem] md:px-6 md:pt-8">
-        <button type="button" aria-label="Quit" onClick={() => navigate('/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
+        <button type="button" aria-label="Quit" onClick={() => goBack(navigate, '/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
         <div className="flex-1"><ProgressBar value={i / rounds.length} label="Duel progress" /></div>
       </header>
       <main className="flex w-full flex-1 flex-col px-4 md:mx-auto md:max-w-2xl md:px-6">

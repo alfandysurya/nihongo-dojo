@@ -5,6 +5,12 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#39)
+- **Games section** on Home and the Review tab: Kanji flashcards (字), Typing challenge (打), Look-alike duel (シツ)
+  and Speed tap (あ⚡) grouped as icon tiles, replacing the loose buttons.
+- **✕ on games goes back** to where you opened them (e.g. Home) instead of looping in the flashcard deck picker.
+- **Tab bar shadow** is softer and shorter, so no grey band shows under the bar.
+
 ### Fixed (#38)
 - **Study screens opened from a scrolled Home** (e.g. Practice these) no longer sit shifted down with a gap under
   Continue on iPhone: every new screen starts at the top, and the page behind a study screen can't scroll.
