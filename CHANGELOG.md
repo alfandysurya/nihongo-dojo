@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Changed (#25)
+- **Tappable word lists**: "Words with X" on kanji pages and "Kanji in this word" on word pages are now cards
+  with a border, press effect and › arrow, so they look clickable.
+- **Kanji page readings** use the same plain labels as lessons (Japanese kun / Chinese on, blue = used in your words).
+
 ### Changed (#24)
 - **Harder "Practice these"**: each weak item is now asked 3 ways in rounds: pick the word from its meaning,
   type its reading, type its meaning, with a matching round in between. Misses come back at the end.

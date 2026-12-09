@@ -69,11 +69,12 @@ export default function WordDetail() {
       {kanji.length > 0 && (
         <Card>
           <h2 className="mb-2 text-base font-extrabold">Kanji in this word</h2>
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {kanji.map((k) => (
               <li key={k.id}>
-                <Link to={`/kanji/${encodeURIComponent(k.char)}`} className="flex items-baseline gap-3">
-                  <span lang="ja" className="text-3xl">{k.char}</span><span className="text-sm">{k.primaryMeaning}</span>
+                <Link to={`/kanji/${encodeURIComponent(k.char)}`} className="flex items-center gap-3 rounded-xl border-2 border-b-4 border-border bg-surface px-3 py-2 transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2">
+                  <span lang="ja" className="text-3xl font-bold">{k.char}</span><span className="min-w-0 flex-1 truncate text-sm font-bold">{k.primaryMeaning}</span>
+                  <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
                 </Link>
               </li>
             ))}
