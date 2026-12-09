@@ -5,6 +5,9 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Removed (#26)
+- **Tap sound** on every click (added in #23): too distracting. Right/wrong, match, combo and finish sounds stay.
+
 ### Changed (#25)
 - **Tappable word lists**: "Words with X" on kanji pages and "Kanji in this word" on word pages are now cards
   with a border, press effect and › arrow, so they look clickable.
