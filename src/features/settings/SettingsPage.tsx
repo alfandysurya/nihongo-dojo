@@ -130,11 +130,11 @@ export default function SettingsPage() {
       <Card>
         <H>Backup</H>
         <p className="mb-2 text-sm text-muted">Export a file with all your progress, or restore one. Restoring replaces what is on this device and your account.</p>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <Button variant="outline" onClick={doExport}>Export backup</Button>
-          <label className="block">
+          <label className="block min-w-0">
             <span className="mb-1 block text-sm font-bold">Import backup</span>
-            <input type="file" accept="application/json,.json" aria-label="Backup file" onChange={(e) => { void doImportPick(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" className="block w-full min-w-0 max-w-full text-sm" accept="application/json,.json" aria-label="Backup file" onChange={(e) => { void doImportPick(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
         </div>
         {backupMsg && <p role="alert" className="mt-2 text-sm font-bold text-danger">{backupMsg}</p>}
@@ -153,7 +153,7 @@ export default function SettingsPage() {
           <li>Word lists from open-anki-jlpt-decks, MIT license.</li>
           <li>WanaKana for romaji to kana input, MIT license.</li>
         </ul>
-        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION}</p>
+        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION} · build {__BUILD_ID__}</p>
       </Card>
 
       <Modal open={!!pending} title="Restore this backup?" onClose={() => setPending(null)}
