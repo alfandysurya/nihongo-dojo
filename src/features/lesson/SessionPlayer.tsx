@@ -122,6 +122,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       let r = r0;
       if (r.soft && !softUsed.current && !r.correct) {
         softUsed.current = true;
+        blurAnswer();
         setLast(r);
         setPhase('soft');
         return;
@@ -148,6 +149,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       play(r.correct ? 'correct' : 'wrong');
       autoSpeak(spokenReading(env.getItem(ex.itemId)), 450);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
+      blurAnswer();
       setLast(r);
       setPhase('feedback');
     },
@@ -179,6 +181,12 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [primary, confirmQuit]);
+
+  // Leaving the question (feedback, "So close", next): drop focus from the answer box first, so iOS closes the keyboard
+  // cleanly instead of keeping a disabled, focused input (which left the page panned and untappable).
+  useEffect(() => {
+    if (phase !== 'question') blurAnswer();
+  }, [phase]);
 
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
@@ -252,6 +260,11 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       </Modal>
     </div>
   );
+}
+
+function blurAnswer() {
+  const a = document.activeElement as HTMLElement | null;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur();
 }
 
 function Summary({ stats, info, error, title, note, continueLabel, onContinue }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void }) {

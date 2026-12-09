@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Fixed (#42)
+- **Typing after "So close!"**: answering wrong after a close answer could leave the iPhone screen shifted and
+  untappable. The answer box now lets go of the keyboard before feedback shows, and the page pans back when the
+  keyboard closes.
+
 ### Changed (#41)
 - **Memory label** on Learn path groups: the five pills now read "Memory 2/5"; tap them for what they mean.
 - **Weakest items and Practice these moved to the Review tab** (off Home).
