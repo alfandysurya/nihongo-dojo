@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc -b --noEmit",
     "content": "tsx scripts/content/build.ts",
-    "fetch-sources": "tsx scripts/content/fetch-sources.ts"
+    "fetch-sources": "tsx scripts/content/fetch-sources.ts",
+    "kanji-parts": "tsx scripts/content/kanji-parts.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

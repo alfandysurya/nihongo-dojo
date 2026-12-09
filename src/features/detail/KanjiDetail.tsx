@@ -9,8 +9,13 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { StageChip } from '../../ui/StageChip';
 import { ItemEditor } from './ItemEditor';
+import { KanjiPartsSection } from '../../ui/KanjiParts';
 import { useOverride } from './useOverride';
 import { useState } from 'react';
+
+function KanjiPartsCard({ char }: { char: string }) {
+  return <div className="rounded-2xl empty:hidden border-2 border-border bg-surface p-4"><KanjiPartsSection char={char} /></div>;
+}
 
 function Readings({ list }: { list: string[] }) {
   return (
@@ -54,6 +59,8 @@ export default function KanjiDetail() {
         <div className="mt-2 text-xl font-extrabold">{k.meanings.join(', ')}</div>
         <div className="text-sm text-muted">{k.level.toUpperCase()} · {k.strokes} strokes{k.freq ? ` · frequency rank ${k.freq}` : ''}</div>
       </Card>
+
+      <KanjiPartsCard char={k.char} />
 
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Readings</h2>
