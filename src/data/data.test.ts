@@ -29,7 +29,8 @@ vi.mock('../content/load', () => ({
 }));
 
 import { db, SYNCED_TABLES } from './db';
-import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards } from './repo';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay } from './repo';
+import { studyDate } from '../domain/time';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
 import { previewCsv, importCsvRows, exportBankCsv } from './bankio';
@@ -86,6 +87,24 @@ describe('repo', () => {
     expect(act.reviews).toBe(1);
     expect(act.reviewsCorrect).toBe(1);
     expect(await db.answers.count()).toBe(1);
+  });
+
+  it('puts a skipped word of the day into the next day\'s review', async () => {
+    await db.vocabOfDay.put({ date: studyDate(NOW), wordId: 'word:2', action: '', actedAt: null, updatedAt: 0 });
+    const next = NOW + 86_400_000;
+    expect(await reviewSkippedVocabOfDay(next)).toBe(2);
+    const c = (await db.cards.get('word:2#meaning'))!;
+    expect(c.stage).toBe(1);
+    expect(c.dueAt).toBeLessThanOrEqual(next);
+    expect(await reviewSkippedVocabOfDay(next)).toBe(0); // only once
+  });
+
+  it('"Got it" on the word of the day brings it back tomorrow', async () => {
+    await db.vocabOfDay.put({ date: studyDate(NOW), wordId: 'word:2', action: '', actedAt: null, updatedAt: 0 });
+    await actOnVocabOfDay('known', NOW);
+    const c = (await db.cards.get('word:2#meaning'))!;
+    expect(c.stage).toBe(1);
+    expect(c.dueAt).toBeLessThanOrEqual(NOW + 2 * 86_400_000);
   });
 
   it('bank soft delete', async () => {

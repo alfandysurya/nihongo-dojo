@@ -83,13 +83,13 @@ function Appearance() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
-      <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sound effects</div>
+      <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sounds and pronunciation</div>
       <div role="radiogroup" aria-labelledby="sound-label" className="grid grid-cols-2 gap-2">
         {([true, false] as const).map((on) => (
           <button key={String(on)} role="radio" aria-checked={sound === on} onClick={() => setSoundOn(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${sound === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted">On iPhone, sounds follow the ring/silent switch.</p>
+      <p className="mt-2 text-xs text-muted">Plays answer sounds and reads new words aloud. Speaker buttons always work. On iPhone, sounds follow the ring/silent switch.</p>
     </Card>
   );
 }

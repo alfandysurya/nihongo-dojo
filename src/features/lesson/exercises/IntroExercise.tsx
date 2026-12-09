@@ -3,6 +3,8 @@ import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
 import { Ruby } from '../../../ui/Ruby';
 import { KanjiPartsHint } from '../../../ui/KanjiParts';
+import { SpeakButton } from '../../../ui/SpeakButton';
+import { autoSpeak, spokenReading } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
 
 /** Kana readings joined with 、, each followed by its romaji in smaller muted text. */
@@ -25,6 +27,8 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   useEffect(() => onCanCheck(true), [onCanCheck]);
   useImperativeHandle(handle, () => ({ check: () => onResult({ correct: true, given: '', expected: '' }) }));
   const item = env.getItem(exercise.itemId);
+  const say = spokenReading(item);
+  useEffect(() => { if (say) autoSpeak(say, 150); }, [say]);
   if (!item) return <p className="p-4 text-muted">Item not found.</p>;
 
   let body;
@@ -80,7 +84,10 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   return (
     <div className="space-y-3 pt-2">
       <p className="text-lg font-extrabold">New</p>
-      <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center md:py-10">{body}</div>
+      <div className="relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center md:py-10">
+        {body}
+        <SpeakButton text={say} className="mt-1" />
+      </div>
     </div>
   );
 }
