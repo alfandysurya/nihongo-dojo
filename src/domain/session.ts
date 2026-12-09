@@ -1,5 +1,5 @@
 // Builds lesson and review sessions. Pure: takes items, cards and an rng.
-import { isKatakana } from 'wanakana';
+import { isKatakana, toHiragana } from 'wanakana';
 import type { Lesson } from '../content/types';
 import type { Exercise, Prompt } from './exercise';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
@@ -372,12 +372,17 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
  *  between rounds 1 and 2. Kana: romaji -> kana choice, then romaji typing. Never touches SRS. */
 export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
   const b = new Builder(ctx, rng);
+  // Recap first: each item's study card again (meaning, readings, words), with an "I got it" button.
+  const out: Exercise[] = items.map((it) => ({ ...b.intro(it), gotIt: true }) as Exercise);
   const rounds: (((it: Item) => Exercise | null))[] = [
     (it) => (it.kind === 'kana' ? b.romajiToKanaChoice(it) : b.reverseChoice(it) ?? b.meaningChoice(it)),
     (it) => (it.kind === 'kana' ? b.romajiTyping(it) : b.readingTyping(it) ?? b.meaningTyping(it)),
     (it) => (it.kind === 'kana' ? null : facetsFor(it).includes('reading') ? b.meaningTyping(it) : null),
+    // Harder kanji questions: where it shows up, its Chinese reading, and what its words mean.
+    (it) => kanjiWordUse(b, ctx, it),
+    (it) => kanjiOnReading(b, it),
+    (it) => kanjiWordMeaning(b, ctx, it),
   ];
-  const out: Exercise[] = [];
   rounds.forEach((make, i) => {
     for (const it of shuffle(items, rng)) {
       const ex = make(it);
@@ -389,4 +394,46 @@ export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng):
     }
   });
   return out;
+}
+
+// ---------------------------------------------------------------- harder kanji questions (weak-item practice)
+
+function kanjiWords(ctx: SessionContext, k: Item): Extract<Item, { kind: 'word' }>[] {
+  if (k.kind !== 'kanji') return [];
+  return k.data.wordIds.map((id) => ctx.getItem(id)).filter((w): w is Extract<Item, { kind: 'word' }> => w?.kind === 'word' && w.data.written.includes(k.data.char));
+}
+function askChoice(b: Builder, it: Item, prompt: Prompt, ask: string, correct: string, wrong: string[], optionLang: Lang, romajiOptions = false): Exercise | null {
+  const opts = [...new Set(wrong.filter((w) => w !== correct))].slice(0, 3);
+  if (opts.length < 2) return null;
+  const options = shuffle([correct, ...opts], b.rng);
+  return { type: 'choice', key: b.key('choice', it.id), cardId: null, itemId: it.id, facet: null, prompt, options, optionLang, answer: options.indexOf(correct), ask, romajiOptions };
+}
+/** "Which word uses 日?": one of its words vs words of other kanji that don't contain it. */
+function kanjiWordUse(b: Builder, ctx: SessionContext, it: Item): Exercise | null {
+  if (it.kind !== 'kanji') return null;
+  const mine = kanjiWords(ctx, it);
+  if (!mine.length) return null;
+  const right = mine[Math.floor(b.rng() * mine.length)]!;
+  const others = shuffle(ctx.pool(it).filter((c) => c.id !== it.id), b.rng).flatMap((c) => kanjiWords(ctx, c)).map((w) => w.data.written).filter((w) => !w.includes(it.data.char));
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which word uses ${it.data.char}?`, right.data.written, others, 'ja');
+}
+/** "Chinese reading (on) of 日?": its on reading vs other kanji's on readings. */
+function kanjiOnReading(b: Builder, it: Item): Exercise | null {
+  if (it.kind !== 'kanji' || !it.data.on.length) return null;
+  const mine = new Set(it.data.on);
+  // Prefer the on reading your words actually use (日: ニチ, not ジツ).
+  const right = it.data.on.find((o) => it.data.quizReadings.includes(toHiragana(o))) ?? it.data.on[0]!;
+  const others = shuffle(b.ctx.pool(it).filter((c) => c.id !== it.id), b.rng).flatMap((c) => (c.kind === 'kanji' ? c.data.on : [])).filter((o) => !mine.has(o));
+  return askChoice(b, it, { text: it.data.char, lang: 'ja' }, 'Which is its Chinese reading (on)?', right, others, 'ja', true);
+}
+/** "日 appears in 毎日. What does 毎日 mean?" */
+function kanjiWordMeaning(b: Builder, ctx: SessionContext, it: Item): Exercise | null {
+  if (it.kind !== 'kanji') return null;
+  const mine = kanjiWords(ctx, it).filter((w) => w.data.written !== it.data.char);
+  if (!mine.length) return null;
+  const w = mine[Math.floor(b.rng() * mine.length)]!;
+  const right = primaryMeaning(w);
+  const norms = meaningNorms(w);
+  const others = shuffle(ctx.pool(w).filter((c) => c.id !== w.id && c.kind === 'word'), b.rng).map(primaryMeaning).filter((m) => m && !norms.has(normMeaning(m)));
+  return askChoice(b, it, { text: w.data.written, lang: 'ja', furigana: w.data.furigana, hint: `uses ${it.data.char}` }, `What does this word with ${it.data.char} mean?`, right, others, 'en');
 }

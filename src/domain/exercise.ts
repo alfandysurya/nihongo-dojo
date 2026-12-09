@@ -18,9 +18,10 @@ interface Base {
 }
 
 export type Exercise =
-  | (Base & { type: 'intro' })
+  /** Study card. gotIt: show an "I got it" button (weak-item practice). */
+  | (Base & { type: 'intro'; gotIt?: boolean })
   /** Pick one of 4 options. */
-  | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number })
+  | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number; ask?: string; romajiOptions?: boolean })
   /** Type a reading in romaji (auto kana). script picks hiragana/katakana IME. */
   | (Base & { type: 'reading'; prompt: Prompt; script: 'h' | 'k'; accepted: string[]; other: string[] })
   /** Type an English meaning. */

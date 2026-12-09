@@ -25,4 +25,10 @@ describe('dashboard stats', () => {
     expect(examPace('2027-01-10', '2026-12-31', 100, []).onPace).toBe(false);
     expect(bestStageByItem([card('a', 1, 0), card('a', 3, 0)]).get('a')).toBe(3);
   });
+  it('ignores misses from before "I got it", so the item comes back only after a new miss', () => {
+    const now = Date.UTC(2026, 11, 10);
+    const got = { x: now - 1000 };
+    expect(weakestCards([ans('x#meaning', false, now - 5000)], now, 30, 10, got)).toEqual([]);
+    expect(weakestCards([ans('x#meaning', false, now - 5000), ans('x#meaning', false, now)], now, 30, 10, got).map((w) => w.wrong)).toEqual([1]);
+  });
 });

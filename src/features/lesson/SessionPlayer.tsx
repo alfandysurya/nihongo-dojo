@@ -266,7 +266,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
         {!info ? <p className="font-bold text-muted">Saving…</p> : null}
         {error ? <Banner kind="error" title="Could not save your progress" /> : null}
         {stats?.perfect ? <span className="anim-pop rounded-full bg-warning px-4 py-1 text-base font-extrabold text-text">⭐ Perfect!</span> : null}
-        <div className="grid w-full grid-cols-2 gap-3">
+        <div className="flex w-full justify-center gap-3 *:min-w-0 *:flex-1 *:max-w-[calc(50%-0.375rem)]">
           {info?.xp !== undefined ? (
             <div className="anim-pop rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 [animation-delay:150ms]">
               <div className="text-xs font-extrabold uppercase text-warning-dark">XP earned</div>
