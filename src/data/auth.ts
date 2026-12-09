@@ -5,7 +5,7 @@ import { requireSupabase, supabase } from './supabase';
 export const syncConfigured: boolean = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 export async function sendEmailCode(email: string): Promise<void> {
-  const { error } = await requireSupabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  const { error } = await requireSupabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
   if (error) throw error;
 }
 export async function verifyEmailCode(email: string, code: string): Promise<void> {

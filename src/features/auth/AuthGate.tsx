@@ -42,11 +42,15 @@ function LoginScreen() {
           <label className="font-bold" htmlFor="login-email">Email</label>
           <input id="login-email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)}
             className="min-h-12 rounded-xl border-2 border-border bg-surface-2 px-4 text-base focus:border-blue focus:outline-none" />
-          <Button type="submit" disabled={busy || !email.includes('@')} block>{busy ? 'Sending…' : 'Email me a code'}</Button>
+          <Button type="submit" disabled={busy || !email.includes('@')} block>{busy ? 'Sending…' : 'Email me a sign-in link'}</Button>
         </form>
       ) : (
         <form onSubmit={submitCode} className="flex flex-col gap-3">
-          <label className="font-bold" htmlFor="login-code">6-digit code sent to {email}</label>
+          <p className="rounded-xl bg-surface-2 p-3 text-center">
+            Check <b>{email}</b>. Tap <b>Sign in</b> in the email and it opens the app signed in.
+            If the email shows a code instead, type it here.
+          </p>
+          <label className="font-bold" htmlFor="login-code">Code (only if your email has one)</label>
           <input id="login-code" required autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             className="min-h-12 rounded-xl border-2 border-border bg-surface-2 px-4 text-center font-mono text-2xl tracking-[0.4em] focus:border-blue focus:outline-none" />

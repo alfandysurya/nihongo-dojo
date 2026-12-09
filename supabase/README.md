@@ -6,13 +6,11 @@ With Supabase configured the app is **private**: nothing opens until you sign in
 2. **Create the tables and functions.** Open SQL Editor > New query, paste the whole of `supabase/migrations/0001_init.sql` and click Run. It should say "Success. No rows returned". Do the same with `supabase/migrations/0002_private_allowlist.sql`.
    Then add your own email to the allowlist (in the SQL editor, never in the repo):
    `insert into public.allowed_emails (email) values ('you@example.com');`
-3. **Email code sign-in.** Authentication > Providers > Email: enable it (Confirm email on is fine). Then Authentication > Email Templates > "Magic Link" (and "Confirm signup"): replace the body with the 6-digit code, for example:
-   `<h2>Your Nihongo Dojo code</h2><p>{{ .Token }}</p>`
-   The app asks you to type this code, so it works in the iPhone Home Screen app.
+3. **Email sign-in.** Authentication > Providers > Email: enabled by default. With Supabase's built-in mailer the email has a sign-in link: open it in the browser you study in. Editing the templates to send a 6-digit code instead (`<p>{{ .Token }}</p>`) needs custom SMTP (Authentication > Emails > SMTP Settings); the app accepts either.
 4. **Google (optional).** Authentication > Providers > Google: enable, paste a Google Cloud OAuth client id and secret (Google Cloud Console > APIs & Services > Credentials > OAuth client, type Web, with the redirect URL shown by Supabase). Skip this if the email code is enough.
 5. **URLs.** Authentication > URL Configuration: set Site URL to `https://alfandysurya.github.io/nihongo-dojo/` and add Redirect URLs `https://alfandysurya.github.io/nihongo-dojo/**` and `http://localhost:5173/**`.
 6. **Copy the keys.** Project Settings > API (or Data API): copy the Project URL and the `anon` public key.
-   - GitHub Pages: repo Settings > Secrets and variables > Actions > **Variables** tab > New repository variable: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Then Actions > "Deploy to GitHub Pages" > Run workflow (or merge anything to main).
+   - GitHub Pages: they live in `.env.production` (committed; the publishable key is public by design).
    - Local dev: put the same two lines in `.env.local`.
    The anon key is meant to be public; row level security and the allowlist protect the data.
 7. **Sign in.** Open the app: it now shows the sign-in screen. Enter your email, type the 6-digit code. Any progress already on that device uploads.
