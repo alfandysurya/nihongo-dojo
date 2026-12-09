@@ -52,7 +52,7 @@ export default function LessonPage() {
     return (
       <StudyScreen emoji="🛑" title="Daily new limit reached" actions={
         <>
-          <Button block onClick={() => navigate('/review')}>Review instead</Button>
+          <Button block onClick={() => navigate('/review/session')}>Review instead</Button>
           <Button block variant="outline" onClick={() => setOverride(true)}>Continue anyway</Button>
           <BackButton onClick={() => navigate('/learn')} />
         </>

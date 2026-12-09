@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, isoWeek, startOfStudyDay, studyDate } from './time';
+import { addDays, dueCutoff, isoWeek, startOfStudyDay, studyDate } from './time';
 
 const at = (y: number, m: number, d: number, h: number, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 
@@ -21,5 +21,15 @@ describe('time', () => {
     expect(isoWeek('2026-12-08')).toBe('2026-W50');
     expect(isoWeek('2027-01-01')).toBe('2026-W53');
     expect(isoWeek('2024-12-30')).toBe('2025-W01');
+  });
+});
+
+describe('dueCutoff', () => {
+  it('opens everything scheduled for today at midnight, even cards stored with the old 04:00 time', () => {
+    const justAfterMidnight = new Date(2026, 11, 10, 0, 5).getTime();
+    const old4am = new Date(2026, 11, 10, 4, 0).getTime();
+    const tomorrow = new Date(2026, 11, 11, 0, 0).getTime();
+    expect(old4am <= dueCutoff(justAfterMidnight)).toBe(true);
+    expect(tomorrow <= dueCutoff(justAfterMidnight)).toBe(false);
   });
 });

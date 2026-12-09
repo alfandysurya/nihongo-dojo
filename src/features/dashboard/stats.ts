@@ -2,7 +2,7 @@
 import type { ContentIndex } from '../../content/load';
 import type { ActivityRow, AnswerRow, Card, VocabOfDayRow } from '../../domain/model';
 import { dayXp } from '../../domain/xp';
-import { addDays, DAY_MS, isoWeek } from '../../domain/time';
+import { addDays, DAY_MS, dueCutoff, isoWeek } from '../../domain/time';
 
 /** Highest stage over an item's cards. */
 export function bestStageByItem(cards: Card[]): Map<string, number> {
@@ -91,7 +91,7 @@ export function bankStats(bankCount: number, cards: Card[], now: number): BankSt
   for (const c of cards) {
     if (!c.itemId.startsWith('bank:') || c.orphaned) continue;
     if (c.stage >= 1) learned.add(c.itemId);
-    if (c.dueAt <= now) due++;
+    if (c.dueAt <= dueCutoff(now)) due++;
   }
   return { items: bankCount, learned: learned.size, due };
 }

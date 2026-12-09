@@ -141,7 +141,7 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
-          <Button block disabled={due === 0} onClick={() => navigate('/review')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
+          <Button block disabled={due === 0} onClick={() => navigate('/review/session')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
           <Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button>
           {next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
@@ -216,7 +216,7 @@ export default function Dashboard() {
                 return <li key={w.cardId}>{to ? <Link to={to} className="flex items-center gap-2">{inner}</Link> : <div className="flex items-center gap-2">{inner}</div>}</li>;
               })}
             </ol>
-            <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
+            <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review/session?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
           </>
         )}
       </Card>

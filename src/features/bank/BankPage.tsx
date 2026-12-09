@@ -164,7 +164,7 @@ export default function BankPage() {
           <option value="new">{mine ? 'Newest first' : 'Recently studied'}</option><option value="weak">Weakest first</option>
         </select>
       </div>
-      {mine && tag && <Link to={`/review?tag=${encodeURIComponent(tag)}`} className="block text-sm font-bold text-blue">Study #{tag} as a session</Link>}
+      {mine && tag && <Link to={`/review/session?tag=${encodeURIComponent(tag)}`} className="block text-sm font-bold text-blue">Study #{tag} as a session</Link>}
 
       {!mine ? (<>{
         !learned ? <p className="text-center text-muted">Loading…</p>

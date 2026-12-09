@@ -10,6 +10,7 @@ const LessonPage = lazy(() => import('./features/lesson/LessonPage'));
 const LevelTestPage = lazy(() => import('./features/lesson/LevelTestPage'));
 const MiniLessonPage = lazy(() => import('./features/lesson/MiniLessonPage'));
 const ReviewPage = lazy(() => import('./features/review/ReviewPage'));
+const ReviewHub = lazy(() => import('./features/review/ReviewHub'));
 const PracticePage = lazy(() => import('./features/review/PracticePage'));
 const KanaChart = lazy(() => import('./features/kana/KanaChart'));
 const Placement = lazy(() => import('./features/kana/Placement'));
@@ -34,7 +35,7 @@ export function App() {
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/level-test/:level" element={<LevelTestPage />} />
           <Route path="/mini/:itemId" element={<MiniLessonPage />} />
-          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/review/session" element={<ReviewPage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/kana/placement" element={<Placement />} />
           <Route path="/kana/speed" element={<SpeedTap />} />
@@ -43,6 +44,7 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/learn" element={<PathMap />} />
+            <Route path="/review" element={<ReviewHub />} />
             <Route path="/kana" element={<KanaChart />} />
             <Route path="/kanji/:char" element={<KanjiDetail />} />
             <Route path="/word/:id" element={<WordDetail />} />
