@@ -15,7 +15,7 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
 export async function signInWithGoogle(): Promise<void> {
   const { error } = await requireSupabase().auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin + import.meta.env.BASE_URL + 'settings' },
+    options: { redirectTo: window.location.origin + import.meta.env.BASE_URL },
   });
   if (error) throw error;
 }
@@ -25,6 +25,24 @@ export async function signOut(): Promise<void> {
 }
 
 type Session = { email: string | null; userId: string | null };
+
+export type AuthState = { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; email: string | null; userId: string };
+
+/** Sign-in state for the app gate. The session is kept in localStorage, so this resolves offline too. */
+export function useAuthState(): AuthState {
+  const [state, setState] = useState<AuthState>({ status: 'loading' });
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const apply = (s: { user: { id: string; email?: string | null } } | null) => {
+      if (alive) setState(s ? { status: 'signedIn', email: s.user.email ?? null, userId: s.user.id } : { status: 'signedOut' });
+    };
+    void supabase.auth.getSession().then(({ data }) => apply(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => apply(s));
+    return () => { alive = false; data.subscription.unsubscribe(); };
+  }, []);
+  return state;
+}
 
 export function useSession(): Session | null {
   const [session, setSession] = useState<Session | null>(null);
