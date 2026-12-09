@@ -4,9 +4,11 @@ import './index.css';
 import { App } from './App';
 import { bootstrap } from './app/bootstrap';
 import { initTheme } from './app/theme';
+import { initSound } from './ui/sound';
 import { registerSW } from 'virtual:pwa-register';
 
 initTheme();
+initSound();
 
 // Load new versions as soon as they are deployed. Without this, iPhone Safari kept serving the
 // old cached app from the service worker even after a deploy.

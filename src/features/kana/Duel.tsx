@@ -1,3 +1,4 @@
+import { play } from '../../ui/sound';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Kana } from '../../content/types';
@@ -77,6 +78,7 @@ export default function Duel() {
     if (picked) return;
     setPicked(k);
     const correct = k.id === r.target.id;
+    play(correct ? 'correct' : 'wrong');
     if (correct) setScore((s) => s + 1);
     const a = { cardId: `${r.target.id}#recognize`, correct, given: k.char, expected: r.target.char, ms: 0 };
     const card = cards.get(a.cardId);

@@ -1,4 +1,5 @@
 import { useVisibleViewport } from '../../ui/useVisibleViewport';
+import { play } from '../../ui/sound';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
@@ -86,6 +87,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     const s: SessionStats = { total: ft.length, right, accuracy: ft.length ? right / ft.length : 1, perfect: ft.length > 0 && right === ft.length, combos: countCombos(ft), answers: answers.current };
     setStats(s);
     setPhase('summary');
+    play('complete');
     try {
       setInfo((await onFinish(s)) ?? {});
     } catch {
@@ -138,8 +140,10 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           let run = 0;
           for (let i = firstTry.current.length - 1; i >= 0 && firstTry.current[i]; i--) run++;
           if (run % 5 === 0) showToast(`${run} in a row! +2 XP`);
+          if (run % 5 === 0) setTimeout(() => play('combo'), 250);
         }
       }
+      play(r.correct ? 'correct' : 'wrong');
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
       setLast(r);
       setPhase('feedback');
