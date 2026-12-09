@@ -1,0 +1,31 @@
+name: Study reminders
+on:
+  schedule:
+    - cron: '7 * * * *' # hourly; the app's chosen hour is matched in each device's own time zone
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Send due reminders
+        run: |
+          if [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] || [ -z "$VAPID_PRIVATE_KEY" ]; then
+            echo "Reminder secrets are not set yet (see supabase/README.md). Skipping."; exit 0
+          fi
+          set -a; . ./.env.production; set +a
+          SUPABASE_URL="$VITE_SUPABASE_URL" VAPID_PUBLIC_KEY="$VITE_VAPID_PUBLIC_KEY" npx tsx scripts/reminders/send.ts
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: https://github.com/${{ github.repository }}
