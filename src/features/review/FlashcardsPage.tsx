@@ -7,6 +7,7 @@ import { romaji } from '../../domain/romaji';
 import { makeRng, shuffle } from '../../domain/rng';
 import { DAY_MS } from '../../domain/time';
 import { useGotIt } from '../../app/gotIt';
+import { goBack } from '../../ui/goBack';
 import { Button } from '../../ui/Button';
 import { KanjiPartsHint } from '../../ui/KanjiParts';
 import { SpeakButton } from '../../ui/SpeakButton';
@@ -53,7 +54,7 @@ export default function FlashcardsPage() {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] md:max-w-lg">
         <div className="flex items-center gap-3">
-          <button type="button" aria-label="Close" onClick={() => navigate(-1)} className="grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-muted hover:bg-surface-2">✕</button>
+          <button type="button" aria-label="Close" onClick={() => goBack(navigate)} className="grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-muted hover:bg-surface-2">✕</button>
           <h1 className="text-2xl font-extrabold">Flashcards</h1>
         </div>
         <p className="font-semibold text-muted">Flip through kanji to memorise them. This doesn't change your reviews.</p>
@@ -61,7 +62,7 @@ export default function FlashcardsPage() {
           {DECKS.map((d, i) => {
             const n = decks[d.id].length;
             return (
-              <button key={d.id} type="button" disabled={!n} onClick={() => setParams({ deck: d.id, front: face })} style={{ animationDelay: `${i * 50}ms` }}
+              <button key={d.id} type="button" disabled={!n} onClick={() => setParams({ deck: d.id, front: face }, { replace: true })} style={{ animationDelay: `${i * 50}ms` }}
                 className="anim-fade-up flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border p-4 text-left transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 disabled:opacity-50">
                 <span className="flex-1">
                   <span className="block text-lg font-extrabold">{d.label}</span>
@@ -75,7 +76,7 @@ export default function FlashcardsPage() {
         <div className="mt-2 text-sm font-bold" id="front-label">Front of the card</div>
         <div role="radiogroup" aria-labelledby="front-label" className="grid grid-cols-2 gap-2">
           {(['kanji', 'meaning'] as const).map((f) => (
-            <button key={f} type="button" role="radio" aria-checked={face === f} onClick={() => setParams(deck ? { deck, front: f } : { front: f })}
+            <button key={f} type="button" role="radio" aria-checked={face === f} onClick={() => setParams(deck ? { deck, front: f } : { front: f }, { replace: true })}
               className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${face === f ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>
               {f === 'kanji' ? 'Kanji' : 'Meaning'}
             </button>
@@ -84,7 +85,7 @@ export default function FlashcardsPage() {
       </div>
     );
   }
-  return <Deck key={`${deck}-${face}`} kanji={decks[deck]} face={face} words={content.wordById} title={DECKS.find((d) => d.id === deck)!.label} onClose={() => setParams({ front: face })} />;
+  return <Deck key={`${deck}-${face}`} kanji={decks[deck]} face={face} words={content.wordById} title={DECKS.find((d) => d.id === deck)!.label} onClose={() => setParams({ front: face }, { replace: true })} />;
 }
 
 function Deck({ kanji, face, words, title, onClose }: { kanji: Kanji[]; face: Face; words: Map<string, Word>; title: string; onClose: () => void }) {

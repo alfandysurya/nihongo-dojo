@@ -180,8 +180,8 @@ export default function PathMap() {
       {tab === 'kana' && (
         <div className="mb-4 grid grid-cols-3 gap-2 text-center text-sm font-extrabold">
           <Link to="/kana" className="rounded-xl border-2 border-border p-2">Kana chart</Link>
-          <Link to="/kana/speed" className="rounded-xl border-2 border-border p-2">Speed tap</Link>
-          <Link to="/kana/duel" className="rounded-xl border-2 border-border p-2">Look-alike duel</Link>
+          <Link to="/kana/speed" className="rounded-xl border-2 border-border p-2">⚡ Speed tap</Link>
+          <Link to="/kana/duel" className="rounded-xl border-2 border-border p-2">シツ Duel</Link>
         </div>
       )}
 

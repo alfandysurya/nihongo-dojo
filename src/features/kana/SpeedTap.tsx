@@ -1,5 +1,6 @@
 import { play } from '../../ui/sound';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { goBack } from '../../ui/goBack';
 import { useNavigate } from 'react-router-dom';
 import type { Kana } from '../../content/types';
 import { useContent } from '../../content/load';
@@ -129,7 +130,7 @@ export default function SpeedTap() {
   return (
     <div className="mx-auto flex h-dvh max-w-md flex-col md:max-w-2xl md:pt-8 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))]">
       <header className="flex items-center gap-3">
-        <button type="button" aria-label="Quit" onClick={() => navigate('/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
+        <button type="button" aria-label="Quit" onClick={() => goBack(navigate, '/kana')} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted focus-visible:outline-3 focus-visible:outline-blue">✕</button>
         <div className="flex-1"><ProgressBar value={left / DURATION} color="var(--color-blue)" label="Time left" /></div>
         <span className="w-10 text-right text-lg font-extrabold" aria-live="off">{left}s</span>
       </header>

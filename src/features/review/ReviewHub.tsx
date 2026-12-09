@@ -4,6 +4,7 @@ import { useCards } from '../../data/queries';
 import { DAY_MS, dueCutoff } from '../../domain/time';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { GamesSection } from '../../ui/GamesSection';
 import { useStudyNow } from '../../ui/useStudyNow';
 
 const KINDS: { prefix: string; label: string; emoji: string }[] = [
@@ -55,12 +56,7 @@ export default function ReviewHub() {
         </p>
       </Card>
 
-      <Card className="anim-fade-up flex flex-col gap-2" style={{ animationDelay: '60ms' }}>
-        <div className="text-lg font-extrabold">Extra practice</div>
-        <p className="text-sm text-muted">Doesn't change your review schedule.</p>
-        <Button block variant="blue" onClick={() => navigate('/flashcards')}>🎴 Kanji flashcards</Button>
-        <Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button>
-      </Card>
+      <GamesSection className="anim-fade-up" />
     </div>
   );
 }

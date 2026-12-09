@@ -6,6 +6,7 @@ import { checkStreakFreeze, saveSettings } from '../../data/repo';
 import { useActivity, useAnswers, useBank, useCards, useItemResolver, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
 import { useGotIt } from '../../app/gotIt';
+import { GamesSection } from '../../ui/GamesSection';
 import { Button } from '../../ui/Button';
 import { BarChart } from '../../ui/BarChart';
 import { Card } from '../../ui/Card';
@@ -144,8 +145,6 @@ export default function Dashboard() {
         </div>
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
           <Button block disabled={due === 0} onClick={() => navigate('/review/session')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
-          <Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button>
-          <Button block variant="outline" onClick={() => navigate('/flashcards')}>🎴 Kanji flashcards</Button>
           {next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
           ) : (
@@ -154,6 +153,8 @@ export default function Dashboard() {
         </div>
         {due > 100 && <p className="mt-2 text-center text-sm font-bold text-danger">Lots of reviews waiting. Clear some before new lessons.</p>}
       </Card>
+
+      <GamesSection className={ORD[3]} />
 
       <div className={ORD[4]}><VocabOfDayCard /></div>
 
