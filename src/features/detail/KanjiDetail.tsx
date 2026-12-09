@@ -1,3 +1,5 @@
+import { SpeakButton } from '../../ui/SpeakButton';
+import { spokenReading } from '../../ui/speak';
 import { Link, useParams } from 'react-router-dom';
 import { romaji } from '../../domain/romaji';
 import { useContent } from '../../content/load';
@@ -48,6 +50,7 @@ export default function KanjiDetail() {
     <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-3xl lg:py-8">
       <Card className="text-center">
         <div lang="ja" className="text-[96px] leading-none">{k.char}</div>
+        <div className="mt-2 flex justify-center"><SpeakButton text={spokenReading({ kind: 'kanji', id: `kanji:${k.char}`, data: k })} size="sm" /></div>
         <div className="mt-2 text-xl font-extrabold">{k.meanings.join(', ')}</div>
         <div className="text-sm text-muted">{k.level.toUpperCase()} · {k.strokes} strokes{k.freq ? ` · frequency rank ${k.freq}` : ''}</div>
       </Card>
