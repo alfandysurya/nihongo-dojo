@@ -1,5 +1,6 @@
 import { useEffect, useImperativeHandle, useState } from 'react';
 import type { Exercise } from '../../../domain/exercise';
+import { romaji } from '../../../domain/romaji';
 import { ChoiceTile, type ChoiceState } from '../../../ui/ChoiceTile';
 import { PromptView } from './PromptView';
 import type { ExerciseViewProps } from './types';
@@ -33,6 +34,7 @@ export function ChoiceExercise({ exercise: ex, env, locked, onResult, onCanCheck
     if (locked) return i === ex.answer ? 'correct' : i === sel ? 'wrong' : 'idle';
     return i === sel ? 'selected' : 'idle';
   };
+  const showRomaji = ex.optionLang === 'ja' && ex.facet === 'reading';
   return (
     <div className="flex min-h-full flex-col gap-6">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Choose the right answer" />
@@ -40,6 +42,7 @@ export function ChoiceExercise({ exercise: ex, env, locked, onResult, onCanCheck
         {ex.options.map((o, i) => (
           <ChoiceTile key={i} index={i + 1} lang={ex.optionLang} state={state(i)} disabled={locked} onClick={() => setSel(i)}>
             {o}
+            {showRomaji ? <span className="block text-sm font-semibold text-muted">{romaji(o)}</span> : null}
           </ChoiceTile>
         ))}
       </div>

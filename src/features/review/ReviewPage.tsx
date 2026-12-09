@@ -60,7 +60,7 @@ export default function ReviewPage() {
 
   if (!round) {
     return (
-      <StudyScreen emoji="✅" title="All caught up" actions={<Button block onClick={() => navigate('/')}>Back home</Button>}>
+      <StudyScreen emoji="✅" title="All caught up" actions={<><Button block onClick={() => navigate('/')}>Back home</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
         {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
     );

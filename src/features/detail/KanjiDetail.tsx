@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { romaji } from '../../domain/romaji';
 import { useContent } from '../../content/load';
 import { useCardMap, useItemResolver } from '../../data/queries';
 import { saveBankItem } from '../../data/repo';
@@ -8,6 +9,19 @@ import { StageChip } from '../../ui/StageChip';
 import { ItemEditor } from './ItemEditor';
 import { useOverride } from './useOverride';
 import { useState } from 'react';
+
+function Readings({ list }: { list: string[] }) {
+  return (
+    <>
+      {list.map((r, i) => (
+        <span key={r}>
+          {i > 0 ? '、' : null}
+          {r.replace(/\./g, '')} <span lang="en" className="text-sm text-muted">({romaji(r)})</span>
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default function KanjiDetail() {
   const { char = '' } = useParams();
@@ -41,8 +55,8 @@ export default function KanjiDetail() {
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Readings</h2>
         <dl className="space-y-1 text-lg" lang="ja">
-          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">On</dt><dd>{k.on.join('、') || '–'}</dd></div>
-          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">Kun</dt><dd>{k.kun.join('、') || '–'}</dd></div>
+          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">On</dt><dd>{k.on.length ? <Readings list={k.on} /> : '–'}</dd></div>
+          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">Kun</dt><dd>{k.kun.length ? <Readings list={k.kun} /> : '–'}</dd></div>
         </dl>
         <p className="mt-1 text-xs text-muted">Quiz readings: <span lang="ja">{k.quizReadings.join('、')}</span></p>
       </Card>
@@ -64,7 +78,7 @@ export default function KanjiDetail() {
               <li key={w.id}>
                 <Link to={`/word/${encodeURIComponent(w.id)}`} className="flex items-baseline gap-2">
                   <span lang="ja" className="text-xl">{w.written}</span>
-                  <span lang="ja" className="text-sm text-muted">{w.reading}</span>
+                  <span className="text-sm text-muted"><span lang="ja">{w.reading}</span> <span className="text-xs">({romaji(w.reading)})</span></span>
                   <span className="truncate text-sm">{w.meaning}</span>
                 </Link>
               </li>

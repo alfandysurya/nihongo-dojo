@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
+import { romaji } from '../../domain/romaji';
 import { ACHIEVEMENTS } from '../../domain/achievements';
 import { countCombos } from '../../domain/xp';
 import type { AnswerInput } from '../../data/repo';
@@ -50,6 +51,7 @@ type Phase = 'question' | 'feedback' | 'soft' | 'summary';
 const REQUEUE_SUFFIX = '~r';
 const SOFT_TEXT = { 'soft-other': 'That is another reading of this kanji, but we want the one used here.', 'soft-near': 'Almost: check the long vowel or double consonant.' } as const;
 const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
+const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
 export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true }: SessionPlayerProps) {
@@ -209,6 +211,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             ) : (
               <Banner kind="error" title="Correct answer:">
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
+                {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
               </Banner>
             )
           ) : null}

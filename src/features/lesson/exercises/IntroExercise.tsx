@@ -1,7 +1,22 @@
 import { useEffect, useImperativeHandle } from 'react';
 import type { Exercise } from '../../../domain/exercise';
+import { romaji } from '../../../domain/romaji';
 import { Ruby } from '../../../ui/Ruby';
 import type { ExerciseViewProps } from './types';
+
+/** Kana readings joined with 、, each followed by its romaji in smaller muted text. */
+function Readings({ list }: { list: string[] }) {
+  return (
+    <>
+      {list.map((r, i) => (
+        <span key={r}>
+          {i > 0 ? '、' : null}
+          <span lang="ja">{r.replace(/\./g, '')}</span> <span className="text-sm text-muted">({romaji(r)})</span>
+        </span>
+      ))}
+    </>
+  );
+}
 
 type P = ExerciseViewProps<Extract<Exercise, { type: 'intro' }>>;
 
@@ -33,15 +48,15 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
         <div lang="ja" className="text-[96px] font-bold leading-none">{k.char}</div>
         <div className="text-2xl font-extrabold">{k.primaryMeaning}</div>
         <div className="space-y-1 text-base font-semibold">
-          {k.on.length ? <p><span className="text-muted">On </span><span lang="ja">{k.on.join('、')}</span></p> : null}
-          {k.kun.length ? <p><span className="text-muted">Kun </span><span lang="ja">{k.kun.join('、')}</span></p> : null}
+          {k.on.length ? <p><span className="text-muted">On </span><Readings list={k.on} /></p> : null}
+          {k.kun.length ? <p><span className="text-muted">Kun </span><Readings list={k.kun} /></p> : null}
         </div>
         {words.length ? (
           <ul className="w-full space-y-1 text-left">
             {words.map((w) =>
               w?.kind === 'word' ? (
                 <li key={w.id} className="flex items-baseline justify-between gap-2 rounded-xl bg-surface px-3 py-2">
-                  <span lang="ja" className="text-lg font-bold">{w.data.written}<span className="ml-2 text-sm font-semibold text-muted">{w.data.reading}</span></span>
+                  <span lang="ja" className="text-lg font-bold">{w.data.written}<span className="ml-2 text-sm font-semibold text-muted">{w.data.reading} <span lang="en" className="text-xs">({romaji(w.data.reading)})</span></span></span>
                   <span className="text-sm font-semibold">{w.data.meaning}</span>
                 </li>
               ) : null,
@@ -55,7 +70,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     body = (
       <>
         {w.furigana.length ? <Ruby segments={w.furigana} showRuby={env.showRuby} className="text-5xl font-bold leading-[1.6]" /> : <div lang="ja" className="text-5xl font-bold">{w.written}</div>}
-        <div lang="ja" className="text-xl font-bold text-muted">{w.reading}</div>
+        <div className="text-xl font-bold text-muted"><span lang="ja">{w.reading}</span><div className="text-sm font-semibold">{romaji(w.reading)}</div></div>
         <div className="text-2xl font-extrabold">{w.meaning}</div>
       </>
     );
