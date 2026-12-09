@@ -15,7 +15,7 @@ export async function verifyEmailCode(email: string, code: string): Promise<void
 export async function signInWithGoogle(): Promise<void> {
   const { error } = await requireSupabase().auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin + '/settings' },
+    options: { redirectTo: window.location.origin + import.meta.env.BASE_URL + 'settings' },
   });
   if (error) throw error;
 }

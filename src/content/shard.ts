@@ -1,3 +1,6 @@
+// Works in the app (Vite sets BASE_URL) and in node scripts (no import.meta.env).
+const BASE: string = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+
 // Shared by the content pipeline (writes shards) and data/bankio.ts (fetches them).
 // Lookup shards: /content/lookup/k-<bucket>.json (kanji) and /content/lookup/w-<bucket>.json (words).
 
@@ -9,9 +12,9 @@ export function shardBucket(ch: string): string {
 }
 
 export function kanjiShardUrl(ch: string): string {
-  return `/content/lookup/k-${shardBucket(ch)}.json`
+  return `${BASE}content/lookup/k-${shardBucket(ch)}.json`
 }
 
 export function wordShardUrl(ch: string): string {
-  return `/content/lookup/w-${shardBucket(ch)}.json`
+  return `${BASE}content/lookup/w-${shardBucket(ch)}.json`
 }

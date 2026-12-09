@@ -10,7 +10,7 @@ const cache = new Map<string, Promise<unknown>>();
 function getJson<T>(file: string): Promise<T> {
   let p = cache.get(file) as Promise<T> | undefined;
   if (!p) {
-    p = fetch(`/content/${file}.json`).then(res => {
+    p = fetch(`${import.meta.env.BASE_URL}content/${file}.json`).then(res => {
       if (!res.ok) throw new Error(`Could not load content/${file}.json (HTTP ${res.status})`);
       return res.json() as Promise<T>;
     });
