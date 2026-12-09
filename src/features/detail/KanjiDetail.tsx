@@ -17,16 +17,21 @@ function KanjiPartsCard({ char }: { char: string }) {
   return <div className="rounded-2xl empty:hidden border-2 border-border bg-surface p-4"><KanjiPartsSection char={char} /></div>;
 }
 
-function Readings({ list }: { list: string[] }) {
+const cleanR = (r: string) => r.replace(/^-|-$/g, '').replace(/\./g, '');
+const toHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+/** Readings, the ones used in the course's words first and in blue (same style as the lesson card). */
+function Readings({ list, quiz }: { list: string[]; quiz: string[] }) {
+  const used = (r: string) => quiz.includes(toHira(cleanR(r)));
+  const sorted = [...new Set(list.map(cleanR))].sort((a, b) => Number(used(b)) - Number(used(a)));
   return (
-    <>
-      {list.map((r, i) => (
-        <span key={r}>
-          {i > 0 ? '、' : null}
-          {r.replace(/\./g, '')} <span lang="en" className="text-sm text-muted">({romaji(r)})</span>
+    <span className="flex flex-wrap gap-x-3">
+      {sorted.map((r) => (
+        <span key={r} className={used(r) ? 'font-extrabold text-blue-dark' : 'text-muted'}>
+          {r} <span lang="en" className="text-sm">{romaji(r)}</span>
         </span>
       ))}
-    </>
+    </span>
   );
 }
 
@@ -65,10 +70,10 @@ export default function KanjiDetail() {
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Readings</h2>
         <dl className="space-y-1 text-lg" lang="ja">
-          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">On</dt><dd>{k.on.length ? <Readings list={k.on} /> : '–'}</dd></div>
-          <div className="flex gap-2"><dt className="w-14 text-sm font-bold text-muted">Kun</dt><dd>{k.kun.length ? <Readings list={k.kun} /> : '–'}</dd></div>
+          <div className="flex items-baseline gap-2"><dt lang="en" className="w-28 shrink-0 text-sm font-extrabold">Japanese <span className="text-xs font-semibold text-muted">kun</span></dt><dd>{k.kun.length ? <Readings list={k.kun} quiz={k.quizReadings} /> : '–'}</dd></div>
+          <div className="flex items-baseline gap-2"><dt lang="en" className="w-28 shrink-0 text-sm font-extrabold">Chinese <span className="text-xs font-semibold text-muted">on</span></dt><dd>{k.on.length ? <Readings list={k.on} quiz={k.quizReadings} /> : '–'}</dd></div>
         </dl>
-        <p className="mt-1 text-xs text-muted">Quiz readings: <span lang="ja">{k.quizReadings.join('、')}</span></p>
+        <p className="mt-1 text-xs text-muted"><span className="font-extrabold text-blue-dark">Blue</span> = used in your words. Japanese readings are for the kanji alone or with hiragana; Chinese readings are for words of 2+ kanji.</p>
       </Card>
 
       <Card>
@@ -83,13 +88,16 @@ export default function KanjiDetail() {
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Words with {k.char}</h2>
         {words.length === 0 ? <p className="text-sm text-muted">No words in this level use it yet.</p> : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {words.map((w) => (
               <li key={w.id}>
-                <Link to={`/word/${encodeURIComponent(w.id)}`} className="flex items-baseline gap-2">
-                  <span lang="ja" className="text-xl">{w.written}</span>
-                  <span className="text-sm text-muted"><span lang="ja">{w.reading}</span> <span className="text-xs">({romaji(w.reading)})</span></span>
-                  <span className="truncate text-sm">{w.meaning}</span>
+                <Link to={`/word/${encodeURIComponent(w.id)}`} className="flex items-center gap-3 rounded-xl border-2 border-b-4 border-border bg-surface px-3 py-2 transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2">
+                  <span lang="ja" className="shrink-0 whitespace-nowrap text-2xl font-bold">{w.written}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-muted"><span lang="ja">{w.reading}</span> · {romaji(w.reading)}</span>
+                    <span className="block truncate text-sm font-bold">{w.meaning}</span>
+                  </span>
+                  <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
                 </Link>
               </li>
             ))}
