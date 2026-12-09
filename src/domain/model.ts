@@ -31,7 +31,7 @@ export interface LessonRow {
 /** One row per study date per device: raw counts only. Daily totals are summed at read time. */
 export interface ActivityRow {
   id: string; // `${date}:${deviceId}`
-  date: string; // YYYY-MM-DD study date (day starts 04:00 local)
+  date: string; // YYYY-MM-DD study date (day starts at DAY_START_HOUR local, midnight)
   tz: string;
   deviceId: string;
   lessonXp: number; // lessons, perfect bonus, combos, mini-games, level tests
