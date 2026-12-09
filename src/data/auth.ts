@@ -4,6 +4,9 @@ import { requireSupabase, supabase } from './supabase';
 
 export const syncConfigured: boolean = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
 
+/** Show Google sign-in only after the Google provider is enabled in Supabase (set VITE_GOOGLE_AUTH=true). */
+export const googleEnabled: boolean = import.meta.env.VITE_GOOGLE_AUTH === 'true';
+
 export async function sendEmailCode(email: string): Promise<void> {
   const { error } = await requireSupabase().auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
   if (error) throw error;

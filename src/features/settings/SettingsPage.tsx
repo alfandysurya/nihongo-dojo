@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
+import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
 import { exportBackup, readBackup, resetProgress } from '../../data/backup';
 import { useSettings } from '../../data/queries';
 import { saveSettings } from '../../data/repo';
@@ -48,8 +48,8 @@ function Account() {
           <label className="block text-sm font-bold">Email
             <input className={input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
-          <Button type="submit" block disabled={busy || !email.trim()}>Send me a code</Button>
-          <Button type="button" variant="outline" block disabled={busy} onClick={() => run(signInWithGoogle)}>Continue with Google</Button>
+          <Button type="submit" block disabled={busy || !email.trim()}>Email me a sign-in link</Button>
+          {googleEnabled ? <Button type="button" variant="outline" block disabled={busy} onClick={() => run(signInWithGoogle)}>Continue with Google</Button> : null}
         </form>
       ) : (
         <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void run(() => verifyEmailCode(email.trim(), code.trim())); }}>

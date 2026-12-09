@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { sendEmailCode, signInWithGoogle, syncConfigured, useAuthState, verifyEmailCode } from '../../data/auth';
+import { googleEnabled, sendEmailCode, signInWithGoogle, syncConfigured, useAuthState, verifyEmailCode } from '../../data/auth';
 import { Button } from '../../ui/Button';
 
 /** When Supabase is configured, nothing in the app opens until you sign in. Without it (local dev) the app is open. */
@@ -58,10 +58,12 @@ function LoginScreen() {
           <Button type="button" variant="ghost" onClick={() => { setStep('email'); setCode(''); }}>Use another email</Button>
         </form>
       )}
-      <div className="flex flex-col gap-2">
-        <div className="text-center text-sm text-muted">or</div>
-        <Button type="button" variant="outline" block disabled={busy} onClick={() => void run(signInWithGoogle)}>Continue with Google</Button>
-      </div>
+      {googleEnabled ? (
+        <div className="flex flex-col gap-2">
+          <div className="text-center text-sm text-muted">or</div>
+          <Button type="button" variant="outline" block disabled={busy} onClick={() => void run(signInWithGoogle)}>Continue with Google</Button>
+        </div>
+      ) : null}
       {error ? <p role="alert" className="rounded-xl bg-danger-bg p-3 text-center font-bold text-danger-dark">{error}</p> : null}
     </main>
   );
