@@ -42,11 +42,11 @@ export function ReadingExercise({ exercise: ex, env, locked, onResult, onCanChec
     onResult(r);
   };
   return (
-    <div className="flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the reading" />
       <div className="mt-auto space-y-2">
         <KanaInput script={ex.script} handle={input} autoFocus disabled={locked} onChange={onCanCheck} onSubmit={submit} />
-        <p className="text-center text-xs font-semibold text-muted">Type in romaji, it turns into kana</p>
+        <p className="text-center text-xs font-semibold text-muted short:hidden">Type in romaji, it turns into kana</p>
       </div>
     </div>
   );
@@ -61,7 +61,7 @@ export function MeaningExercise({ exercise: ex, env, locked, onResult, onCanChec
   };
   useImperativeHandle(handle, () => ({ check }));
   return (
-    <div className="flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the meaning in English" />
       <div className="mt-auto">
         <PlainInput inputRef={input} locked={locked} onValue={onCanCheck} onEnter={check} label="Type the meaning in English" />
@@ -81,7 +81,7 @@ export function RomajiExercise({ exercise: ex, env, locked, onResult, onCanCheck
   useImperativeHandle(handle, () => ({ check }));
   useEffect(() => onCanCheck(false), [onCanCheck]);
   return (
-    <div className="flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the romaji" />
       <div className="mt-auto">
         <PlainInput inputRef={input} locked={locked} onValue={onCanCheck} onEnter={check} label="Type the romaji" />

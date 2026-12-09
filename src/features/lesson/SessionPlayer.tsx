@@ -1,3 +1,4 @@
+import { useVisibleViewport } from '../../ui/useVisibleViewport';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
@@ -65,6 +66,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const [info, setInfo] = useState<FinishInfo | null>(null);
   const [stats, setStats] = useState<SessionStats | null>(null);
   const [finishError, setFinishError] = useState(false);
+  const viewport = useVisibleViewport();
   const { show: showToast, node: toastNode } = useToast();
 
   const handle = useRef<ExerciseHandle | null>(null);
@@ -185,7 +187,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const buttonLabel = phase === 'question' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
-    <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
+    <div style={viewport} className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
       <header className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] md:mx-auto md:w-full md:max-w-[45rem] md:px-6 md:pt-8">
         <button type="button" aria-label="Quit session" onClick={() => setConfirmQuit(true)} className="grid h-10 w-10 place-items-center rounded-xl text-2xl font-extrabold text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
           ✕
