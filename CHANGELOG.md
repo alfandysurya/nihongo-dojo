@@ -5,6 +5,16 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#31)
+- **Review tab keeps the tab bar**: Review is now a page inside the app showing what's due today (by kana, kanji,
+  words and bank), how many open at midnight, and a Start button; the session itself still runs full screen.
+- **Reviews open at midnight**: everything scheduled for today counts as due from 00:00. Cards saved before the
+  switch from 4 AM no longer wait until 4 AM.
+- **Tab bar highlight**: the blue tab now always matches the glass highlight (also when Me is open or while sliding),
+  and the highlight follows the bar exactly when it shrinks on scroll.
+- **Word of the day never repeats within 14 days**: the "most missed word" rule could bring back a word shown the
+  day before.
+
 ### Changed (#30)
 - **GitHub-style activity graph**: each day's square is shaded by how many items you answered that day, from light
   green (a few) to dark green (your busiest days), with month labels, a Less/More legend, a yearly total and

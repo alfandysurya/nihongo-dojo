@@ -177,6 +177,8 @@ function dayIndexOf(date: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
+const RECENT_VOCAB_DAYS = 14;
+
 /** Today's vocab of the day row, choosing and storing one on first call of the study day. */
 export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; itemId: string | null; action: '' | 'added' | 'known' }> {
   const date = studyDate(now);
@@ -192,21 +194,24 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   const level: 'n5' | 'n4' = firstOpen ? (index.n5.lessons.includes(firstOpen) ? 'n5' : 'n4') : 'n4';
   const cards = await db.cards.toArray();
   const learned = new Set(cards.filter((c) => c.facet === 'meaning').map((c) => c.itemId));
-  const unlearnedAtLevel = index[level].words.filter((w) => !learned.has(w.id)).map((w) => w.id);
+  // Never repeat a word shown in the last 14 days (the most-missed rule used to bring back yesterday's word).
+  const recentFrom = studyDate(now - RECENT_VOCAB_DAYS * 86_400_000);
+  const recent = new Set((await db.vocabOfDay.toArray()).filter((r) => r.date >= recentFrom && r.date < date).map((r) => r.wordId));
+  const unlearnedAtLevel = index[level].words.filter((w) => !learned.has(w.id) && !recent.has(w.id)).map((w) => w.id);
 
   const since = now - 30 * 86_400_000;
   const missed = new Map<string, number>();
   await db.answers.where('at').aboveOrEqual(since).each((a) => {
     if (a.correct || !a.cardId.startsWith('word:')) return;
     const id = a.cardId.slice(0, a.cardId.indexOf('#'));
-    if (index.wordById.has(id)) missed.set(id, (missed.get(id) ?? 0) + 1);
+    if (index.wordById.has(id) && !recent.has(id)) missed.set(id, (missed.get(id) ?? 0) + 1);
   });
   let mostMissed30d: string | null = null;
   let best = 0;
   for (const [id, n] of missed) if (n > best) { best = n; mostMissed30d = id; }
 
   const withCards = new Set(cards.map((c) => c.itemId));
-  const unlearnedBank = (await db.bank.toArray()).filter((b) => !b.deletedAt && !withCards.has(b.id)).map((b) => b.id);
+  const unlearnedBank = (await db.bank.toArray()).filter((b) => !b.deletedAt && !withCards.has(b.id) && !recent.has(b.id)).map((b) => b.id);
 
   const itemId = pickVocabOfDay({ date, dayIndex: dayIndexOf(date), unlearnedAtLevel, mostMissed30d, unlearnedBank });
   if (!itemId) return { date, itemId: null, action: '' };

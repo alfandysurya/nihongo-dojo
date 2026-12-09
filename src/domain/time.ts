@@ -24,6 +24,11 @@ export function startOfNextStudyDay(now: number): number {
   const [y, m, d] = parts(studyDate(now));
   return new Date(y, m - 1, d + 1, DAY_START_HOUR, 0, 0, 0).getTime();
 }
+/** Latest dueAt that counts as due now: everything scheduled for today's study date opens at midnight,
+ *  whatever hour it was stored with (cards scheduled before the switch from 04:00 still carry 04:00). */
+export function dueCutoff(now: number): number {
+  return startOfNextStudyDay(now) - 1;
+}
 /** 'YYYY-MM-DD' plus n days. */
 export function addDays(date: string, n: number): string {
   const [y, m, d] = parts(date);

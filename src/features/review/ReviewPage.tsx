@@ -80,7 +80,7 @@ export default function ReviewPage() {
 
   if (!round) {
     return (
-      <StudyScreen emoji="✅" title="All caught up" actions={<><Button block onClick={() => navigate('/')}>Back home</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
+      <StudyScreen emoji="✅" title="All caught up" actions={<><Button block onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
         {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
     );
@@ -114,7 +114,7 @@ export default function ReviewPage() {
       env={env}
       onAnswer={onAnswer}
       onFinish={onFinish}
-      onQuit={() => navigate('/')}
+      onQuit={() => navigate('/review')}
       headerRight={`${remaining} due`}
       summaryNote={more ? `${remaining} more due` : 'All caught up'}
       continueLabel={more ? 'Another round' : 'Done'}
@@ -123,7 +123,7 @@ export default function ReviewPage() {
           setRound(null);
           setNow(Date.now());
           setRoundNo((n) => n + 1);
-        } else navigate('/');
+        } else navigate('/review');
       }}
     />
   );

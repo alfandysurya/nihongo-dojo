@@ -76,7 +76,7 @@ export function AppShell() {
   const navRef = useRef<HTMLElement>(null);
   const activeKey = menuOpen ? 'me' : NAV.find((n) => !n.wideOnly && (n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.to ?? null;
   const navigate = useNavigate();
-  const { lens, dragging, handlers } = useTabSlide(navRef, activeKey, (key) => (key === 'me' ? setMenuOpen(true) : (setMenuOpen(false), navigate(key))), [compact, liquid]);
+  const { lens, dragging, hotKey, handlers } = useTabSlide(navRef, activeKey, (key) => (key === 'me' ? setMenuOpen(true) : (setMenuOpen(false), navigate(key))), [compact, liquid]);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none md:pl-20 lg:pl-64">
@@ -91,13 +91,13 @@ export function AppShell() {
         </Link>
 
         <nav ref={navRef} {...(wide ? {} : handlers)} aria-label="Main" data-compact={compact} className={`group ${liquid ? 'liquid' : 'glass border-2 border-border/60 shadow-lg'} fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full touch-pan-y md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0 md:shadow-none md:before:hidden`}>
-          {lens && !wide ? <span aria-hidden data-drag={dragging} className={`tab-lens pointer-events-none absolute inset-y-1.5 z-0 rounded-full md:hidden ${liquid ? 'liquid-lens' : 'bg-blue/10'}`} style={{ left: lens.left, width: lens.width }} /> : null}
+          {lens && !wide ? <span aria-hidden data-drag={dragging} className={`tab-lens pointer-events-none absolute inset-y-1.5 z-0 rounded-full md:hidden ${liquid ? 'liquid-lens' : 'bg-blue/10'}`} style={{ left: lens.left, width: lens.width, transition: lens.instant ? 'none' : undefined }} /> : null}
           {NAV.map((n) => {
             const phoneActive = n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const wideActive = (n.wideMatch ?? n.match) ? (n.wideMatch ?? n.match)!(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const active = wide ? wideActive : phoneActive;
             return (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${phoneActive ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
+              <NavLink key={n.to} to={n.to} end={n.to === '/'} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
                 {n.icon}
                 <span className="max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 md:sr-only lg:not-sr-only">{n.label}</span>
                 {n.to === '/review' && due > 0 ? <span className="absolute right-[28%] top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white md:right-1.5 md:top-0.5 lg:static lg:ml-auto" aria-hidden>{due > 99 ? '99+' : due}</span> : null}
@@ -105,7 +105,7 @@ export function AppShell() {
             );
           })}
           <button type="button" data-tab="me" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-controls="avatar-menu" aria-label={`Me: streak ${streak} days, level ${level}`}
-            className="relative z-10 flex min-h-16 flex-1 select-none flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide text-muted transition-all duration-300 group-data-[compact=true]:min-h-11 md:hidden">
+            className={`relative z-10 flex min-h-16 flex-1 select-none flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide ${hotKey === 'me' ? 'text-blue' : 'text-muted'} transition-all duration-300 group-data-[compact=true]:min-h-11 md:hidden`}>
             <span className="relative">
               <Avatar size={30} className={menuOpen ? 'ring-blue' : ''} />
               <span aria-hidden className="absolute -bottom-1 -right-2 rounded-full bg-surface px-1 text-[10px] leading-4 font-extrabold text-warning-dark ring-1 ring-border">🔥{streak}</span>
@@ -147,22 +147,27 @@ export function AppShell() {
 /** iPhone-style tab bar: a glass lens sits under the current tab; press and slide along the bar to move it, and
  *  lift to open the tab under your finger. A plain tap still works as a normal link. */
 function useTabSlide(navRef: React.RefObject<HTMLElement | null>, activeKey: string | null, go: (key: string) => void, deps: unknown[]) {
-  const [lens, setLens] = useState<{ left: number; width: number } | null>(null);
+  // instant: placed because the bar changed size (shrinking on scroll), so it follows the tab with no lag or bounce.
+  const [lens, setLens] = useState<{ left: number; width: number; instant?: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [dragKey, setDragKey] = useState<string | null>(null);
   const drag = useRef<{ x0: number; id: number; key: string | null; moved: boolean } | null>(null);
   const tabs = () => [...(navRef.current?.querySelectorAll<HTMLElement>('[data-tab]') ?? [])].filter((el) => el.offsetParent);
-  const place = useCallback((key: string | null) => {
+  const place = useCallback((key: string | null, instant = false) => {
     const el = tabs().find((t) => t.dataset.tab === key);
-    setLens(el ? { left: el.offsetLeft + 4, width: el.offsetWidth - 8 } : null);
+    setLens(el ? { left: el.offsetLeft + 4, width: el.offsetWidth - 8, instant } : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
     if (!drag.current?.moved) place(activeKey);
     const nav = navRef.current;
     if (!nav || typeof ResizeObserver !== 'function') return;
-    const ro = new ResizeObserver(() => !drag.current?.moved && place(activeKey));
+    const ro = new ResizeObserver(() => !drag.current?.moved && place(activeKey, true));
+    // The tabs animate their size with the bar: settle the lens exactly once they finish.
+    const settle = (e: TransitionEvent) => { if (!drag.current?.moved && e.target !== nav.querySelector('.tab-lens')) place(activeKey, true); };
+    nav.addEventListener('transitionend', settle);
     ro.observe(nav);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); nav.removeEventListener('transitionend', settle); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, place, ...deps]);
   const keyAt = (x: number) => tabs().find((t) => { const r = t.getBoundingClientRect(); return x >= r.left && x <= r.right; })?.dataset.tab ?? null;
@@ -180,6 +185,7 @@ function useTabSlide(navRef: React.RefObject<HTMLElement | null>, activeKey: str
       const left = Math.max(4, Math.min(r.width - w - 4, e.clientX - r.left - w / 2));
       setLens({ left, width: w });
       d.key = keyAt(e.clientX) ?? d.key;
+      setDragKey(d.key);
     },
     onPointerUp: (e: React.PointerEvent) => {
       const d = drag.current;
@@ -187,12 +193,14 @@ function useTabSlide(navRef: React.RefObject<HTMLElement | null>, activeKey: str
       if (!d || !d.moved) return;
       e.preventDefault();
       setDragging(false);
+      setDragKey(null);
       if (d.key) { place(d.key); go(d.key); } else place(activeKey);
     },
-    onPointerCancel: () => { drag.current = null; setDragging(false); place(activeKey); },
+    onPointerCancel: () => { drag.current = null; setDragging(false); setDragKey(null); place(activeKey); },
     onClickCapture: (e: React.MouseEvent) => { if (dragging) e.preventDefault(); },
   };
-  return { lens, dragging, handlers };
+  // hotKey: the tab that should look selected (blue), always the one under the lens.
+  return { lens, dragging, hotKey: dragging && dragKey ? dragKey : activeKey, handlers };
 }
 
 /** Hides the phone tab bar's labels while scrolling down (like Safari), shows them again on scroll up or near the top. */

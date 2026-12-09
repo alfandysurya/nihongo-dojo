@@ -3,7 +3,7 @@ import type { Card, Stage } from './model';
 import { makeRng } from './rng';
 import { SRS } from './srs.config';
 import { cardId, isDue, ladder, orderDue, overdueRatio, skillStrength } from './srs';
-import { DAY_MS, startOfStudyDay } from './time';
+import { DAY_MS, startOfNextStudyDay, startOfStudyDay } from './time';
 
 const now = new Date(2026, 11, 8, 15, 0).getTime();
 const card = (stage: Stage, over: Partial<Card> = {}): Card => ({ ...ladder.introduce('kanji:曜', 'meaning', now - 10 * DAY_MS, stage), ...over });
@@ -59,7 +59,8 @@ describe('srs', () => {
     const c = card(2, { dueAt: now - 3 * DAY_MS });
     expect(isDue(c, now)).toBe(true);
     expect(isDue({ ...c, orphaned: true }, now)).toBe(false);
-    expect(isDue({ ...c, dueAt: now + 1 }, now)).toBe(false);
+    expect(isDue({ ...c, dueAt: now + 1 }, now)).toBe(true); // later today counts: the whole day opens at midnight
+    expect(isDue({ ...c, dueAt: startOfNextStudyDay(now) }, now)).toBe(false);
     expect(overdueRatio(c, now)).toBeCloseTo(1);
   });
   it('orderDue: most overdue first, no back-to-back facets of one item when avoidable, limit', () => {

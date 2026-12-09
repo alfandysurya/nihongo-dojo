@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useContent } from '../content/load';
 import type { ActivityRow, AnswerRow, BankRow, Card, Item, LessonRow, SettingsRow, VocabOfDayRow, AchievementRow } from '../domain/model';
 import { DEFAULT_SETTINGS } from '../domain/model';
-import { studyDate } from '../domain/time';
+import { dueCutoff, studyDate } from '../domain/time';
 import { computeStreak } from '../domain/streak';
 import { levelProgress } from '../domain/xp';
 import { applyOverride, bankToItem, metDates, xpByDate } from './derive';
@@ -21,7 +21,7 @@ export function useCardMap(): Map<string, Card> | undefined {
   return useMemo(() => (cards ? new Map(cards.map((c) => [c.id, c])) : undefined), [cards]);
 }
 export function useDueCards(now: number): Card[] | undefined {
-  return useLiveQuery(() => db.cards.where('dueAt').belowOrEqual(now).filter((c) => !c.orphaned).toArray(), [now]);
+  return useLiveQuery(() => db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned).toArray(), [now]);
 }
 export function useLessons(): Map<string, LessonRow> | undefined {
   const rows = useLiveQuery(() => db.lessons.toArray(), []);
@@ -51,7 +51,7 @@ export function useToday(now: number): Today | undefined {
   return useLiveQuery(async () => {
     const [activity, vocab, freezes, settings, due] = await Promise.all([
       db.activity.toArray(), db.vocabOfDay.toArray(), db.freezes.toArray(), db.settings.get('settings'),
-      db.cards.where('dueAt').belowOrEqual(now).filter((c) => !c.orphaned).count(),
+      db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned).count(),
     ]);
     const goal = (settings ?? DEFAULT_SETTINGS).goal;
     const xpMap = xpByDate(activity, vocab);

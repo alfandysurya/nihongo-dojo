@@ -2,7 +2,7 @@
 import type { Card, Facet, Stage } from './model';
 import type { Rng } from './rng';
 import { SRS } from './srs.config';
-import { DAY_MS, startOfNextStudyDay, startOfStudyDay } from './time';
+import { DAY_MS, dueCutoff, startOfNextStudyDay, startOfStudyDay } from './time';
 
 export interface Scheduler {
   /** New card for an item facet, at `stage` (default 1), due at the start of the next study day (stage 0: due now). */
@@ -53,7 +53,7 @@ export const ladder: Scheduler = {
   },
 };
 
-export function isDue(card: Card, now: number): boolean { return !card.orphaned && card.dueAt <= now }
+export function isDue(card: Card, now: number): boolean { return !card.orphaned && card.dueAt <= dueCutoff(now) }
 /** Overdue time divided by the card's current interval (higher = more urgent). */
 export function overdueRatio(card: Card, now: number): number {
   const days = SRS.intervalDays[card.stage] || 1;
