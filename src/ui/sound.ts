@@ -2,7 +2,7 @@
 // Off switch: Settings > Appearance and sound. Saved per device.
 import { useSyncExternalStore } from 'react';
 
-export type Sfx = 'correct' | 'wrong' | 'pop' | 'combo' | 'complete';
+export type Sfx = 'correct' | 'wrong' | 'pop' | 'combo' | 'complete' | 'tap';
 
 const KEY = 'nd-sound';
 const listeners = new Set<() => void>();
@@ -33,6 +33,12 @@ function audio(): AudioContext | null {
 export function initSound(): void {
   const unlock = () => { audio(); window.removeEventListener('pointerdown', unlock); };
   window.addEventListener('pointerdown', unlock, { passive: true });
+  // A soft tap on every button, link and choice. Elements that make their own sound opt out with data-sfx="none".
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element | null)?.closest?.('button, a[href], [role="button"], [role="tab"], select, label');
+    if (!el || el.closest('[data-sfx="none"]') || (el as HTMLButtonElement).disabled) return;
+    play('tap');
+  }, { capture: true, passive: true });
 }
 
 /** One soft bell-like note: a sine with a quiet octave on top and a fast attack, smooth decay. */
@@ -70,6 +76,20 @@ export function play(s: Sfx): void {
       note(ac, N.D4, t, 0.16, 0.16, 'triangle');
       note(ac, N.A3, t + 0.1, 0.3, 0.16, 'triangle');
       break;
+    case 'tap': { // short, quiet "tock" like a soft key press
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(900, t);
+      o.frequency.exponentialRampToValueAtTime(420, t + 0.05);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+      o.connect(g).connect(ac.destination);
+      o.start(t);
+      o.stop(t + 0.08);
+      break;
+    }
     case 'pop': // tiny tick for matched pairs and toggles
       note(ac, N.G6, t, 0.08, 0.1);
       break;

@@ -5,6 +5,13 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Changed (#23)
+- **Compact new-kanji card**: the kanji, meaning and speaker sit in a header that stays pinned with a blur while
+  you scroll. Only the readings your words use show by default ("+N more" for the rest), the explanation hides
+  behind "Why 2 kinds?", and the word list is tighter. Words like 一日 (いちにち) now show 日 = にち instead of
+  "special reading".
+- **Tap sound** on every button, link and choice (follows the sound switch in Settings).
+
 ### Fixed
 - **"Practice these" on Weakest items** (#22) opened the normal review, which said "All caught up" when nothing was
   due. It now practises exactly those items, due or not, without changing their review schedule.

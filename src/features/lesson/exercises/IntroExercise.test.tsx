@@ -17,10 +17,10 @@ describe('new kanji card', () => {
   it('explains readings in plain words and shows how the kanji reads in each word', () => {
     render(<IntroExercise exercise={{ type: 'intro', key: 'k', itemId: 'kanji:日' } as never} env={env} locked={false} onResult={() => {}} onCanCheck={() => {}} handle={{ current: null }} />);
     expect(screen.getByText('New kanji')).toBeTruthy();
-    expect(screen.getByText('Japanese reading')).toBeTruthy();
-    expect(screen.getByText('Chinese reading')).toBeTruthy();
+    expect(screen.getByText('Japanese')).toBeTruthy();
+    expect(screen.getByText('Chinese')).toBeTruthy();
     expect(screen.queryByText(/-か/)).toBeNull(); // no confusing dash markers
-    expect(screen.getByText('Special reading: learn this word as a whole.')).toBeTruthy();
-    expect(screen.getByText('reads', { exact: false }).textContent).toContain('にち');
+    expect(screen.getByText('special reading', { exact: false })).toBeTruthy();
+    expect(screen.getAllByText('にち').some((el) => el.className.includes('text-blue-dark'))).toBe(true);
   });
 });
