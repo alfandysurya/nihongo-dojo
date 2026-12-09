@@ -145,6 +145,7 @@ export default function Dashboard() {
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
           <Button block disabled={due === 0} onClick={() => navigate('/review/session')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
           <Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button>
+          <Button block variant="outline" onClick={() => navigate('/flashcards')}>🎴 Kanji flashcards</Button>
           {next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
           ) : (
