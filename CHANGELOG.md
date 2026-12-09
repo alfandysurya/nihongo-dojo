@@ -6,6 +6,9 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 ## 2026-12-09
 
 ### Changed
+- **My bank shows what you've learned** (#20): a new "Learned" tab lists every kanji, word and kana you've
+  studied in lessons, with its stage, searchable by kanji, kana, romaji or meaning. Searching also shows matching
+  course items you haven't learned yet. Your own items are under "Added by me".
 - **Clearer new-kanji card** (#19): readings are labelled in plain English ("Japanese reading (kun): on its own
   or with hiragana", "Chinese reading (on): in words of 2+ kanji"), the `-` and `.` dictionary marks are gone,
   readings used in your words are blue, and each word says which reading the kanji takes there
