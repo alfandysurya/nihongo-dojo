@@ -1,5 +1,6 @@
 import { useVisibleViewport } from '../../ui/useVisibleViewport';
 import { play } from '../../ui/sound';
+import { autoSpeak, spokenReading } from '../../ui/speak';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
@@ -144,11 +145,12 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         }
       }
       play(r.correct ? 'correct' : 'wrong');
+      autoSpeak(spokenReading(env.getItem(ex.itemId)), 450);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
       setLast(r);
       setPhase('feedback');
     },
-    [ex, next, onAnswer, requeueMissed, showToast],
+    [ex, env, next, onAnswer, requeueMissed, showToast],
   );
 
   const primary = useCallback(() => {

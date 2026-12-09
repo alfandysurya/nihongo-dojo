@@ -5,6 +5,8 @@ import { useItemResolver, useVocabOfDayHistory } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Ruby } from '../../ui/Ruby';
+import { SpeakButton } from '../../ui/SpeakButton';
+import { spokenReading } from '../../ui/speak';
 import { toRomaji } from 'wanakana';
 
 const showAll = () => true;
@@ -71,6 +73,7 @@ export function VocabOfDayCard() {
         {reading ? <div className="text-base font-bold text-muted">{romajiOf(reading)}</div> : null}
         <div className="mt-1 text-xl font-extrabold">{meaning}</div>
       </Link>
+      <div className="mt-2 flex justify-center"><SpeakButton text={spokenReading(item)} /></div>
       {kanjiIds.length > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {kanjiIds.map((id) => {
