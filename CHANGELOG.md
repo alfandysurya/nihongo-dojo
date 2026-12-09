@@ -5,6 +5,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Changed (#27)
+- **Floating menus on phones**: the bottom tab bar floats as a rounded frosted-glass bar (Gaussian blur of the page
+  behind it). The top bar is gone: streak, level/XP, sync, theme, awards and settings now open from a floating
+  🔥 button at the bottom right, just above the tab bar. Desktop sidebar unchanged.
+
 ### Removed (#26)
 - **Tap sound** on every click (added in #23): too distracting. Right/wrong, match, combo and finish sounds stay.
 
