@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useContent, type ContentIndex } from '../../content/load';
 import type { Lesson, Skill, Track } from '../../content/types';
@@ -24,12 +24,25 @@ function kanjiMeanings(content: ContentIndex, ids: string[]): { char: string; me
 }
 const WIND = [0, 36, 56, 36, 0, -36, -56, -36];
 
+/** How well this group is remembered (0-5). Tap for what it means. */
 function StrengthBars({ value }: { value: number }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex gap-1" role="img" aria-label={`Strength ${value} of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className={`h-2 w-4 rounded-full ${i < value ? 'bg-primary' : 'bg-border'}`} />
-      ))}
+    <div className="relative flex flex-col items-end">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`Memory strength ${value} of 5. What is this?`}
+        className="flex items-center gap-1.5 rounded-lg px-1 py-0.5 hover:bg-surface">
+        <span className="text-[10px] font-extrabold uppercase tracking-wide text-muted">Memory</span>
+        <span className="flex gap-1" aria-hidden>
+          {[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-2 w-3.5 rounded-full ${i < value ? 'bg-primary' : 'bg-border'}`} />)}
+        </span>
+        <span className="text-xs font-extrabold text-muted">{value}/5</span>
+      </button>
+      {open ? (
+        <p role="note" className="anim-fade-up absolute right-0 top-full z-20 mt-1 w-64 rounded-xl border-2 border-border bg-surface p-3 text-left text-xs font-semibold text-muted shadow-lg">
+          How well you remember this group. It fills up as you get reviews right over days (1 day, 3 days, a week, a month)
+          and drops one when lots of its reviews are waiting.
+        </p>
+      ) : null}
     </div>
   );
 }

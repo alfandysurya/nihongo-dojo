@@ -23,6 +23,6 @@ describe('PathMap', () => {
     expect(screen.getByLabelText('Lesson l2, start')).toBeTruthy();
     expect(screen.getByLabelText('Lesson l3, locked')).toBeTruthy();
     expect(screen.getByText(/Review first/)).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Strength 0 of 5' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Memory strength 0 of 5/ })).toBeTruthy();
   });
 });

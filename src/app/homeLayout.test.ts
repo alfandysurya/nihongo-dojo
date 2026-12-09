@@ -15,8 +15,8 @@ describe('home layout', () => {
     expect(l.order.at(-1)).toBe('vocab');
   });
   it('keeps saved layouts valid when sections change', () => {
-    const l = normaliseLayout({ order: ['weak', 'nope' as never, 'goal'], hidden: ['games'] });
-    expect(l.order[0]).toBe('weak');
+    const l = normaliseLayout({ order: ['upcoming', 'weak' as never, 'goal'], hidden: ['games'] });
+    expect(l.order[0]).toBe('upcoming');
     expect(new Set(l.order).size).toBe(DEFAULT_LAYOUT.order.length);
     expect(l.hidden).toEqual(['games']);
   });

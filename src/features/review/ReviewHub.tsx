@@ -5,6 +5,7 @@ import { DAY_MS, dueCutoff } from '../../domain/time';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { GamesSection } from '../../ui/GamesSection';
+import { WeakItemsCard } from './WeakItems';
 import { useStudyNow } from '../../ui/useStudyNow';
 
 const KINDS: { prefix: string; label: string; emoji: string }[] = [
@@ -56,6 +57,7 @@ export default function ReviewHub() {
         </p>
       </Card>
 
+      <WeakItemsCard className="anim-fade-up" />
       <GamesSection className="anim-fade-up" />
     </div>
   );
