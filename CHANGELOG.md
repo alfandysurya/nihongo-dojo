@@ -5,6 +5,14 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#33)
+- **Liquid glass removed**: the phone tab bar always uses the frosted look; the Settings switch is gone.
+- **Tab highlight fits the bar**: taller, with corners that follow the bar's rounded shape (a pill when the bar
+  shrinks on scroll).
+- **Review cue instead of a number**: on phones the Review icon wiggles with a small red dot while reviews are
+  waiting. Opening Review clears it until new reviews arrive or the next day starts. The desktop sidebar keeps
+  the number.
+
 ### Changed (#32)
 - **Liquid glass bar is off by default**: the tab bar uses the plain frosted look unless you turn liquid glass on
   in Settings > Appearance.

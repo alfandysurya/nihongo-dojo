@@ -1,7 +1,6 @@
 import { useStudyNow } from '../../ui/useStudyNow';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useLiquidGlass } from '../../app/glass';
 import { useToday, useTotalXp } from '../../data/queries';
 import { useSyncStatus, type SyncStatus } from '../../data/sync';
 import { toggleTheme, useTheme } from '../../app/theme';
@@ -72,11 +71,11 @@ export function AppShell() {
   const pctXp = `${Math.round((total?.progress ?? 0) * 100)}%`;
   const [menuOpen, setMenuOpen] = useState(false);
   const compact = useScrollCompact() && !menuOpen;
-  const liquid = useLiquidGlass();
   const navRef = useRef<HTMLElement>(null);
   const activeKey = menuOpen ? 'me' : NAV.find((n) => !n.wideOnly && (n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to)))?.to ?? null;
   const navigate = useNavigate();
-  const { lens, dragging, hotKey, handlers } = useTabSlide(navRef, activeKey, (key) => (key === 'me' ? setMenuOpen(true) : (setMenuOpen(false), navigate(key))), [compact, liquid]);
+  const { lens, dragging, hotKey, handlers } = useTabSlide(navRef, activeKey, (key) => (key === 'me' ? setMenuOpen(true) : (setMenuOpen(false), navigate(key))), [compact]);
+  const reviewCue = useReviewCue(today?.date ?? null, due, activeKey === '/review');
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none md:pl-20 lg:pl-64">
@@ -90,17 +89,17 @@ export function AppShell() {
           <span className="hidden text-2xl font-extrabold tracking-tight text-primary-text lg:inline">Nihongo Dojo</span>
         </Link>
 
-        <nav ref={navRef} {...(wide ? {} : handlers)} aria-label="Main" data-compact={compact} className={`group ${liquid ? 'liquid' : 'glass border-2 border-border/60 shadow-lg'} fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full touch-pan-y md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0 md:shadow-none md:before:hidden`}>
-          {lens && !wide ? <span aria-hidden data-drag={dragging} className={`tab-lens pointer-events-none absolute inset-y-1.5 z-0 rounded-full md:hidden ${liquid ? 'liquid-lens' : 'bg-blue/10'}`} style={{ left: lens.left, width: lens.width, transition: lens.instant ? 'none' : undefined }} /> : null}
+        <nav ref={navRef} {...(wide ? {} : handlers)} aria-label="Main" data-compact={compact} className={`group glass border-2 border-border/60 shadow-lg fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full touch-pan-y md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0 md:shadow-none md:before:hidden`}>
+          {lens && !wide ? <span aria-hidden data-drag={dragging} className="tab-lens pointer-events-none absolute inset-y-1 z-0 rounded-[18px] bg-blue/12 group-data-[compact=true]:rounded-full md:hidden" style={{ left: lens.left, width: lens.width, transition: lens.instant ? 'none' : undefined }} /> : null}
           {NAV.map((n) => {
             const phoneActive = n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const wideActive = (n.wideMatch ?? n.match) ? (n.wideMatch ?? n.match)!(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const active = wide ? wideActive : phoneActive;
             return (
               <NavLink key={n.to} to={n.to} end={n.to === '/'} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
-                {n.icon}
+                {n.to === '/review' && reviewCue ? <span className="review-cue relative max-md:inline-flex">{n.icon}<span aria-hidden className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface md:hidden" /></span> : n.icon}
                 <span className="max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 md:sr-only lg:not-sr-only">{n.label}</span>
-                {n.to === '/review' && due > 0 ? <span className="absolute right-[28%] top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white md:right-1.5 md:top-0.5 lg:static lg:ml-auto" aria-hidden>{due > 99 ? '99+' : due}</span> : null}
+                {n.to === '/review' && due > 0 ? <span className="absolute right-[28%] top-1.5 hidden min-w-5 md:inline rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white md:right-1.5 md:top-0.5 lg:static lg:ml-auto" aria-hidden>{due > 99 ? '99+' : due}</span> : null}
               </NavLink>
             );
           })}
@@ -203,6 +202,23 @@ function useTabSlide(navRef: React.RefObject<HTMLElement | null>, activeKey: str
   return { lens, dragging, hotKey: dragging && dragKey ? dragKey : activeKey, handlers };
 }
 
+/** Phone tab bar cue for reviews: the Review icon wiggles with a red dot while reviews are waiting that you haven't
+ *  looked at yet. Opening the Review tab clears it until new reviews arrive or a new day starts. */
+const CUE_KEY = 'nd-review-seen';
+function useReviewCue(date: string | null, due: number, onReview: boolean): boolean {
+  const [seen, setSeen] = useState(() => { try { return localStorage.getItem(CUE_KEY) ?? ''; } catch { return ''; } });
+  const [seenDate, seenDue] = seen.split('|');
+  useEffect(() => {
+    if (!onReview || !date) return;
+    const v = `${date}|${due}`;
+    if (v === seen) return;
+    try { localStorage.setItem(CUE_KEY, v); } catch { /* private mode */ }
+    setSeen(v);
+  }, [onReview, date, due, seen]);
+  if (!date || due === 0 || onReview) return false;
+  return seenDate !== date || due > Number(seenDue || 0);
+}
+
 /** Hides the phone tab bar's labels while scrolling down (like Safari), shows them again on scroll up or near the top. */
 function useScrollCompact(): boolean {
   const [compact, setCompact] = useState(false);
@@ -225,7 +241,6 @@ function useScrollCompact(): boolean {
 /** Phone-only panel above the tab bar: streak, XP, sync, theme, awards, settings and avatar choice. */
 function AvatarPanel({ open, onClose, streak, level, xp, pctXp, sync }: { open: boolean; onClose: () => void; streak: number; level: number; xp: number; pctXp: string; sync: { color: string; label: string } }) {
   const [picking, setPicking] = useState(false);
-  const liquid = useLiquidGlass();
   const { pathname } = useLocation();
   const [path, setPath] = useState(pathname);
   if (path !== pathname) { setPath(pathname); if (open) onClose(); }
@@ -239,7 +254,7 @@ function AvatarPanel({ open, onClose, streak, level, xp, pctXp, sync }: { open: 
   return (
     <>
       <div className="fixed inset-0 z-30 md:hidden" aria-hidden onClick={() => { setPicking(false); onClose(); }} />
-      <div id="avatar-menu" role="dialog" aria-label="Your stats and settings" className={`${liquid ? 'liquid' : 'glass border-2 border-border/60 shadow-xl'} anim-pop fixed right-3 z-40 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] w-72 origin-bottom-right space-y-3 rounded-3xl p-4 md:hidden`}>
+      <div id="avatar-menu" role="dialog" aria-label="Your stats and settings" className={`glass border-2 border-border/60 shadow-xl anim-pop fixed right-3 z-40 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] w-72 origin-bottom-right space-y-3 rounded-3xl p-4 md:hidden`}>
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => setPicking((v) => !v)} aria-label="Change avatar" className="relative">
             <Avatar size={52} />
