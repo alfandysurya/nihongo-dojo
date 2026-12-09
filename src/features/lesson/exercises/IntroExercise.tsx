@@ -6,6 +6,7 @@ import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import { SpeakButton } from '../../../ui/SpeakButton';
 import { autoSpeak, spokenReading } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
+import { markGotIt, useGotIt } from '../../../app/gotIt';
 
 const clean = (r: string) => r.replace(/^-|-$/g, '').replace(/\./g, '');
 const toHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -148,11 +149,25 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   }
   return (
     <div className="space-y-3 pt-2">
-      <p className="text-lg font-extrabold">{item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word'}</p>
+      <p className="text-lg font-extrabold">{exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word'}</p>
       <div className={`relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 text-center ${item.kind === 'kanji' ? 'pt-4 pb-4 md:pt-6' : 'py-6 md:py-10'}`}>
         {body}
         {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
       </div>
+      {exercise.gotIt ? <GotItButton itemId={item.id} /> : null}
     </div>
+  );
+}
+
+/** Weak-item practice: tell the app you understand this item now, so it leaves "Weakest items" until you miss it again. */
+function GotItButton({ itemId }: { itemId: string }) {
+  const got = useGotIt();
+  const [at] = useState(() => Date.now());
+  const done = (got[itemId] ?? 0) >= at;
+  return (
+    <button type="button" onClick={() => markGotIt(itemId)} disabled={done} aria-pressed={done}
+      className={`w-full min-h-12 rounded-xl border-2 border-b-4 font-extrabold uppercase tracking-wide transition ${done ? 'border-primary bg-success-bg text-primary-text' : 'border-border text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2'}`}>
+      {done ? '✓ Got it, off your weak list' : '👍 I got it'}
+    </button>
   );
 }

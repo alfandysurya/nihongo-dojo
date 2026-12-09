@@ -5,6 +5,15 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#35)
+- **Practice these, upgraded**:
+  - Starts with each item's study card again (meaning, readings, words) so you can refresh it first.
+  - "I got it" on that card takes the item off your weak list; it only comes back if you miss it again (saved on
+    this device).
+  - The Weakest items card now only appears while something is giving you trouble.
+  - Harder kanji questions: which word uses the kanji, its Chinese reading (on), and what one of its words means.
+- **Summary screen**: the accuracy box is centred when it's the only one.
+
 ### Fixed (#34)
 - **Word of the day only shows new words**: it never picks a word that's already in your reviews (the "most-missed
   word" day is gone) or one shown in the last 14 days. If today's word was already chosen and has since gone into

@@ -267,8 +267,27 @@ describe('buildWeakPractice', () => {
   it('asks each kanji/word with a reading 3 ways, mostly typing, plus a match round', () => {
     const picked = items.filter((i) => i.kind !== 'kana' && facetsFor(i).includes('reading')).slice(0, 4);
     const exs = buildWeakPractice(picked, ctx, makeRng(5));
-    for (const it of picked) expect(exs.filter((e) => e.itemId === it.id && e.type !== 'match').length).toBe(3);
+    for (const it of picked) expect(exs.filter((e) => e.itemId === it.id && e.type !== 'match' && e.type !== 'intro' && !(e.type === 'choice' && e.ask)).length).toBe(3);
     expect(exs.filter((e) => e.type === 'reading' || e.type === 'meaning').length).toBe(picked.length * 2);
     expect(exs.some((e) => e.type === 'match')).toBe(true);
+  });
+  it('asks the on reading the course uses', () => {
+    const k = items.find((i) => i.id === 'kanji:日')!;
+    const kk = { ...k, data: { ...(k as Extract<typeof k, { kind: 'kanji' }>).data, on: ['ジツ', 'ニチ'] } } as typeof k;
+    const e = buildWeakPractice([kk], ctx, makeRng(3)).find((x) => x.type === 'choice' && x.ask?.includes('Chinese'));
+    expect(e?.type === 'choice' && e.options[e.answer]).toBe('ニチ');
+  });
+  it('recaps every item first with an "I got it" card, and adds harder kanji questions', () => {
+    const picked = items.filter((i) => i.kind === 'kanji').slice(0, 3);
+    const exs = buildWeakPractice(picked, ctx, makeRng(7));
+    expect(exs.slice(0, picked.length).every((e) => e.type === 'intro' && e.gotIt)).toBe(true);
+    const on = exs.filter((e) => e.type === 'choice' && e.ask?.includes('Chinese reading'));
+    expect(on.length).toBe(picked.length);
+    for (const e of on) {
+      if (e.type !== 'choice') continue;
+      const k = picked.find((p) => p.id === e.itemId)!;
+      expect(k.kind === 'kanji' && k.data.on.includes(e.options[e.answer]!)).toBe(true);
+      expect(e.cardId).toBeNull();
+    }
   });
 });

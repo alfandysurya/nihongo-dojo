@@ -5,6 +5,7 @@ import { useContent } from '../../content/load';
 import { checkStreakFreeze, saveSettings } from '../../data/repo';
 import { useActivity, useAnswers, useBank, useCards, useItemResolver, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
+import { useGotIt } from '../../app/gotIt';
 import { Button } from '../../ui/Button';
 import { BarChart } from '../../ui/BarChart';
 import { Card } from '../../ui/Card';
@@ -79,7 +80,8 @@ export default function Dashboard() {
   }, [xpMap, date]);
   const acc7 = useMemo(() => accuracyByFacet(answers ?? [], now, 7), [answers, now]);
   const acc30 = useMemo(() => accuracyByFacet(answers ?? [], now, 30), [answers, now]);
-  const weak = useMemo(() => weakestCards(answers ?? [], now), [answers, now]);
+  const gotIt = useGotIt();
+  const weak = useMemo(() => weakestCards(answers ?? [], now, 30, 10, gotIt), [answers, now, gotIt]);
   const upcoming = useMemo(() => upcomingDue(cards ?? [], startOfStudyDay(now)), [cards, now]);
   const bstats = useMemo(() => bankStats(bank?.length ?? 0, cards ?? [], now), [bank, cards, now]);
   const next = useMemo(() => (content && lessons ? nextLesson(content, lessons) : null), [content, lessons]);
@@ -202,9 +204,11 @@ export default function Dashboard() {
         </div>
       </Card>
 
+      {/* Only shown while something is giving you trouble; "I got it" in practice takes an item off until you miss it again. */}
+      {weak.length > 0 ? (
       <Card className={ORD[9]}>
         <Title>Weakest items</Title>
-        {weak.length === 0 ? <p className="text-sm text-muted">No misses in the last 30 days.</p> : (
+        <p className="-mt-1 mb-2 text-xs font-semibold text-muted">What you've missed lately. Practise them and tap "I got it" once each one sticks.</p>
           <>
             <ol className="space-y-1">
               {weak.map((w) => {
@@ -218,8 +222,8 @@ export default function Dashboard() {
             </ol>
             <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review/session?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
           </>
-        )}
       </Card>
+      ) : null}
 
       <Card className={ORD[10]}>
         <Title>Upcoming reviews</Title>

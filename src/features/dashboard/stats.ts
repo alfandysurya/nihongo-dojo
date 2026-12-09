@@ -56,11 +56,14 @@ export function accuracyByFacet(answers: AnswerRow[], now: number, days: number)
 }
 
 export interface Weak { cardId: string; itemId: string; facet: string; wrong: number; total: number }
-export function weakestCards(answers: AnswerRow[], now: number, days = 30, n = 10): Weak[] {
+/** Most-missed cards in the last `days`. gotIt: items marked "I got it" (itemId -> ms); answers before that are ignored,
+ *  so the item only comes back after a new miss. */
+export function weakestCards(answers: AnswerRow[], now: number, days = 30, n = 10, gotIt: Record<string, number> = {}): Weak[] {
   const since = now - days * DAY_MS;
   const m = new Map<string, Weak>();
   for (const a of answers) {
     if (a.at < since) continue;
+    if (a.at <= (gotIt[a.cardId.split('#')[0]!] ?? 0)) continue;
     let w = m.get(a.cardId);
     if (!w) {
       const [itemId, facet] = a.cardId.split('#');

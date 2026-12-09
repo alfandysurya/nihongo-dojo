@@ -34,10 +34,10 @@ export function ChoiceExercise({ exercise: ex, env, locked, onResult, onCanCheck
     if (locked) return i === ex.answer ? 'correct' : i === sel ? 'wrong' : 'idle';
     return i === sel ? 'selected' : 'idle';
   };
-  const showRomaji = ex.optionLang === 'ja' && ex.facet === 'reading';
+  const showRomaji = ex.optionLang === 'ja' && (ex.facet === 'reading' || !!ex.romajiOptions);
   return (
     <div className="flex min-h-full flex-col gap-6">
-      <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Choose the right answer" />
+      <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction={ex.ask ?? 'Choose the right answer'} />
       <div className="mt-auto grid gap-3 md:grid-cols-2" role="group" aria-label="Answers">
         {ex.options.map((o, i) => (
           <ChoiceTile key={i} index={i + 1} lang={ex.optionLang} state={state(i)} disabled={locked} onClick={() => setSel(i)}>
