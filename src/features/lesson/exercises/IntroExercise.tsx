@@ -149,12 +149,15 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   }
   return (
     <div className="space-y-3 pt-2">
-      <p className="text-lg font-extrabold">{exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word'}</p>
+      <div className="flex items-center gap-3">
+        <p className="flex-1 text-lg font-extrabold">{exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word'}</p>
+        {/* Up top so it is visible without scrolling, even when the card is tall. */}
+        {exercise.gotIt ? <GotItButton itemId={item.id} /> : null}
+      </div>
       <div className={`relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 text-center ${item.kind === 'kanji' ? 'pt-4 pb-4 md:pt-6' : 'py-6 md:py-10'}`}>
         {body}
         {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
       </div>
-      {exercise.gotIt ? <GotItButton itemId={item.id} /> : null}
     </div>
   );
 }
@@ -166,8 +169,8 @@ function GotItButton({ itemId }: { itemId: string }) {
   const done = (got[itemId] ?? 0) >= at;
   return (
     <button type="button" onClick={() => markGotIt(itemId)} disabled={done} aria-pressed={done}
-      className={`w-full min-h-12 rounded-xl border-2 border-b-4 font-extrabold uppercase tracking-wide transition ${done ? 'border-primary bg-success-bg text-primary-text' : 'border-border text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2'}`}>
-      {done ? '✓ Got it, off your weak list' : '👍 I got it'}
+      className={`shrink-0 min-h-11 rounded-xl border-2 border-b-4 px-3 text-sm font-extrabold uppercase tracking-wide transition ${done ? 'border-primary bg-success-bg text-primary-text' : 'border-border text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2'}`}>
+      {done ? '✓ Got it' : '👍 I got it'}
     </button>
   );
 }

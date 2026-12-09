@@ -5,6 +5,10 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Fixed (#37)
+- **"I got it" is always visible**: it moved next to the card's title, so tall kanji cards no longer push it off
+  the screen.
+
 ### Added (#36)
 - **Kanji flashcards** (Review tab and Home): pick a deck (my kanji, tricky kanji, all N5, all N4) and whether the
   front shows the kanji or its meaning. Tap to flip; the back has the meaning, Japanese/Chinese readings with romaji,
