@@ -64,6 +64,11 @@ export default function Dashboard() {
   const best = useMemo(() => bestStageByItem(cards ?? []), [cards]);
   const coverage = useMemo(() => (content ? computeCoverage(content, best) : []), [content, best]);
   const xpMap = useMemo(() => dailyXpMap(activity ?? [], vocab ?? []), [activity, vocab]);
+  const itemsMap = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of activity ?? []) m.set(r.date, (m.get(r.date) ?? 0) + r.answered);
+    return m;
+  }, [activity]);
   const recap = useMemo(() => (date && activity ? weeklyRecap(activity, xpMap, date) : null), [activity, xpMap, date]);
   const bars = useMemo(() => {
     if (!date) return [];
@@ -167,7 +172,7 @@ export default function Dashboard() {
 
       <Card className={ORD[6]}>
         <Title>Activity</Title>
-        {date && <Heatmap values={xpMap} endDate={date} goal={settings.goal} />}
+        {date && <Heatmap values={itemsMap} endDate={date} />}
       </Card>
 
       <Card className={ORD[7]}>
