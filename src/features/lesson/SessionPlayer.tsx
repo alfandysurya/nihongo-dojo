@@ -227,7 +227,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             )
           ) : null}
           {phase === 'soft' && last?.soft ? <div className="anim-slide-up"><Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner></div> : null}
-          <Button data-sfx={phase === 'question' && !isIntro ? 'none' : undefined} block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={phase === 'question' && !canCheck} onClick={primary}>
+          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={phase === 'question' && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
           </div>
