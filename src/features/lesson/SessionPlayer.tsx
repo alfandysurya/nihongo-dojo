@@ -10,6 +10,7 @@ import type { AnswerInput } from '../../data/repo';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Modal } from '../../ui/Modal';
+import { Confetti } from '../../ui/Confetti';
 import { ProgressBar } from '../../ui/Progress';
 import { useToast } from '../../ui/Toast';
 import { exerciseRegistry } from './exerciseRegistry';
@@ -206,7 +207,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
       <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
         <div className="mx-auto h-full max-w-2xl">
+          <div key={ex.key} className="anim-ex-in h-full">
           <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+          </div>
         </div>
       </main>
 
@@ -215,15 +218,15 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           <div className="mx-auto max-w-2xl space-y-3">
           {phase === 'feedback' && last ? (
             last.correct ? (
-              <Banner kind="success" title={CHEERS[index % CHEERS.length]} />
+              <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]} /></div>
             ) : (
-              <Banner kind="error" title="Correct answer:">
+              <div className="anim-slide-up"><Banner kind="error" title="Correct answer:">
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
                 {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
-              </Banner>
+              </Banner></div>
             )
           ) : null}
-          {phase === 'soft' && last?.soft ? <Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner> : null}
+          {phase === 'soft' && last?.soft ? <div className="anim-slide-up"><Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner></div> : null}
           <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={phase === 'question' && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
@@ -256,28 +259,29 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
   const heading = info?.title ?? title ?? 'Session complete!';
   return (
     <div className="mx-auto flex h-dvh max-w-md flex-col bg-surface px-4 md:max-w-none md:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+      {info && info.passed !== false && pct >= 60 ? <Confetti count={stats?.perfect ? 70 : 40} /> : null}
       <main className="mx-auto flex w-full flex-1 flex-col items-center justify-center gap-5 overflow-y-auto text-center md:max-w-xl md:gap-6">
-        <div className="text-6xl" aria-hidden>{info?.passed === false ? '💪' : '🎉'}</div>
-        <h1 className="text-3xl font-extrabold">{heading}</h1>
+        <div className="anim-bounce-in text-6xl" aria-hidden>{info?.passed === false ? '💪' : '🎉'}</div>
+        <h1 className="anim-fade-up text-3xl font-extrabold">{heading}</h1>
         {!info ? <p className="font-bold text-muted">Saving…</p> : null}
         {error ? <Banner kind="error" title="Could not save your progress" /> : null}
-        {stats?.perfect ? <span className="rounded-full bg-warning px-4 py-1 text-base font-extrabold text-text">⭐ Perfect!</span> : null}
+        {stats?.perfect ? <span className="anim-pop rounded-full bg-warning px-4 py-1 text-base font-extrabold text-text">⭐ Perfect!</span> : null}
         <div className="grid w-full grid-cols-2 gap-3">
           {info?.xp !== undefined ? (
-            <div className="rounded-2xl border-2 border-warning-dark bg-warning/20 p-3">
+            <div className="anim-pop rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 [animation-delay:150ms]">
               <div className="text-xs font-extrabold uppercase text-warning-dark">XP earned</div>
-              <div className="text-3xl font-extrabold">+{info.xp}</div>
+              <div className="text-3xl font-extrabold">+<CountUp to={info.xp} /></div>
             </div>
           ) : null}
-          <div className="rounded-2xl border-2 border-primary bg-success-bg p-3">
+          <div className="anim-pop rounded-2xl border-2 border-primary bg-success-bg p-3 [animation-delay:300ms]">
             <div className="text-xs font-extrabold uppercase text-primary-text">Accuracy</div>
-            <div className="text-3xl font-extrabold">{pct}%</div>
+            <div className="text-3xl font-extrabold"><CountUp to={pct} />%</div>
           </div>
         </div>
         {stats && stats.combos > 0 ? <p className="font-bold text-secondary-dark">{stats.combos} combo bonus{stats.combos > 1 ? 'es' : ''}</p> : null}
         {info?.passed !== undefined ? <Banner kind={info.passed ? 'success' : 'info'} title={info.passed ? 'Level test passed!' : 'Not quite yet: you need 80% to pass.'} /> : null}
         {info?.newAchievements?.length ? (
-          <div className="w-full space-y-2">
+          <div className="anim-fade-up w-full space-y-2 [animation-delay:450ms]">
             {info.newAchievements.map((id) => {
               const a = ACHIEVEMENTS.find((x) => x.id === id);
               return <Banner key={id} kind="info" title={`${a?.icon ?? '🏆'} ${a?.title ?? id}`}>{a?.description ?? 'New achievement unlocked'}</Banner>;
@@ -290,4 +294,22 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
       <Button block className="md:mx-auto md:max-w-xl" disabled={!info} onClick={onContinue}>{continueLabel}</Button>
     </div>
   );
+}
+
+/** Counts up from 0 to `to` over ~0.8s (jumps straight there with reduced motion). */
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (typeof requestAnimationFrame !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setN(to); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 800);
+      setN(Math.round(to * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{n}</>;
 }

@@ -5,7 +5,14 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-09
 
+### Fixed
+- **"Practice these" on Weakest items** (#22) opened the normal review, which said "All caught up" when nothing was
+  due. It now practises exactly those items, due or not, without changing their review schedule.
+
 ### Changed
+- **Animations** (#22): questions slide in, the right-answer banner pops, the wrong-answer banner slides up, the
+  end-of-session screen bounces in with confetti and counts up XP and accuracy, dashboard cards fade in one by one.
+  All motion turns off with the phone's Reduce Motion setting.
 - **Romaji on word pages and example sentences** (#21): the word page shows romaji under the reading, and every
   example sentence has a romaji line ("Watashi wa suupaa de yoku kanojo to au."). Sentence romaji is built with the
   kuromoji tokenizer so words are spaced and particles read as spoken (は = wa, を = o), using the sentence's furigana.

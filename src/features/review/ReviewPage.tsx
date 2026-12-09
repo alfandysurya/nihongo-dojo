@@ -2,12 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import type { Card } from '../../domain/model';
-import { makeRng } from '../../domain/rng';
+import { makeRng, shuffle } from '../../domain/rng';
 import { buildReviewExercise } from '../../domain/session';
 import { orderDue } from '../../domain/srs';
 import { SRS } from '../../domain/srs.config';
 import { checkAchievements, recordReview } from '../../data/repo';
-import { useBank, useDueCards } from '../../data/queries';
+import { useBank, useCardMap, useDueCards } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { SessionPlayer } from '../lesson/SessionPlayer';
 import { LoadingScreen, StudyScreen } from '../lesson/StudyScreen';
@@ -19,6 +19,9 @@ export default function ReviewPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const tag = params.get('tag')?.toLowerCase().trim() || null;
+  // ?cards=a,b,c: practise these cards now (e.g. weakest items), due or not. Practice doesn't move the schedule.
+  const picked = useMemo(() => params.get('cards')?.split(',').filter(Boolean) ?? null, [params]);
+  const cardMap = useCardMap();
   const env = useSessionEnv();
   const bank = useBank();
   const [now, setNow] = useState(() => Date.now());
@@ -27,7 +30,10 @@ export default function ReviewPage() {
   const [roundNo, setRoundNo] = useState(0);
 
   const tagged = useMemo(() => (tag && bank ? new Set(bank.filter((b) => !b.deletedAt && b.tags.includes(tag)).map((b) => b.id)) : null), [tag, bank]);
-  const filtered = useMemo(() => (due ? due.filter((c) => !tagged || tagged.has(c.itemId)) : undefined), [due, tagged]);
+  const filtered = useMemo(() => {
+    if (picked) return cardMap ? picked.map((id) => cardMap.get(id)).filter((c): c is Card => !!c && !c.orphaned) : undefined;
+    return due ? due.filter((c) => !tagged || tagged.has(c.itemId)) : undefined;
+  }, [picked, cardMap, due, tagged]);
   const ready = !!env && !!filtered && (!tag || !!bank);
 
   useEffect(() => {
@@ -35,7 +41,7 @@ export default function ReviewPage() {
     const rng = makeRng(Date.now());
     const cards = new Map<string, Card>();
     const exercises: Exercise[] = [];
-    for (const c of orderDue(filtered, now, SRS.reviewRoundSize)) {
+    for (const c of picked ? shuffle(filtered, rng) : orderDue(filtered, now, SRS.reviewRoundSize)) {
       const e = buildReviewExercise(c, env.ctx, rng);
       if (e) {
         exercises.push(e);
@@ -48,9 +54,9 @@ export default function ReviewPage() {
   const onAnswer = useCallback(
     (ex: Exercise, r: ExerciseResult, ms: number) => {
       const card = ex.cardId ? round?.cards.get(ex.cardId) : undefined;
-      if (card) void recordReview(card, { cardId: card.id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now());
+      if (card && !picked) void recordReview(card, { cardId: card.id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now());
     },
-    [round],
+    [round, picked],
   );
 
   const onFinish = useCallback(async () => ({ newAchievements: await checkAchievements(Date.now()).catch(() => []), title: 'Review complete!' }), []);
@@ -58,11 +64,39 @@ export default function ReviewPage() {
   if (!ready) return <LoadingScreen />;
   const remaining = filtered.length;
 
+  if (!round && picked) {
+    return (
+      <StudyScreen emoji="🤔" title="Nothing to practise" actions={<Button block onClick={() => navigate('/')}>Back home</Button>}>
+        These items aren't in your study list anymore.
+      </StudyScreen>
+    );
+  }
+
   if (!round) {
     return (
       <StudyScreen emoji="✅" title="All caught up" actions={<><Button block onClick={() => navigate('/')}>Back home</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
         {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
+    );
+  }
+
+  if (picked) {
+    return (
+      <SessionPlayer
+        key={roundNo}
+        exercises={round.exercises}
+        env={env}
+        onAnswer={onAnswer}
+        onFinish={async () => ({ title: 'Practice complete!' })}
+        onQuit={() => navigate('/')}
+        headerRight="Weak items"
+        summaryNote="Practice doesn't change your review schedule."
+        continueLabel="Practise again"
+        onContinue={() => {
+          setRound(null);
+          setRoundNo((n) => n + 1);
+        }}
+      />
     );
   }
 
