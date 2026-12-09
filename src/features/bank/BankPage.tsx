@@ -17,7 +17,7 @@ interface Entry { row: BankRow; stage: Stage; meaning?: CardRow; reading?: CardR
 interface Learned { id: string; type: 'kana' | 'kanji' | 'word'; written: string; reading: string; meaning: string; stage: Stage; wrong: number; seenAt: number; to: string; search: string }
 
 const hasKana = (s: string) => /[\u3041-\u30ff]/.test(s);
-const romaji = (s: string) => (hasKana(s) ? toRomaji(s.replace(/[.\-]/g, '')) : '');
+const romaji = (s: string) => (hasKana(s) ? toRomaji(s.replace(/[.-]/g, '')) : '');
 const stageOf = (cs: CardRow[]) => (cs.length ? Math.min(...cs.map((c) => c.stage)) : 0) as Stage;
 
 function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefined {
