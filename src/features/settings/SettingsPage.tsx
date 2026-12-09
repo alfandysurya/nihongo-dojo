@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
+import { RemindersCard } from './RemindersCard';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
@@ -124,6 +125,8 @@ export default function SettingsPage() {
           </div>
         </label>
       </Card>
+
+      <RemindersCard />
 
       <Appearance />
 

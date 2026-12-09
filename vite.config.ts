@@ -39,6 +39,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/manifest.json'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           { urlPattern: /\/content\/lookup\//, handler: 'NetworkFirst', options: { cacheName: 'lookup' } },
         ],

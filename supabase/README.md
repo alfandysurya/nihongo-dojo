@@ -20,3 +20,20 @@ Notes
 - Free projects pause after 7 days without requests; daily study keeps it awake. A paused project only stops sync.
 - Call `select prune_answers();` (SQL editor, or a daily scheduled job) occasionally to drop answers older than 90 days on the server.
 - Every row is protected by row level security (`user_id = auth.uid()`).
+
+## Study reminders (push notifications)
+
+Reminders are sent by `.github/workflows/reminders.yml`, which runs every hour on GitHub Actions and
+calls `scripts/reminders/send.ts`. Each device picks its own hours in Settings > Reminders.
+
+1. In the Supabase SQL editor, run `migrations/0003_push_reminders.sql`.
+2. In GitHub, open the repo's Settings > Secrets and variables > Actions > New repository secret, and add:
+   - `SUPABASE_SERVICE_ROLE_KEY`: Supabase dashboard > Project Settings > API Keys > the secret
+     (service_role) key. It bypasses row level security, so keep it only in this secret.
+   - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: a web push key pair. Make one with
+     `npx web-push generate-vapid-keys` on any computer with Node, or any VAPID key generator.
+     The public key is built into the app by the Pages workflow, so re-run "Deploy to GitHub Pages"
+     (or merge anything) after adding it.
+3. On iPhone (iOS 16.4 or later), add the site to the Home Screen (Share > Add to Home Screen), open it
+   from there, sign in, then turn on reminders in Settings. Safari tabs can't receive web push.
+4. To test, run the "Study reminders" workflow by hand (Actions tab > Run workflow) during a chosen hour.
