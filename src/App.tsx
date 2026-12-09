@@ -12,6 +12,7 @@ const MiniLessonPage = lazy(() => import('./features/lesson/MiniLessonPage'));
 const ReviewPage = lazy(() => import('./features/review/ReviewPage'));
 const ReviewHub = lazy(() => import('./features/review/ReviewHub'));
 const PracticePage = lazy(() => import('./features/review/PracticePage'));
+const FlashcardsPage = lazy(() => import('./features/review/FlashcardsPage'));
 const KanaChart = lazy(() => import('./features/kana/KanaChart'));
 const Placement = lazy(() => import('./features/kana/Placement'));
 const SpeedTap = lazy(() => import('./features/kana/SpeedTap'));
@@ -37,6 +38,7 @@ export function App() {
           <Route path="/mini/:itemId" element={<MiniLessonPage />} />
           <Route path="/review/session" element={<ReviewPage />} />
           <Route path="/practice" element={<PracticePage />} />
+          <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/kana/placement" element={<Placement />} />
           <Route path="/kana/speed" element={<SpeedTap />} />
           <Route path="/kana/duel" element={<Duel />} />

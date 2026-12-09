@@ -58,6 +58,7 @@ export default function ReviewHub() {
       <Card className="anim-fade-up flex flex-col gap-2" style={{ animationDelay: '60ms' }}>
         <div className="text-lg font-extrabold">Extra practice</div>
         <p className="text-sm text-muted">Doesn't change your review schedule.</p>
+        <Button block variant="blue" onClick={() => navigate('/flashcards')}>🎴 Kanji flashcards</Button>
         <Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button>
       </Card>
     </div>
