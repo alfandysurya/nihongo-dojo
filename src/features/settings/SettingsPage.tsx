@@ -1,3 +1,4 @@
+import { Avatar, AvatarPicker } from '../../ui/Avatar';
 import { useState } from 'react';
 import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
 import { exportBackup, readBackup, resetProgress } from '../../data/backup';
@@ -76,7 +77,9 @@ function Appearance() {
   return (
     <Card>
       <H>Appearance and sound</H>
-      <div className="mb-1 text-sm font-bold" id="theme-label">Theme</div>
+      <div className="mb-2 flex items-center gap-3"><Avatar size={44} /><span className="text-sm font-bold">Avatar</span></div>
+      <AvatarPicker />
+      <div className="mb-1 mt-4 text-sm font-bold" id="theme-label">Theme</div>
       <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-2">
         {THEMES.map((t) => (
           <button key={t.id} role="radio" aria-checked={pref === t.id} onClick={() => setThemePref(t.id)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${pref === t.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{t.label}</button>

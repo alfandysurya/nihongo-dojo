@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useToday, useTotalXp } from '../../data/queries';
 import { useSyncStatus, type SyncStatus } from '../../data/sync';
 import { toggleTheme, useTheme } from '../../app/theme';
+import { Avatar, AvatarPicker } from '../../ui/Avatar';
 
 const svg = (d: ReactNode) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
@@ -67,11 +68,13 @@ export function AppShell() {
   const level = total?.level ?? 1;
   const xp = total?.xp ?? 0;
   const pctXp = `${Math.round((total?.progress ?? 0) * 100)}%`;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const compact = useScrollCompact() && !menuOpen;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none md:pl-20 lg:pl-64">
-      {/* Phone: the old top bar lives in a floating button (bottom right, above the tab bar). */}
-      <QuickMenu streak={streak} level={level} xp={xp} pctXp={pctXp} sync={sync} />
+      {/* Phone: streak, XP, sync, theme and settings open from the avatar at the end of the tab bar. */}
+      <AvatarPanel open={menuOpen} onClose={() => setMenuOpen(false)} streak={streak} level={level} xp={xp} pctXp={pctXp} sync={sync} />
 
       {/* On md+ this wrapper is the fixed sidebar; on phones it vanishes and only the bottom nav shows. */}
       <div className="contents md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-20 md:flex-col md:gap-2 md:overflow-y-auto md:border-r-2 md:border-border md:bg-surface md:px-3 md:py-5 lg:w-64 lg:px-4">
@@ -80,19 +83,27 @@ export function AppShell() {
           <span className="hidden text-2xl font-extrabold tracking-tight text-primary-text lg:inline">Nihongo Dojo</span>
         </Link>
 
-        <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl border-2 border-border/60 shadow-lg md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0">
+        <nav aria-label="Main" data-compact={compact} className="group glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full border-2 border-border/60 shadow-lg md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0">
           {NAV.map((n) => {
             const phoneActive = n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const wideActive = (n.wideMatch ?? n.match) ? (n.wideMatch ?? n.match)!(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const active = wide ? wideActive : phoneActive;
             return (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${phoneActive ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
+              <NavLink key={n.to} to={n.to} end={n.to === '/'} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative min-h-16 flex-1 transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${phoneActive ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
                 {n.icon}
-                <span className="md:sr-only lg:not-sr-only">{n.label}</span>
+                <span className="max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 md:sr-only lg:not-sr-only">{n.label}</span>
                 {n.to === '/review' && due > 0 ? <span className="absolute right-[28%] top-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white md:right-1.5 md:top-0.5 lg:static lg:ml-auto" aria-hidden>{due > 99 ? '99+' : due}</span> : null}
               </NavLink>
             );
           })}
+          <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-controls="avatar-menu" aria-label={`Me: streak ${streak} days, level ${level}`}
+            className="relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide text-muted transition-all duration-300 group-data-[compact=true]:min-h-11 md:hidden">
+            <span className="relative">
+              <Avatar size={30} className={menuOpen ? 'ring-blue' : ''} />
+              <span aria-hidden className="absolute -bottom-1 -right-2 rounded-full bg-surface px-1 text-[10px] leading-4 font-extrabold text-warning-dark ring-1 ring-border">🔥{streak}</span>
+            </span>
+            <span className="max-h-5 overflow-hidden transition-all duration-300 group-data-[compact=true]:max-h-0 group-data-[compact=true]:opacity-0">Me</span>
+          </button>
         </nav>
 
         <div className="hidden flex-col gap-3 md:flex">
@@ -125,49 +136,66 @@ export function AppShell() {
   );
 }
 
-/** Phone-only floating button that opens the streak / XP / sync / theme / settings panel. */
-function QuickMenu({ streak, level, xp, pctXp, sync }: { streak: number; level: number; xp: number; pctXp: string; sync: { color: string; label: string } }) {
-  const [open, setOpen] = useState(false);
+/** Hides the phone tab bar's labels while scrolling down (like Safari), shows them again on scroll up or near the top. */
+function useScrollCompact(): boolean {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const d = y - last;
+      if (y < 40) setCompact(false);
+      else if (d > 6) setCompact(true);
+      else if (d < -6) setCompact(false);
+      if (Math.abs(d) > 6 || y < 40) last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return compact;
+}
+
+/** Phone-only panel above the tab bar: streak, XP, sync, theme, awards, settings and avatar choice. */
+function AvatarPanel({ open, onClose, streak, level, xp, pctXp, sync }: { open: boolean; onClose: () => void; streak: number; level: number; xp: number; pctXp: string; sync: { color: string; label: string } }) {
+  const [picking, setPicking] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => setOpen(false), [pathname]);
+  const [path, setPath] = useState(pathname);
+  if (path !== pathname) { setPath(pathname); if (open) onClose(); }
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
-  const pos = 'fixed right-4 z-40 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] md:hidden';
+  }, [open, onClose]);
+  if (!open) return null;
   return (
     <>
-      {open ? <div className="fixed inset-0 z-30 md:hidden" aria-hidden onClick={() => setOpen(false)} /> : null}
-      {open ? (
-        <div id="quick-menu" role="dialog" aria-label="Your stats and settings" className={`glass anim-pop ${pos} mb-16 w-64 origin-bottom-right space-y-3 rounded-3xl border-2 border-border/60 p-4 shadow-xl`}>
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-lg font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak} day streak</span>
-            <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
-          </div>
-          <div aria-label={`Level ${level}, ${xp} XP`} className="space-y-1 text-sm font-extrabold text-blue-dark">
-            <div>Lv {level} · {xp} XP</div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-border" aria-hidden><div className="h-full rounded-full bg-blue" style={{ width: pctXp }} /></div>
-          </div>
-          <div className="text-xs font-bold text-muted">{sync.label}</div>
-          <div className="flex gap-2">
-            <ThemeButton className="h-11 w-11 border-2 border-border" />
-            <Link to="/achievements" className="flex flex-1 items-center justify-center rounded-xl border-2 border-border text-sm font-extrabold">🏆 Awards</Link>
-            <Link to="/settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl border-2 border-border text-muted">{NAV[NAV.length - 1]!.icon}</Link>
+      <div className="fixed inset-0 z-30 md:hidden" aria-hidden onClick={() => { setPicking(false); onClose(); }} />
+      <div id="avatar-menu" role="dialog" aria-label="Your stats and settings" className="glass anim-pop fixed right-3 z-40 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] w-72 origin-bottom-right space-y-3 rounded-3xl border-2 border-border/60 p-4 shadow-xl md:hidden">
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => setPicking((v) => !v)} aria-label="Change avatar" className="relative">
+            <Avatar size={52} />
+            <span aria-hidden className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-blue text-[11px] text-white">✎</span>
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 text-lg font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak} day streak</div>
+            <div className="flex items-center gap-2 text-xs font-bold text-muted"><span className={`h-2.5 w-2.5 rounded-full ${sync.color}`} />{sync.label}</div>
           </div>
         </div>
-      ) : null}
-      <button
-        type="button"
-        aria-label={open ? 'Close menu' : `Open menu: streak ${streak}, level ${level}`}
-        aria-expanded={open}
-        aria-controls="quick-menu"
-        onClick={() => setOpen((v) => !v)}
-        className={`glass ${pos} flex h-14 min-w-14 items-center justify-center gap-1 rounded-full border-2 border-border/60 px-3 text-base font-extrabold shadow-lg active:scale-95 transition`}
-      >
-        {open ? <span aria-hidden className="text-xl text-muted">✕</span> : <><span aria-hidden>🔥</span><span className="text-warning-dark">{streak}</span></>}
-      </button>
+        {picking ? <AvatarPicker onPicked={() => setPicking(false)} /> : (
+          <>
+            <div aria-label={`Level ${level}, ${xp} XP`} className="space-y-1 text-sm font-extrabold text-blue-dark">
+              <div>Lv {level} · {xp} XP</div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-border" aria-hidden><div className="h-full rounded-full bg-blue" style={{ width: pctXp }} /></div>
+            </div>
+            <div className="flex gap-2">
+              <ThemeButton className="h-11 w-11 border-2 border-border" />
+              <Link to="/achievements" className="flex flex-1 items-center justify-center rounded-xl border-2 border-border text-sm font-extrabold">🏆 Awards</Link>
+              <Link to="/settings" aria-label="Settings" className="grid h-11 w-11 place-items-center rounded-xl border-2 border-border text-muted">{NAV[NAV.length - 1]!.icon}</Link>
+            </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

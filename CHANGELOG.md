@@ -3,6 +3,16 @@
 Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.github.io/nihongo-dojo/
 (deploys on every merge to `main`). Dates are when the pull request was merged.
 
+## 2026-12-10
+
+### Changed (#28)
+- **Avatar in the tab bar** (phone): the floating 🔥 button is gone. The last tab is your avatar with your streak;
+  tap it for streak, XP, sync, theme, awards and settings.
+- **Choose an avatar**: 18 emoji or your own photo (cropped to a circle). Tap the avatar in that panel, or use
+  Settings > Appearance. Saved on this device.
+- **Tab bar shrinks while you scroll down** (like Safari): labels hide and the bar narrows; it grows back when you
+  scroll up or reach the top.
+
 ## 2026-12-09
 
 ### Changed (#27)
