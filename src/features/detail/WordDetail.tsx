@@ -1,3 +1,4 @@
+import { ExampleSentences } from '../../ui/ExampleSentences';
 import { SpeakButton } from '../../ui/SpeakButton';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -45,6 +46,8 @@ export default function WordDetail() {
         <div className="mt-1 text-sm text-muted">{w.level.toUpperCase()}{w.theme ? ` · ${w.theme}` : ''}{w.affix ? ` · ${w.affix}` : ''}{w.kanaOnly ? ' · kana only' : ''}</div>
       </Card>
 
+      <WordSentencesCard wordId={id} />
+
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Meanings and forms</h2>
         <p className="text-sm"><b>Accepted meanings:</b> {w.meanings.join('; ')}</p>
@@ -81,4 +84,8 @@ export default function WordDetail() {
       <Button variant="outline" block disabled={added} onClick={addToBank}>{added ? 'Added to My bank' : 'Add to My bank'}</Button>
     </div>
   );
+}
+
+function WordSentencesCard({ wordId }: { wordId: string }) {
+  return <div className="rounded-2xl border-2 border-border bg-surface p-4 empty:hidden"><ExampleSentences wordId={wordId} title="Example sentences" /></div>;
 }

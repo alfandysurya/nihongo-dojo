@@ -36,7 +36,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/manifest.json', 'content/kanji-parts.json'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/manifest.json', 'content/kanji-parts.json', 'content/sentences.json'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [

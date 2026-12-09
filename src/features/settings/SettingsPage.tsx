@@ -160,6 +160,7 @@ export default function SettingsPage() {
         <ul className="space-y-2 text-sm">
           <li>Kanji data from KANJIDIC via kanjiapi.dev, © EDRDG, <a className="font-bold text-blue" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</li>
           <li>Word lists from open-anki-jlpt-decks, MIT license.</li>
+          <li>Example sentences from <a className="font-bold text-blue" href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba.org</a> (CC BY 2.0 FR), via Kanjium.</li>
           <li>Kanji parts and sound families from <a className="font-bold text-blue" href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noreferrer">Kanjium</a> and KRADFILE (© EDRDG, Michael Raine, James Rose), CC BY-SA 4.0.</li>
           <li>WanaKana for romaji to kana input, MIT license.</li>
         </ul>
