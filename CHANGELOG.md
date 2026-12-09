@@ -5,6 +5,16 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Added (#40)
+- **Home header**: the Nihongo Dojo logo and name, plus a greeting that follows the clock: おはよう (Ohayō) in the
+  morning, こんにちは (Konnichiwa) in the day and こんばんは (Konbanwa) in the evening, with your name.
+- **Your name** in Settings (saved on this device).
+- **Customize Home** (✏️): move sections up or down, remove them, and add them back from the same menu. Reset
+  restores the default. Saved on this device.
+
+### Fixed (#40)
+- ✕, Back and Done in Look-alike duel and Speed tap go back to where you opened the game (e.g. Home).
+
 ### Changed (#39)
 - **Games section** on Home and the Review tab: Kanji flashcards (字), Typing challenge (打), Look-alike duel (シツ)
   and Speed tap (あ⚡) grouped as icon tiles, replacing the loose buttons.

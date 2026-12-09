@@ -1,3 +1,4 @@
+import { namePref } from '../../app/profile';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
 import { useState } from 'react';
 import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
@@ -74,9 +75,16 @@ const THEMES: { id: ThemePref; label: string }[] = [{ id: 'system', label: 'Auto
 function Appearance() {
   const { pref } = useTheme();
   const sound = useSoundOn();
+  const name = namePref.use();
   return (
     <Card>
-      <H>Appearance and sound</H>
+      <H>You, appearance and sound</H>
+      <label className="mb-4 block">
+        <span className="mb-1 block text-sm font-bold">Your name</span>
+        <input type="text" value={name} maxLength={40} autoComplete="given-name" placeholder="For the greeting on Home"
+          onChange={(e) => namePref.set(e.target.value)}
+          className="w-full min-w-0 rounded-xl border-2 border-border bg-surface px-3 py-2.5 font-bold outline-none focus:border-blue" />
+      </label>
       <div className="mb-2 flex items-center gap-3"><Avatar size={44} /><span className="text-sm font-bold">Avatar</span></div>
       <AvatarPicker />
       <div className="mb-1 mt-4 text-sm font-bold" id="theme-label">Theme</div>
