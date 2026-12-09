@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useContent } from '../../content/load';
-import type { Skill, Track } from '../../content/types';
+import { useContent, type ContentIndex } from '../../content/load';
+import type { Lesson, Skill, Track } from '../../content/types';
 import type { Card } from '../../domain/model';
 import { skillStrength } from '../../domain/srs';
 import { useCards, useLessons, useToday } from '../../data/queries';
@@ -14,6 +14,14 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'n5', label: 'N5' },
   { id: 'n4', label: 'N4' },
 ];
+
+/** Kanji with their primary meaning for the given item ids. */
+function kanjiMeanings(content: ContentIndex, ids: string[]): { char: string; meaning: string }[] {
+  return ids.flatMap((id) => {
+    const k = content.kanjiById.get(id);
+    return k ? [{ char: k.char, meaning: k.primaryMeaning || k.meanings[0] || '' }] : [];
+  });
+}
 const WIND = [0, 36, 56, 36, 0, -36, -56, -36];
 
 function StrengthBars({ value }: { value: number }) {
@@ -32,7 +40,7 @@ const nodeStyle: Record<NodeState, string> = {
   locked: 'bg-border border-border text-muted',
 };
 
-function Node({ id, title, state, perfect, offset }: { id: string; title: string; state: NodeState; perfect: boolean; offset: number }) {
+function Node({ id, title, sub, state, perfect, offset }: { id: string; title: string; sub?: string; state: NodeState; perfect: boolean; offset: number }) {
   const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
   const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
@@ -45,12 +53,20 @@ function Node({ id, title, state, perfect, offset }: { id: string; title: string
       ) : (
         <Link to={`/lesson/${id}`} aria-label={label} className={base + gold}>{icon}</Link>
       )}
-      <span className="mt-1 max-w-28 truncate text-center text-xs text-muted">{title}</span>
+      {sub ? (
+        <span className="mt-1 max-w-40 text-center text-xs text-muted">
+          <span lang="ja" className="block text-sm font-bold text-text">{title}</span>
+          <span className="line-clamp-2">{sub}</span>
+        </span>
+      ) : (
+        <span className="mt-1 max-w-28 truncate text-center text-xs text-muted">{title}</span>
+      )}
     </div>
   );
 }
 
-const SkillBlock = memo(function SkillBlock({ skill, track, states, done, strength, startIndex }: {
+const SkillBlock = memo(function SkillBlock({ content, skill, track, states, done, strength, startIndex }: {
+  content: ContentIndex;
   skill: Skill;
   track: Track;
   states: Map<string, NodeState>;
@@ -59,15 +75,31 @@ const SkillBlock = memo(function SkillBlock({ skill, track, states, done, streng
   startIndex: number;
 }) {
   const lessons = skill.lessonIds.map((id) => track.lessons.find((l) => l.id === id)).filter((l) => !!l);
+  const skillKanji = skill.kind === 'kanji' ? kanjiMeanings(content, skill.itemIds) : [];
+  const lessonLabel = (l: Lesson): { title: string; sub?: string } => {
+    if (l.kind !== 'kanji' || l.newItemIds.length === 0) return { title: l.title };
+    const ks = kanjiMeanings(content, l.newItemIds);
+    if (ks.length === 0) return { title: l.title };
+    return { title: ks.map((k) => k.char).join(' '), sub: ks.map((k) => k.meaning).filter(Boolean).join(', ') };
+  };
   return (
     <section className="mb-6" aria-label={skill.title}>
-      <div className="mb-3 flex items-center justify-between rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
-        <h3 className="text-base font-extrabold">{skill.title}</h3>
-        <StrengthBars value={strength} />
+      <div className="mb-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-extrabold">{skill.title}</h3>
+          <StrengthBars value={strength} />
+        </div>
+        {skillKanji.length ? (
+          <p className="mt-1 text-xs text-muted">
+            {skillKanji.map((k, i) => (
+              <span key={k.char}>{i > 0 ? ' · ' : null}<span lang="ja" className="font-bold text-text">{k.char}</span> {k.meaning}</span>
+            ))}
+          </p>
+        ) : null}
       </div>
       <div className="flex flex-col items-center gap-3">
         {lessons.map((l, i) => (
-          <Node key={l.id} id={l.id} title={l.title} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
+          <Node key={l.id} id={l.id} {...lessonLabel(l)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
         ))}
       </div>
     </section>
@@ -159,7 +191,7 @@ export default function PathMap() {
           {u.skillIds.map((sid) => {
             const s = content.skillById.get(sid) ?? track.skills.find((x) => x.id === sid);
             if (!s) return null;
-            return <SkillBlock key={sid} skill={s} track={track} states={states} done={done} strength={strengths.get(sid) ?? 0} startIndex={startIndex.get(sid) ?? 0} />;
+            return <SkillBlock key={sid} content={content} skill={s} track={track} states={states} done={done} strength={strengths.get(sid) ?? 0} startIndex={startIndex.get(sid) ?? 0} />;
           })}
         </div>
       ))}

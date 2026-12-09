@@ -5,7 +5,7 @@ import { gradeMeaning, normMeaning, normReading } from './grading';
 import type { Item } from './model';
 import { makeRng } from './rng';
 import { ladder } from './srs';
-import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, facetsFor, type SessionContext } from './session';
+import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, buildTypingChallenge, facetsFor, type SessionContext } from './session';
 
 const kanaRows: [string, string, string[], string[]][] = [
   ['あ', 'a', [], []], ['い', 'i', [], []], ['う', 'u', [], []], ['え', 'e', [], []], ['お', 'o', [], []],
@@ -232,5 +232,33 @@ describe('buildMiniLesson / buildLevelTest', () => {
     expect(exs.some((e) => e.type === 'choice')).toBe(true);
     expect(exs.some((e) => e.type === 'reading' || e.type === 'meaning')).toBe(true);
     expect(buildLevelTest([], ctx, makeRng(1))).toEqual([]);
+  });
+});
+
+describe('buildTypingChallenge', () => {
+  it('produces only typing exercises, respecting facets and count', () => {
+    const exs = buildTypingChallenge(items, ctx, makeRng(3), 15);
+    expect(exs).toHaveLength(15);
+    for (const ex of exs) {
+      expect(['reading', 'meaning', 'romaji']).toContain(ex.type);
+      const item = byId.get(ex.itemId)!;
+      expect(facetsFor(item)).toContain(ex.facet);
+      if (item.kind === 'kana') expect(ex.type).toBe('romaji');
+    }
+    expect(new Set(exs.map((e) => e.itemId)).size).toBe(15);
+  });
+  it('returns fewer when fewer items exist and never reading for kana-only words', () => {
+    const only = items.filter((i) => i.id === 'word:5' || i.id === 'word:6');
+    const exs = buildTypingChallenge(only, ctx, makeRng(1));
+    expect(exs).toHaveLength(2);
+    expect(exs.every((e) => e.type === 'meaning')).toBe(true);
+  });
+  it('uses the rng and mixes reading and meaning', () => {
+    const pool = items.filter((i) => i.kind === 'kanji');
+    const a = buildTypingChallenge(pool, ctx, makeRng(1), 8).map((e) => e.itemId + e.type);
+    const b = buildTypingChallenge(pool, ctx, makeRng(2), 8).map((e) => e.itemId + e.type);
+    expect(a).not.toEqual(b);
+    const types = new Set(buildTypingChallenge(pool, ctx, makeRng(5), 8).map((e) => e.type));
+    expect(types.size).toBe(2);
   });
 });

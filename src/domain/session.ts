@@ -348,3 +348,21 @@ export function buildLevelTest(items: Item[], ctx: SessionContext, rng: Rng): Ex
   }
   return shuffle(out, rng);
 }
+
+/** Typing-only practice: `count` random items, each asked as reading typing or meaning typing (kana: romaji typing).
+ *  Never touches SRS; the caller decides what to do with the answers. */
+export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 15): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const out: Exercise[] = [];
+  for (const item of shuffle(items, rng)) {
+    if (out.length >= count) break;
+    const variants: (() => Exercise | null)[] =
+      item.kind === 'kana'
+        ? [() => b.romajiTyping(item)]
+        : facetsFor(item).map((f) => (f === 'reading' ? () => b.readingTyping(item) : () => b.meaningTyping(item)));
+    const first = Math.floor(rng() * variants.length);
+    const ex = variants[first]() ?? variants.map((v) => v()).find(Boolean) ?? null;
+    if (ex) out.push(ex);
+  }
+  return out;
+}
