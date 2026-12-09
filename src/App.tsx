@@ -24,7 +24,7 @@ const AchievementsPage = lazy(() => import('./features/achievements/Achievements
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, "") || "/"}>
       <Suspense fallback={<div className="grid h-full place-items-center text-muted">Loading…</div>}>
         <Routes>
           {/* Full-screen study flows (no nav) */}
