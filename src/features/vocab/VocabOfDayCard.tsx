@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Ruby } from '../../ui/Ruby';
 import { SpeakButton } from '../../ui/SpeakButton';
+import { ExampleSentences } from '../../ui/ExampleSentences';
 import { spokenReading } from '../../ui/speak';
 import { toRomaji } from 'wanakana';
 
@@ -74,6 +75,7 @@ export function VocabOfDayCard() {
         <div className="mt-1 text-xl font-extrabold">{meaning}</div>
       </Link>
       <div className="mt-2 flex justify-center"><SpeakButton text={spokenReading(item)} /></div>
+      {item.kind === 'word' && pick.itemId.startsWith('word:') ? <div className="mt-3"><ExampleSentences wordId={pick.itemId} max={1} /></div> : null}
       {kanjiIds.length > 0 && (
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {kanjiIds.map((id) => {

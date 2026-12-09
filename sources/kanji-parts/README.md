@@ -15,3 +15,7 @@ f1b4cb8d63d5eda1ff3cf45a3f9ee2f2f4069c1d8cd9fed29ebd699bc6057250  radicals.txt
 6cd63cad7111150768dff9ccccbb2315a091ce79270f681d28f9042928e03740  radicals_variants.txt
 a98e4ccec7bc379de9e035f0463ab481f05669850f9c39ff79a0f3b0fb8a18df  phonetics.txt
 ```
+
+`sentences.txt` (Kanjium `data/source_files/sentences.txt`, from Tatoeba.org, CC BY 2.0 FR) is used by
+`npm run sentences` to build `public/content/sentences.json`.
+SHA-256 `e2bd6f363ce558382588b60bc013a421482a0a24375ab89a47f2caac7268fc9a`.

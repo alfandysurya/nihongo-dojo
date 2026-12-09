@@ -1,0 +1,49 @@
+# Changelog
+
+Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.github.io/nihongo-dojo/
+(deploys on every merge to `main`). Dates are when the pull request was merged.
+
+## 2026-12-09
+
+### Added
+- **Example sentences** for N5/N4 words (#18): one sentence on the word of the day and up to two on each
+  word page, with furigana, English and a speaker button. 935 of 1,386 words have one. From Tatoeba via Kanjium.
+- **Kanji building blocks and sound families** (#17): each kanji page shows its parts with meanings (meaning
+  part in green, sound part in blue) and other kanji that share the sound part (晴 清 精 静 → セイ).
+  New-kanji cards in lessons show the parts too. Data: Kanjium + KRADFILE.
+- **Hear every word** (#16): Japanese pronunciation with the device's voice. New items are read aloud, the
+  reading is spoken after each answer, and speaker buttons sit on the word of the day and on word and kanji pages.
+- **Sound effects** (#14): ding for right, soft bonk for wrong, pop for matched pairs, sparkle for 5 in a row,
+  fanfare at the end of a lesson. Switch: Settings > Appearance and sound.
+- **Dark mode** (#10): Auto / Light / Dark in Settings, plus a moon/sun button in the header.
+- **Romaji** under the word of the day (#10) and on kanji readings (#9). Meanings on the kanji path, and a
+  typing challenge (#9).
+- **Build id** at the bottom of Settings, to check which version a device runs (#11).
+
+### Changed
+- **Review covers everything from the day before** (#15): "Got it" on the word of the day now brings the word
+  back in tomorrow's review (it used to wait 3 days), and a word of the day you saw without tapping anything
+  goes into the next day's review.
+- The Settings icon is a real gear, so it no longer looks like a theme switch (#10).
+- Buttons show a pointer and hover feedback (#8).
+
+### Fixed
+- iPhone: the question stays visible above the keyboard while typing (#12).
+- iPhone: Settings no longer runs off the right edge (date input #10, file picker #11).
+- Phones load new versions right after a deploy instead of a cached old copy (#11).
+
+### Setup and private access
+- Sign-in wall with an email allowlist (#5), connected to Supabase for sync between devices (#6).
+  Google sign-in is behind `VITE_GOOGLE_AUTH` (#7).
+
+### On hold
+- **Study reminders** (#13, open, not merged): push notifications for the word of the day and due reviews.
+  Needs a Supabase migration, three GitHub secrets and Add to Home Screen on iPhone (see `supabase/README.md`).
+
+## 2026-12-08
+
+- **Phase 1** (#1): hiragana, katakana, N5/N4 kanji and vocabulary lessons, spaced-repetition reviews
+  (1, 3, 7, 30 days), dashboard, XP, streaks, achievements, word of the day, My bank with CSV import/export.
+- Speed Tap no longer offers two right answers (#2).
+- Desktop and tablet layout (#3).
+- Hosted on GitHub Pages (#4, 2026-12-09).
