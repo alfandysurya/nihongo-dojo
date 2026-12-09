@@ -5,8 +5,8 @@ import { Button } from '../../ui/Button';
 export function StudyScreen({ emoji, title, children, actions }: { emoji?: string; title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mx-auto flex h-dvh max-w-md md:max-w-lg flex-col items-center justify-center gap-4 bg-surface px-6 text-center">
-      {emoji ? <div className="text-6xl" aria-hidden>{emoji}</div> : null}
-      <h1 className="text-2xl font-extrabold">{title}</h1>
+      {emoji ? <div className="anim-bounce-in" aria-hidden><div className="anim-float text-6xl">{emoji}</div></div> : null}
+      <h1 className="anim-fade-up text-2xl font-extrabold">{title}</h1>
       {children ? <div className="font-semibold text-muted">{children}</div> : null}
       {actions ? <div className="flex w-full flex-col gap-2">{actions}</div> : null}
     </div>

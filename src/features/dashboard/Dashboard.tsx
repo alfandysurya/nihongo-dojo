@@ -16,8 +16,8 @@ import { accuracyByFacet, bankStats, bestStageByItem, computeCoverage, dailyXpMa
 const pct = (a: Acc) => (a.total ? Math.round((a.right / a.total) * 100) : null);
 // Phone order is the source order of the cards; lg+ resets it and places cards by column.
 const ORD = [
-  'order-1 lg:order-none', 'order-2 lg:order-none', 'order-3 lg:order-none', 'order-4 lg:order-none', 'order-5 lg:order-none', 'order-6 lg:order-none', 'order-7 lg:order-none',
-  'order-8 lg:order-none', 'order-9 lg:order-none', 'order-10 lg:order-none', 'order-11 lg:order-none', 'order-12 lg:order-none', 'order-13 lg:order-none',
+  'order-1 lg:order-none anim-fade-up [animation-delay:0ms]', 'order-2 lg:order-none anim-fade-up [animation-delay:50ms]', 'order-3 lg:order-none anim-fade-up [animation-delay:100ms]', 'order-4 lg:order-none anim-fade-up [animation-delay:150ms]', 'order-5 lg:order-none anim-fade-up [animation-delay:200ms]', 'order-6 lg:order-none anim-fade-up [animation-delay:250ms]', 'order-7 lg:order-none anim-fade-up [animation-delay:300ms]',
+  'order-8 lg:order-none anim-fade-up [animation-delay:350ms]', 'order-9 lg:order-none anim-fade-up [animation-delay:400ms]', 'order-10 lg:order-none anim-fade-up [animation-delay:450ms]', 'order-11 lg:order-none anim-fade-up [animation-delay:500ms]', 'order-12 lg:order-none anim-fade-up [animation-delay:550ms]', 'order-13 lg:order-none anim-fade-up [animation-delay:600ms]',
 ];
 const Title = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-base font-extrabold">{children}</h2>;
 
@@ -210,7 +210,7 @@ export default function Dashboard() {
                 return <li key={w.cardId}>{to ? <Link to={to} className="flex items-center gap-2">{inner}</Link> : <div className="flex items-center gap-2">{inner}</div>}</li>;
               })}
             </ol>
-            <Button block className="mt-3" variant="secondary" onClick={() => navigate('/review')}>Practice these</Button>
+            <Button block className="mt-3" variant="secondary" onClick={() => navigate(`/review?cards=${encodeURIComponent(weak.map((w) => w.cardId).join(','))}`)}>Practice these</Button>
           </>
         )}
       </Card>
