@@ -6,6 +6,9 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 ## 2026-12-09
 
 ### Changed
+- **Romaji on word pages and example sentences** (#21): the word page shows romaji under the reading, and every
+  example sentence has a romaji line ("Watashi wa suupaa de yoku kanojo to au."). Sentence romaji is built with the
+  kuromoji tokenizer so words are spaced and particles read as spoken (は = wa, を = o), using the sentence's furigana.
 - **My bank shows what you've learned** (#20): a new "Learned" tab lists every kanji, word and kana you've
   studied in lessons, with its stage, searchable by kanji, kana, romaji or meaning. Searching also shows matching
   course items you haven't learned yet. Your own items are under "Added by me".

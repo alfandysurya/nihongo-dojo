@@ -28,7 +28,7 @@ export function loadKanjiParts(): Promise<Record<string, KanjiParts>> {
   return getJson<Record<string, KanjiParts>>('kanji-parts');
 }
 
-export interface ExampleSentence { f: [string, string?][]; en: string }
+export interface ExampleSentence { f: [string, string?][]; en: string; r?: string }
 /** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */
 export function loadSentences(): Promise<Record<string, ExampleSentence[]>> {
   return getJson<Record<string, ExampleSentence[]>>('sentences');

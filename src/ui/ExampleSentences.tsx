@@ -1,9 +1,23 @@
 import { useEffect, useState } from 'react';
+import { toRomaji } from 'wanakana';
 import { loadSentences, type ExampleSentence } from '../content/load';
 import { Ruby } from './Ruby';
 import { SpeakButton } from './SpeakButton';
 
 const always = () => true;
+const PARTICLES: Record<string, string> = { は: 'wa', へ: 'e', を: 'o', が: 'ga', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', や: 'ya' };
+
+/** Fallback romaji when the build has none (sentences.json carries `r` from kuromoji): particles standing alone are spaced and read as spoken (は = wa, を = o).
+ *  Word breaks are a best guess: a space before each kanji or katakana segment. */
+export function sentenceRomaji(f: [string, string?][]): string {
+  const out = f.map(([t, r]) => {
+    const kana = r ?? t;
+    if (PARTICLES[kana]) return ` ${PARTICLES[kana]} `;
+    // A kanji or katakana segment starts a new word.
+    return (r || /^[\u30a1-\u30fa\u30fc]+$/.test(t) ? ' ' : '') + toRomaji(kana);
+  }).join('').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
 
 export function useSentences(wordId: string): ExampleSentence[] | undefined {
   const [list, setList] = useState<ExampleSentence[] | undefined>(undefined);
@@ -26,6 +40,7 @@ export function ExampleSentences({ wordId, max = 2, title = 'Example' }: { wordI
         <div key={i} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
           <div className="min-w-0 flex-1">
             <Ruby segments={s.f} showRuby={always} className="text-lg leading-[2]" />
+            <p className="text-sm font-bold text-muted">{s.r ?? sentenceRomaji(s.f)}</p>
             <p className="text-sm text-muted">{s.en}</p>
           </div>
           <SpeakButton text={s.f.map(([t, r]) => r ?? t).join('')} size="sm" />

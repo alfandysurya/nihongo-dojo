@@ -3,6 +3,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import kuromoji from 'kuromoji'
+import { tokensToRomaji, type Tok } from './romajiLib.ts'
 import { parseSentences, pickSentences, type WordIn } from './sentencesLib.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -16,5 +18,9 @@ for (const lv of ['n5', 'n4']) {
   words.push(...level.words)
 }
 const out = pickSentences(words, sentences, known)
+// Romaji per sentence (kuromoji splits words and finds particles, so は reads wa).
+const tokenizer = await new Promise<kuromoji.Tokenizer<kuromoji.IpadicFeatures>>((ok, fail) =>
+  kuromoji.builder({ dicPath: P('node_modules/kuromoji/dict') }).build((e, t) => (e ? fail(e) : ok(t))))
+for (const list of Object.values(out)) for (const s of list) s.r = tokensToRomaji(tokenizer.tokenize(s.f.map(([t]) => t).join('')) as Tok[], s.f)
 writeFileSync(P('public/content/sentences.json'), JSON.stringify(out))
 console.log(`sentences.json: ${Object.keys(out).length} of ${words.length} words have sentences (${sentences.length} source sentences)`)

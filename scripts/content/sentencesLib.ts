@@ -2,7 +2,7 @@
 
 export type Furi = [text: string, ruby?: string]
 export interface SrcSentence { ja: string; en: string; word: string; furi: Furi[]; grade: number }
-export interface SentenceOut { f: Furi[]; en: string }
+export interface SentenceOut { f: Furi[]; en: string; r?: string }
 export interface WordIn { id: string; forms: string[]; reading: string; kanaOnly: boolean; affix: string }
 
 /** Parses Kanjium sentences.txt (TSV, quoted): id, japanese, english, particle, word, kanji, furigana, obi2. */
