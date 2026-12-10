@@ -21,7 +21,7 @@ export type Exercise =
   /** Study card. gotIt: show an "I got it" button (weak-item practice). */
   | (Base & { type: 'intro'; gotIt?: boolean; title?: string })
   /** Pick one of 4 options. */
-  | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number; ask?: string; romajiOptions?: boolean })
+  | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number; ask?: string; romajiOptions?: boolean; note?: AnswerNote })
   /** Type a reading in romaji (auto kana). script picks hiragana/katakana IME. */
   | (Base & { type: 'reading'; prompt: Prompt; script: 'h' | 'k'; accepted: string[]; other: string[] })
   /** Type an English meaning. */
@@ -40,3 +40,6 @@ export interface ExerciseResult {
   given: string;
   expected: string;
 }
+
+/** Shown with the result of a choice question so you learn the answer: written form, hiragana reading, meaning. */
+export interface AnswerNote { ja: string; reading?: string; en?: string }

@@ -3,7 +3,7 @@ import { play } from '../../ui/sound';
 import { autoSpeak, spokenReading, stopSpeaking } from '../../ui/speak';
 import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import type { Exercise, ExerciseResult } from '../../domain/exercise';
+import type { AnswerNote, Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
 import { ACHIEVEMENTS } from '../../domain/achievements';
 import { countCombos } from '../../domain/xp';
@@ -246,6 +246,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const isMatch = ex.type === 'match';
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
+  const note = ex.type === 'choice' ? ex.note ?? itemNote(env.getItem(ex.itemId)) : null;
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -283,11 +284,12 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           <div className="mx-auto max-w-2xl space-y-3">
           {phase === 'feedback' && last ? (
             last.correct ? (
-              <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]} /></div>
+              <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : null}</Banner></div>
             ) : (
               <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
                 {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+                {note ? <NoteLine note={note} /> : null}
               </Banner></div>
             )
           ) : null}
@@ -324,6 +326,27 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         Your progress in this session will be lost.
       </Modal>
     </div>
+  );
+}
+
+/** What a choice question's item is, to learn it with the result: written form, hiragana, meaning. */
+function itemNote(item: ReturnType<ExerciseEnv['getItem']>): AnswerNote | null {
+  if (!item) return null;
+  if (item.kind === 'word') return { ja: item.data.written, reading: item.data.reading, en: item.data.meanings[0] ?? item.data.meaning };
+  if (item.kind === 'kanji') return { ja: item.data.char, reading: spokenReading(item), en: item.data.primaryMeaning || item.data.meanings[0] };
+  if (item.kind === 'kana') return { ja: item.data.char, en: item.data.romaji };
+  return null;
+}
+
+/** 教会 · きょうかい (kyōkai) · church */
+function NoteLine({ note }: { note: AnswerNote }) {
+  const reading = note.reading && note.reading !== note.ja ? note.reading : '';
+  return (
+    <span className="mt-1 block text-base font-semibold text-text">
+      <span lang="ja" className="font-extrabold">{note.ja}</span>
+      {reading ? <> · <span lang="ja">{reading}</span> <span className="text-sm text-muted">({romaji(reading)})</span></> : !note.reading && hasKana(note.ja) ? <span className="text-sm text-muted"> ({romaji(note.ja)})</span> : null}
+      {note.en ? <> · {note.en}</> : null}
+    </span>
   );
 }
 

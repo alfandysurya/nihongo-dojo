@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- (#49) After a multiple-choice answer, right or wrong, the result shows the word you're learning with its hiragana,
+  romaji and meaning (e.g. 教会 · きょうかい (kyōkai) · church). Building-block questions list each part's meaning.
+
+### Added
 - (#48) Kanji card quiz: everything on a kanji card becomes questions. The card shows first, then its meaning and
   reading typed, its Japanese (kun) and Chinese (on) readings, its building blocks, its sound part, a word that uses
   it, what one of its words means, and that word's reading typed. Start it from "Quiz me on this card" on any kanji
