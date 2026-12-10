@@ -5,7 +5,7 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
-### Changed (#43)
+### Changed (#44)
 - Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
 - Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
 - Home is one column at the same width as Review, and on computers it no longer repeats the "Nihongo Dojo" logo (the menu already shows it). The ✏️ customize button sits beside the greeting.
