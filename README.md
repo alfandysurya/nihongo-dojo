@@ -70,3 +70,6 @@ Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` the app runs on this devi
 
 ## Credits
 Kanji data: KANJIDIC via kanjiapi.dev / jlpt_kanji_json_msgpack (EDRDG, CC BY-SA 4.0). Vocabulary: open-anki-jlpt-decks (MIT). WanaKana (MIT).
+
+## License
+Code is under the [MIT License](LICENSE). Bundled third-party data keeps its own license (see Credits): the KANJIDIC kanji data stays CC BY-SA 4.0.
