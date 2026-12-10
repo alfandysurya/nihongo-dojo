@@ -1,5 +1,6 @@
 import { useStudyNow } from '../../ui/useStudyNow';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useToday, useTotalXp } from '../../data/queries';
 import { useSyncStatus, type SyncStatus } from '../../data/sync';
@@ -27,11 +28,11 @@ const NAV: NavItem[] = [
 const SUN = svg(<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>);
 const MOON = svg(<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />);
 
-function ThemeButton({ className = '' }: { className?: string }) {
+function ThemeButton({ className = '', vtName }: { className?: string; vtName?: string }) {
   const { theme } = useTheme();
   const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
   return (
-    <button type="button" onClick={toggleTheme} aria-label={label} title={label} className={`grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue ${className}`}>
+    <button type="button" onClick={toggleTheme} aria-label={label} title={label} style={vtName ? { viewTransitionName: vtName } : undefined} className={`grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue ${className}`}>
       {theme === 'dark' ? SUN : MOON}
     </button>
   );
@@ -94,6 +95,8 @@ export function AppShell() {
   const labelWideCls = top ? 'md:sr-only xl:not-sr-only' : 'md:sr-only lg:not-sr-only';
   const badgeWideCls = top ? 'md:right-0 md:top-0 xl:static' : 'md:right-1.5 md:top-0.5 lg:static lg:ml-auto';
   const foldLabel = top ? 'Move the menu to the side' : 'Fold the menu to the top';
+  // Names for the side <-> top morph: each piece glides from its old place to its new one (wide screens only).
+  const vt = (name: string): React.CSSProperties | undefined => (wide ? { viewTransitionName: `nd-${name}` } : undefined);
 
   return (
     <div style={{ '--float-top': top ? '5.75rem' : '0.75rem' } as React.CSSProperties} className={`mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none ${shellCls}`}>
@@ -101,9 +104,9 @@ export function AppShell() {
       <AvatarPanel open={menuOpen} onClose={() => setMenuOpen(false)} streak={streak} level={level} xp={xp} pctXp={pctXp} sync={sync} />
 
       {/* On md+ this wrapper is the floating menu; on phones it vanishes and only the bottom nav shows. */}
-      <div className={`contents glass ${frameCls}`}>
+      <div style={vt('menu')} className={`contents glass ${frameCls}`}>
         <div className={`hidden md:flex ${top ? 'items-center' : 'flex-col items-center gap-2 pb-3 lg:flex-row lg:justify-between lg:gap-1'}`}>
-          <Link to="/" aria-label="Nihongo Dojo home" title="Nihongo Dojo" className={`flex items-center gap-3 rounded-xl focus-visible:outline-3 focus-visible:outline-blue ${top ? 'px-2' : 'px-1 lg:px-2'}`}>
+          <Link to="/" aria-label="Nihongo Dojo home" title="Nihongo Dojo" style={vt('logo')} className={`flex items-center gap-3 rounded-xl focus-visible:outline-3 focus-visible:outline-blue ${top ? 'px-2' : 'px-1 lg:px-2'}`}>
             <span lang="ja" className={`${top ? 'text-2xl' : 'text-4xl'} font-extrabold leading-none text-primary-text`}>道</span>
             {!top ? <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-primary-text lg:inline">Nihongo Dojo</span> : null}
           </Link>
@@ -117,7 +120,7 @@ export function AppShell() {
             const wideActive = (n.wideMatch ?? n.match) ? (n.wideMatch ?? n.match)!(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const active = wide ? wideActive : phoneActive;
             return (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} title={wide ? n.label : undefined} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none ${linkWideCls} ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
+              <NavLink key={n.to} to={n.to} end={n.to === '/'} title={wide ? n.label : undefined} style={vt(`tab-${n.label.toLowerCase()}`)} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none ${linkWideCls} ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
                 {n.to === '/review' && reviewCue ? <span className="review-cue relative max-md:inline-flex">{n.icon}<span aria-hidden className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface md:hidden" /></span> : n.icon}
                 <span className={`max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 ${labelWideCls}`}>{n.label}</span>
                 {n.to === '/review' && due > 0 ? <span className={`absolute right-[28%] top-1.5 hidden min-w-5 md:inline rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white ${badgeWideCls}`} aria-hidden>{due > 99 ? '99+' : due}</span> : null}
@@ -136,16 +139,16 @@ export function AppShell() {
 
         {top ? (
           <div className="hidden items-center gap-1 border-l-2 border-border/60 pl-2 md:flex">
-            <span aria-label={`Streak ${streak} days`} title={`${streak} day streak`} className="flex items-center gap-1 px-1 text-sm font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak}</span>
+            <span aria-label={`Streak ${streak} days`} title={`${streak} day streak`} style={vt('streak')} className="flex items-center gap-1 px-1 text-sm font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak}</span>
             <span aria-label={`Level ${level}, ${xp} XP`} title={`Lv ${level} · ${xp} XP`} className="px-1 text-sm font-extrabold text-blue-dark">Lv {level}</span>
             <span role="img" aria-label={sync.label} title={sync.label} className={`mx-1 h-2.5 w-2.5 rounded-full ${sync.color}`} />
-            <ThemeButton />
+            <ThemeButton vtName="nd-theme" />
             <FoldButton top={top} label={foldLabel} />
           </div>
         ) : (
           <div className="hidden flex-col gap-3 md:flex">
             <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-border/60 p-2 lg:items-stretch lg:p-3">
-              <span aria-label={`Streak ${streak} days`} className="flex items-center justify-center gap-2 font-extrabold text-warning-dark lg:justify-start">
+              <span aria-label={`Streak ${streak} days`} style={vt('streak')} className="flex items-center justify-center gap-2 font-extrabold text-warning-dark lg:justify-start">
                 <span aria-hidden className="text-xl">🔥</span>
                 <span className="text-sm lg:text-base">{streak}<span className="hidden lg:inline"> day streak</span></span>
               </span>
@@ -159,13 +162,13 @@ export function AppShell() {
                 <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
                 <span className="hidden lg:inline">{sync.label}</span>
               </span>
-              <ThemeButton className="self-center lg:self-start" />
+              <ThemeButton vtName={wide ? 'nd-theme' : undefined} className="self-center lg:self-start" />
             </div>
           </div>
         )}
       </div>
 
-      <main className="flex-1 pt-[env(safe-area-inset-top)] pb-32 md:pt-0 md:pb-10">
+      <main style={vt('main')} className="flex-1 pt-[env(safe-area-inset-top)] pb-32 md:pt-0 md:pb-10">
         <div className="md:mx-auto md:w-full md:max-w-5xl md:px-4 lg:px-8">
           <Outlet />
         </div>
@@ -174,10 +177,23 @@ export function AppShell() {
   );
 }
 
+/** Switches the menu between side and top with an iPad-style morph: the card reshapes into the bar while every tab,
+ *  the logo and the buttons glide to their new spots (View Transitions). Plain switch where unsupported or with
+ *  Reduce Motion on. */
+function morphMenu(mode: 'side' | 'top') {
+  const apply = () => flushSync(() => navModePref.set(mode));
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!doc.startViewTransition || reduce) { apply(); return; }
+  const root = document.documentElement;
+  root.classList.add('menu-morph');
+  doc.startViewTransition(apply).finished.finally(() => root.classList.remove('menu-morph'));
+}
+
 /** Wide screens: folds the side menu up into a top bar, or opens it back out to the side. */
 function FoldButton({ top, label }: { top: boolean; label: string }) {
   return (
-    <button type="button" onClick={() => navModePref.set(top ? 'side' : 'top')} aria-label={label} title={label}
+    <button type="button" onClick={() => morphMenu(top ? 'side' : 'top')} aria-label={label} title={label} style={{ viewTransitionName: 'nd-fold' }}
       className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
       {top
         ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16M14 10l2 2-2 2" /></svg>

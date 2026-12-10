@@ -176,7 +176,7 @@ export default function PathMap() {
           Review first: {due} reviews are waiting. New lessons can wait.
         </Link>
       )}
-      <div role="tablist" aria-label="Track" className="glass sticky top-[max(0.5rem,env(safe-area-inset-top))] z-20 -mx-2 mb-4 flex gap-2 rounded-2xl border-2 border-border/60 p-1.5 shadow-[0_2px_12px_rgb(0_0_0/0.08)] md:top-(--float-top)">
+      <div role="tablist" aria-label="Track" style={{ viewTransitionName: 'nd-tracks' }} className="glass sticky top-[max(0.5rem,env(safe-area-inset-top))] z-20 -mx-2 mb-4 flex gap-2 rounded-2xl border-2 border-border/60 p-1.5 shadow-[0_2px_12px_rgb(0_0_0/0.08)] md:top-(--float-top)">
         {TABS.map((t) => (
           <button
             key={t.id}

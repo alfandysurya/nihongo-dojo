@@ -7,6 +7,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Changed
+- (#45) Folding the computer menu to the top, or opening it back out to the side, now animates like the iPad
+  sidebar: the card reshapes into the bar while each tab, the logo and the buttons glide to their new places and the
+  page slides over. Skipped with Reduce Motion on, or in browsers without View Transitions.
+
+### Changed
 - (#44) Desktop menu and layout:
   - Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
   - Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
