@@ -6,6 +6,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- (#44) Desktop menu and layout:
+  - Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
+  - Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
+  - Home is one column at the same width as Review, and on computers it no longer repeats the "Nihongo Dojo" logo (the menu already shows it). The ✏️ customize button sits beside the greeting.
+  - Settings on computers: cards flow down two columns, so there is no empty gap under Account and sync.
+
 ## [0.1.0] - 2026-12-10
 
 First tagged release. Live at https://alfandysurya.github.io/nihongo-dojo/ (deploys on every merge to `main`).

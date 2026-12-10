@@ -6,7 +6,7 @@ import { checkStreakFreeze, saveSettings } from '../../data/repo';
 import { useActivity, useAnswers, useBank, useCards, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
 import { GamesSection } from '../../ui/GamesSection';
-import { HOME_SECTIONS, homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
+import { homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
 import { HomeHeader, HomeLayoutEditor } from './HomeChrome';
 import { Button } from '../../ui/Button';
 import { BarChart } from '../../ui/BarChart';
@@ -20,8 +20,8 @@ import { accuracyByFacet, bankStats, bestStageByItem, computeCoverage, dailyXpMa
 const pct = (a: Acc) => (a.total ? Math.round((a.right / a.total) * 100) : null);
 // Phone order is the source order of the cards; lg+ resets it and places cards by column.
 const ORD = [
-  'order-1 lg:order-none anim-fade-up [animation-delay:0ms]', 'order-2 lg:order-none anim-fade-up [animation-delay:50ms]', 'order-3 lg:order-none anim-fade-up [animation-delay:100ms]', 'order-4 lg:order-none anim-fade-up [animation-delay:150ms]', 'order-5 lg:order-none anim-fade-up [animation-delay:200ms]', 'order-6 lg:order-none anim-fade-up [animation-delay:250ms]', 'order-7 lg:order-none anim-fade-up [animation-delay:300ms]',
-  'order-8 lg:order-none anim-fade-up [animation-delay:350ms]', 'order-9 lg:order-none anim-fade-up [animation-delay:400ms]', 'order-10 lg:order-none anim-fade-up [animation-delay:450ms]', 'order-11 lg:order-none anim-fade-up [animation-delay:500ms]', 'order-12 lg:order-none anim-fade-up [animation-delay:550ms]', 'order-13 lg:order-none anim-fade-up [animation-delay:600ms]',
+  'order-1 anim-fade-up [animation-delay:0ms]', 'order-2 anim-fade-up [animation-delay:50ms]', 'order-3 anim-fade-up [animation-delay:100ms]', 'order-4 anim-fade-up [animation-delay:150ms]', 'order-5 anim-fade-up [animation-delay:200ms]', 'order-6 anim-fade-up [animation-delay:250ms]', 'order-7 anim-fade-up [animation-delay:300ms]',
+  'order-8 anim-fade-up [animation-delay:350ms]', 'order-9 anim-fade-up [animation-delay:400ms]', 'order-10 anim-fade-up [animation-delay:450ms]', 'order-11 anim-fade-up [animation-delay:500ms]', 'order-12 anim-fade-up [animation-delay:550ms]', 'order-13 anim-fade-up [animation-delay:600ms]',
 ];
 const Title = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-base font-extrabold">{children}</h2>;
 
@@ -207,15 +207,14 @@ export default function Dashboard() {
     ) : null,
   };
   const visible = layout.order.filter((id) => !layout.hidden.includes(id) && sections[id]);
-  const col = (c: 'main' | 'side') => visible.filter((id) => HOME_SECTIONS.find((h) => h.id === id)?.col === c);
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 md:max-w-3xl lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6 lg:px-2 lg:py-8">
-      <HomeHeader className="order-first lg:col-span-2" onCustomize={() => setEditing(true)} />
-      {saved && <div role="status" className={`${ORD[0]} lg:col-span-2 rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold`}>🔥 Streak saved! A freeze covered your missed day.</div>}
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-5 md:max-w-none">
+      <HomeHeader className="order-first" onCustomize={() => setEditing(true)} />
+      {saved && <div role="status" className={`${ORD[0]} rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 text-center font-extrabold`}>🔥 Streak saved! A freeze covered your missed day.</div>}
 
       {nothingYet && (
-        <Card className={`${ORD[1]} lg:col-span-2 border-primary text-center`}>
+        <Card className={`${ORD[1]} border-primary text-center`}>
           <h2 className="text-xl font-extrabold">Welcome to Nihongo Dojo</h2>
           <p className="my-2 text-muted">Already know some kana? Take a quick placement check. Otherwise start from <span lang="ja">あ</span>.</p>
           <div className="grid gap-2">
@@ -226,7 +225,7 @@ export default function Dashboard() {
       )}
 
       {recapOpen && recap && (
-        <Card className={`${ORD[2]} lg:col-span-2 border-blue`}>
+        <Card className={`${ORD[2]} border-blue`}>
           <div className="flex items-start justify-between">
             <Title>Last week ({recap.week})</Title>
             <button className="text-sm font-bold text-muted" onClick={() => setRecapOpen(false)} aria-label="Dismiss recap">✕</button>
@@ -240,17 +239,13 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Your sections, in your order. Phones: one column; wide screens: main and side columns, each in your order. */}
-      {(['main', 'side'] as const).map((c) => (
-        <div key={c} className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
-          {col(c).map((id) => (
-            <div key={id} className="min-w-0 anim-fade-up order-(--o) lg:order-none" style={{ '--o': 10 + visible.indexOf(id), animationDelay: `${Math.min(visible.indexOf(id), 10) * 50}ms` } as CSSProperties}>
-              {sections[id]}
-            </div>
-          ))}
+      {/* Your sections, in your order, one full-width column on every screen (the same width as Review). */}
+      {visible.map((id, i) => (
+        <div key={id} className="min-w-0 anim-fade-up order-(--o)" style={{ '--o': 10 + i, animationDelay: `${Math.min(i, 10) * 50}ms` } as CSSProperties}>
+          {sections[id]}
         </div>
       ))}
-      <button type="button" onClick={() => setEditing(true)} className="order-last mx-auto rounded-full px-4 py-2 text-sm font-extrabold text-blue hover:bg-blue/10 lg:col-span-2">✏️ Customize Home</button>
+      <button type="button" onClick={() => setEditing(true)} className="order-last mx-auto rounded-full px-4 py-2 text-sm font-extrabold text-blue hover:bg-blue/10">✏️ Customize Home</button>
       <HomeLayoutEditor open={editing} onClose={() => setEditing(false)} available={(id) => !!sections[id]} />
     </div>
   );
