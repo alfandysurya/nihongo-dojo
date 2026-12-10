@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- (#50) Answer notes show each fact once: nothing the banner already shows, no note for kana (and none at all when
+  it would add nothing), and a reading question's note uses that answer's reading (会 · あう), not the usual one.
+
 ### Added
 - (#49) After a multiple-choice answer, right or wrong, the result shows the word you're learning with its hiragana,
   romaji and meaning (e.g. 教会 · きょうかい (kyōkai) · church). Building-block questions list each part's meaning.

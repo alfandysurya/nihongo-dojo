@@ -246,7 +246,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const isMatch = ex.type === 'match';
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
-  const note = ex.type === 'choice' ? ex.note ?? itemNote(env.getItem(ex.itemId)) : null;
+  const note = ex.type === 'choice' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -289,7 +289,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
               <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
                 {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
-                {note ? <NoteLine note={note} /> : null}
+                {note ? <NoteLine note={note} shown={expectedText} /> : null}
               </Banner></div>
             )
           ) : null}
@@ -330,24 +330,29 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 }
 
 /** What a choice question's item is, to learn it with the result: written form, hiragana, meaning. */
-function itemNote(item: ReturnType<ExerciseEnv['getItem']>): AnswerNote | null {
+function itemNote(item: ReturnType<ExerciseEnv['getItem']>, answer: string): AnswerNote | null {
   if (!item) return null;
   if (item.kind === 'word') return { ja: item.data.written, reading: item.data.reading, en: item.data.meanings[0] ?? item.data.meaning };
-  if (item.kind === 'kanji') return { ja: item.data.char, reading: spokenReading(item), en: item.data.primaryMeaning || item.data.meanings[0] };
-  if (item.kind === 'kana') return { ja: item.data.char, en: item.data.romaji };
-  return null;
+  // A reading question's answer is the reading to show (会 · あう), not the course's usual one.
+  if (item.kind === 'kanji') return { ja: item.data.char, reading: hasKana(answer) && !hasJa(answer.replace(/[぀-ヿ]/g, '')) ? answer : spokenReading(item), en: item.data.primaryMeaning || item.data.meanings[0] };
+  return null; // kana: the question and options already show the character and its romaji
 }
 
 /** 教会 · きょうかい (kyōkai) · church */
-function NoteLine({ note }: { note: AnswerNote }) {
+function NoteLine({ note, shown }: { note: AnswerNote; shown?: string }) {
+  // Each fact once: skip what the banner already shows, the reading when the word is kana, a meaning that only repeats the romaji.
   const reading = note.reading && note.reading !== note.ja ? note.reading : '';
-  return (
-    <span className="mt-1 block text-base font-semibold text-text">
-      <span lang="ja" className="font-extrabold">{note.ja}</span>
-      {reading ? <> · <span lang="ja">{reading}</span> <span className="text-sm text-muted">({romaji(reading)})</span></> : !note.reading && hasKana(note.ja) ? <span className="text-sm text-muted"> ({romaji(note.ja)})</span> : null}
-      {note.en ? <> · {note.en}</> : null}
-    </span>
-  );
+  const ro = romaji(reading || note.ja);
+  const roTag = <span className="text-sm text-muted">({ro})</span>;
+  const kanaOnly = !reading && hasKana(note.ja);
+  const extra: ReactNode[] = [];
+  if (reading && reading !== shown) extra.push(<span key="r"><span lang="ja">{reading}</span> {roTag}</span>);
+  else if ((reading || kanaOnly) && (reading || note.ja) === shown) extra.push(<span key="r">{roTag}</span>);
+  const en = note.en && note.en !== shown && note.en.toLowerCase() !== ro.toLowerCase() ? note.en : '';
+  if (en) extra.push(<span key="en">{en}</span>);
+  if (!extra.length) return null; // nothing new to learn here
+  const parts: ReactNode[] = note.ja !== shown ? [<span key="ja"><span lang="ja" className="font-extrabold">{note.ja}</span>{kanaOnly ? <> {roTag}</> : null}</span>, ...extra] : extra;
+  return <span className="mt-1 block text-base font-semibold text-text">{parts.flatMap((p, i) => (i ? [' · ', p] : [p]))}</span>;
 }
 
 /** The answer to show when time runs out. */
