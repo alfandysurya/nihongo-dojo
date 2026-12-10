@@ -121,6 +121,7 @@ export default function SpeedTap() {
         <>
           <Button block onClick={start}>Play again</Button>
           <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Done</Button>
+          <Button block variant="outline" onClick={() => navigate('/')}>Back to Home</Button>
         </>
       }>
         {isBest ? 'New best!' : `Best: ${best.current}`}{xp === null ? '' : ` · +${xp} XP`}

@@ -89,6 +89,7 @@ export default function FlashcardsPage() {
 }
 
 function Deck({ kanji, face, words, title, onClose }: { kanji: Kanji[]; face: Face; words: Map<string, Word>; title: string; onClose: () => void }) {
+  const navigate = useNavigate();
   const [seed, setSeed] = useState(() => Date.now());
   const [queue, setQueue] = useState(() => shuffle(kanji, makeRng(seed)).map((k) => k.id));
   const [known, setKnown] = useState<string[]>([]);
@@ -191,6 +192,7 @@ function Deck({ kanji, face, words, title, onClose }: { kanji: Kanji[]; face: Fa
             {missed.size ? <Button block onClick={() => restart([...missed])}>Again: the {missed.size} you missed</Button> : null}
             <Button block variant="secondary" onClick={() => restart(kanji.map((k) => k.id))}>Shuffle the whole deck</Button>
             <Button block variant="outline" onClick={onClose}>Other decks</Button>
+            <Button block variant="outline" onClick={() => navigate('/')}>Back to Home</Button>
           </div>
         </div>
       )}

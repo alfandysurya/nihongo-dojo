@@ -7,6 +7,22 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Changed
+- (#46) Typing challenge and romaji typing:
+  - Pick what to practise, like flashcards: everything learned, my kanji, my words, tricky ones, or all N5/N4
+    kanji or words, and whether to type the reading, the meaning or both.
+  - Miss a typed answer (typing challenge and Practice these) and you type the correct one once before moving on.
+    Skip is there if you need it.
+  - Every session summary, plus the flashcard, look-alike duel and speed tap end screens, has a Back to Home button.
+  - On computers the answer box sits right under the question instead of at the bottom of the screen.
+  - Romaji to kana: a final "n" turns into ん straight away ("jin" shows じん), and still joins a vowel you type next
+    (じな). "nn" before a vowel works like a phone keyboard (konnichiha, onna). The romaji you typed shows under the box.
+
+### Fixed
+- (#46) The voice after an answer now says the reading on screen (what you typed, or the correct answer shown).
+  It used to say a kanji's first dictionary reading, which could differ from the one asked, and could keep talking
+  into the next question.
+
+### Changed
 - (#45) Folding the computer menu to the top, or opening it back out to the side, now animates like the iPad
   sidebar: the card reshapes into the bar while each tab, the logo and the buttons glide to their new places and the
   page slides over. Skipped with Reduce Motion on, or in browsers without View Transitions.

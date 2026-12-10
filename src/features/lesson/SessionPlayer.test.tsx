@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Exercise } from '../../domain/exercise';
 import { SessionPlayer } from './SessionPlayer';
@@ -14,7 +15,7 @@ const choice = (key: string, answer = 1): Exercise => ({
 const env = { getItem: () => undefined, showRuby: () => false };
 
 function setup(exercises: Exercise[], onFinish = vi.fn(async (_s: unknown) => ({ xp: 10 })), onAnswer = vi.fn()) {
-  render(<SessionPlayer exercises={exercises} env={env} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => {}} onContinue={() => {}} />);
+  render(<MemoryRouter><SessionPlayer exercises={exercises} env={env} onAnswer={onAnswer} onFinish={onFinish} onQuit={() => {}} onContinue={() => {}} /></MemoryRouter>);
   return { onFinish, onAnswer };
 }
 

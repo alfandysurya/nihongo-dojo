@@ -67,6 +67,7 @@ export default function Duel() {
         <>
           <Button block onClick={() => { setSeed(Date.now()); setI(0); setScore(0); setXp(null); setPicked(null); }}>Play again</Button>
           <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Done</Button>
+          <Button block variant="outline" onClick={() => navigate('/')}>Back to Home</Button>
         </>
       }>
         {xp === null ? 'Saving…' : `+${xp} XP`}

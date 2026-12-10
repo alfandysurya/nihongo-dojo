@@ -44,7 +44,7 @@ export function ReadingExercise({ exercise: ex, env, locked, onResult, onCanChec
   return (
     <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the reading" />
-      <div className="mt-auto space-y-2">
+      <div className="mt-auto space-y-2 md:mt-0">
         <KanaInput script={ex.script} handle={input} autoFocus disabled={locked} onChange={onCanCheck} onSubmit={submit} />
         <p className="text-center text-xs font-semibold text-muted short:hidden">Type in romaji, it turns into kana</p>
       </div>
@@ -63,7 +63,7 @@ export function MeaningExercise({ exercise: ex, env, locked, onResult, onCanChec
   return (
     <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the meaning in English" />
-      <div className="mt-auto">
+      <div className="mt-auto md:mt-0">
         <PlainInput inputRef={input} locked={locked} onValue={onCanCheck} onEnter={check} label="Type the meaning in English" />
       </div>
     </div>
@@ -83,7 +83,7 @@ export function RomajiExercise({ exercise: ex, env, locked, onResult, onCanCheck
   return (
     <div className="flex min-h-full flex-col gap-6 short:gap-3">
       <PromptView prompt={ex.prompt} showRuby={env.showRuby} instruction="Type the romaji" />
-      <div className="mt-auto">
+      <div className="mt-auto md:mt-0">
         <PlainInput inputRef={input} locked={locked} onValue={onCanCheck} onEnter={check} label="Type the romaji" />
       </div>
     </div>

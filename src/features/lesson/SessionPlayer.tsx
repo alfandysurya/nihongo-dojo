@@ -1,6 +1,7 @@
 import { useVisibleViewport } from '../../ui/useVisibleViewport';
 import { play } from '../../ui/sound';
-import { autoSpeak, spokenReading } from '../../ui/speak';
+import { autoSpeak, spokenReading, stopSpeaking } from '../../ui/speak';
+import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
@@ -49,16 +50,21 @@ export interface SessionPlayerProps {
   headerRight?: ReactNode;
   /** Re-ask missed exercises once at the end (default true). */
   requeueMissed?: boolean;
+  /** After a wrong typed answer, type the correct one before moving on (practice). */
+  retypeWrong?: boolean;
+  /** More buttons on the summary, under the main one (e.g. "Other decks"). */
+  summaryActions?: ReactNode;
 }
 
-type Phase = 'question' | 'feedback' | 'soft' | 'summary';
+type Phase = 'question' | 'feedback' | 'soft' | 'retype' | 'summary';
+const TYPED = new Set(['reading', 'meaning', 'romaji']);
 const REQUEUE_SUFFIX = '~r';
 const SOFT_TEXT = { 'soft-other': 'That is another reading of this kanji, but we want the one used here.', 'soft-near': 'Almost: check the long vowel or double consonant.' } as const;
 const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -99,6 +105,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   }, [onFinish]);
 
   const next = useCallback(() => {
+    stopSpeaking();
     if (index + 1 < queue.length) {
       setIndex(index + 1);
       setPhase('question');
@@ -120,6 +127,12 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         return;
       }
       let r = r0;
+      // Typing the right answer after a miss: no grading, just practice. Right moves on; wrong clears for another go.
+      if (phaseRef.current === 'retype') {
+        if (r.correct) { play('correct'); next(); }
+        else { play('wrong'); setAttempt((a) => a + 1); setCanCheck(false); }
+        return;
+      }
       if (r.soft && !softUsed.current && !r.correct) {
         softUsed.current = true;
         blurAnswer();
@@ -147,18 +160,26 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         }
       }
       play(r.correct ? 'correct' : 'wrong');
-      autoSpeak(spokenReading(env.getItem(ex.itemId)), 450);
+      // Say the reading that is on screen: what you typed when right, the correct answer shown when wrong.
+      const shown = ex.facet === 'reading' && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : spokenReading(env.getItem(ex.itemId));
+      autoSpeak(shown, 350);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
-      blurAnswer();
       setLast(r);
+      if (!r.correct && retypeWrong && TYPED.has(ex.type)) {
+        setAttempt((a) => a + 1);
+        setCanCheck(false);
+        setPhase('retype');
+        return;
+      }
+      blurAnswer();
       setPhase('feedback');
     },
-    [ex, env, next, onAnswer, requeueMissed, showToast],
+    [ex, env, next, onAnswer, requeueMissed, retypeWrong, showToast],
   );
 
   const primary = useCallback(() => {
     const p = phaseRef.current;
-    if (p === 'question') handle.current?.check();
+    if (p === 'question' || p === 'retype') handle.current?.check();
     else if (p === 'soft') {
       setAttempt((a) => a + 1);
       setPhase('question');
@@ -174,7 +195,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       if (p === 'summary') return;
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'BUTTON' || t.tagName === 'A')) return; // native activation
-      if (p === 'question' && t?.tagName === 'INPUT') return; // the input handles it
+      if ((p === 'question' || p === 'retype') && t?.tagName === 'INPUT') return; // the input handles it
       e.preventDefault();
       primary();
     };
@@ -185,13 +206,13 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   // Leaving the question (feedback, "So close", next): drop focus from the answer box first, so iOS closes the keyboard
   // cleanly instead of keeping a disabled, focused input (which left the page panned and untappable).
   useEffect(() => {
-    if (phase !== 'question') blurAnswer();
+    if (phase !== 'question' && phase !== 'retype') blurAnswer();
   }, [phase]);
 
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
   if (phase === 'summary') {
-    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} />;
+    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} actions={summaryActions} />;
   }
   if (!ex || !View) return null;
 
@@ -199,7 +220,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const isMatch = ex.type === 'match';
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
-  const buttonLabel = phase === 'question' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
+  const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
     <div style={viewport} className="mx-auto flex h-dvh max-w-md flex-col bg-surface md:max-w-none">
@@ -234,10 +255,18 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
               </Banner></div>
             )
           ) : null}
+          {phase === 'retype' && last ? (
+            <div className="anim-slide-up"><Banner kind="error" title="Correct answer:">
+              <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
+              {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+              <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
+            </Banner></div>
+          ) : null}
           {phase === 'soft' && last?.soft ? <div className="anim-slide-up"><Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner></div> : null}
-          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={phase === 'question' && !canCheck} onClick={primary}>
+          <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={(phase === 'question' || phase === 'retype') && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
+          {phase === 'retype' ? <button type="button" onClick={next} className="mx-auto block text-sm font-extrabold text-muted hover:text-text md:mr-0">Skip</button> : null}
           </div>
         </footer>
       ) : (
@@ -267,7 +296,8 @@ function blurAnswer() {
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur();
 }
 
-function Summary({ stats, info, error, title, note, continueLabel, onContinue }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void }) {
+function Summary({ stats, info, error, title, note, continueLabel, onContinue, actions }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void; actions?: ReactNode }) {
+  const navigate = useNavigate();
   const pct = stats ? Math.round(stats.accuracy * 100) : 0;
   const heading = info?.title ?? title ?? 'Session complete!';
   return (
@@ -304,7 +334,11 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue }:
         {info?.extra}
         {note ? <p className="font-bold text-muted">{note}</p> : null}
       </main>
-      <Button block className="md:mx-auto md:max-w-xl" disabled={!info} onClick={onContinue}>{continueLabel}</Button>
+      <div className="flex w-full flex-col gap-2 md:mx-auto md:max-w-xl">
+        <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
+        {actions}
+        <Button block variant="outline" disabled={!info} onClick={() => navigate('/')}>Back to Home</Button>
+      </div>
     </div>
   );
 }
