@@ -97,3 +97,14 @@ input[type='date'] { -webkit-appearance: none; appearance: none; display: block;
 input[type='date']::-webkit-date-and-time-value { text-align: left; }
 /* iOS Safari sizes file inputs wider than a phone card; keep them inside their box. */
 input[type='file'] { max-width: 100%; }
+
+/* Side <-> top menu morph (AppShell morphMenu). Spring-like easing close to iPadOS; tab transitions paused so the
+   new layout is captured settled. */
+.menu-morph *, .menu-morph *::before, .menu-morph *::after { transition: none !important; }
+.menu-morph::view-transition-group(*) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+.menu-morph::view-transition-old(*), .menu-morph::view-transition-new(*) { width: auto; height: auto; } /* tabs glide at their own size */
+.menu-morph::view-transition-old(nd-menu), .menu-morph::view-transition-new(nd-menu) { width: 100%; height: 100%; } /* the card reshapes */
+.menu-morph::view-transition-old(nd-main) { display: none; } /* the page slides over instead of ghosting */
+.menu-morph::view-transition-new(nd-main) { animation: none; }
+.menu-morph::view-transition-old(*) { animation-duration: 160ms; } /* hand over quickly so labels don't double up */
+.menu-morph::view-transition-new(*) { animation-duration: 260ms; }
