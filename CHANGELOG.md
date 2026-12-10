@@ -7,6 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- (#48) Kanji card quiz: everything on a kanji card becomes questions. The card shows first, then its meaning and
+  reading typed, its Japanese (kun) and Chinese (on) readings, its building blocks, its sound part, a word that uses
+  it, what one of its words means, and that word's reading typed. Start it from "Quiz me on this card" on any kanji
+  page, or pick "Whole card" in the typing challenge for a whole range of kanji.
+
+### Changed
+- (#48) "So close!" no longer needs a Try again tap: the hint shows, the answer stays in the box, fix it and press Enter.
+- (#48) The button at the end of sessions and games goes back to Learn instead of Home.
+
+### Added
 - (#47) Timed typing challenge: pick Off, 20, 10 or 5 seconds per question. A countdown and a shrinking bar show the
   time left; running out counts as a miss (then you type the answer once). The summary shows how long you took.
 

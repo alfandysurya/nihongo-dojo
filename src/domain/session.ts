@@ -439,3 +439,63 @@ function kanjiWordMeaning(b: Builder, ctx: SessionContext, it: Item): Exercise |
   const others = shuffle(ctx.pool(w).filter((c) => c.id !== w.id && c.kind === 'word'), b.rng).map(primaryMeaning).filter((m) => m && !norms.has(normMeaning(m)));
   return askChoice(b, it, { text: w.data.written, lang: 'ja', furigana: w.data.furigana, hint: `uses ${it.data.char}` }, `What does this word with ${it.data.char} mean?`, right, others, 'en');
 }
+
+/** Building blocks and sound part of a kanji (content/kanji-parts.json), as the kanji card shows them. */
+export interface CardParts { parts: { c: string; m: string; role?: 'meaning' | 'sound' }[]; sound: { c: string; reading: string } | null }
+const partsLabel = (p: CardParts) => p.parts.map((x) => x.c).join(' + ');
+
+/** "Which is its Japanese reading (kun)?": its kun reading vs other kanji's kun readings. */
+function kanjiKunReading(b: Builder, it: Item): Exercise | null {
+  if (it.kind !== 'kanji' || !it.data.kun.length) return null;
+  const clean = (r: string) => r.replace(/^-|-$/g, '').replace(/\./g, '');
+  const mine = new Set(it.data.kun.map(clean));
+  const quiz = new Set(it.data.quizReadings.map(clean));
+  const plain = it.data.kun.filter((k) => !k.startsWith('-') && !k.endsWith('-')).map(clean);
+  const right = it.data.kun.map(clean).find((k) => quiz.has(k)) ?? plain[0] ?? clean(it.data.kun[0]!);
+  const others = shuffle(b.ctx.pool(it).filter((c) => c.id !== it.id), b.rng).flatMap((c) => (c.kind === 'kanji' ? c.data.kun.map(clean) : [])).filter((k) => k && !mine.has(k));
+  return askChoice(b, it, { text: it.data.char, lang: 'ja' }, 'Which is its Japanese reading (kun)?', right, others, 'ja', true);
+}
+/** "Which building blocks make 晴?": 日 + 青 vs other kanji's blocks. */
+function kanjiBlocks(b: Builder, it: Item, parts: Record<string, CardParts>): Exercise | null {
+  if (it.kind !== 'kanji') return null;
+  const p = parts[it.data.char];
+  if (!p || p.parts.length < 2) return null;
+  const right = partsLabel(p);
+  const others = shuffle(b.ctx.pool(it).filter((c) => c.id !== it.id), b.rng).map((c) => (c.kind === 'kanji' && (parts[c.data.char]?.parts.length ?? 0) >= 2 ? partsLabel(parts[c.data.char]!) : '')).filter(Boolean);
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which building blocks make ${it.data.char}?`, right, others, 'ja');
+}
+/** "Which part gives 晴 its sound (セイ)?": the sound part vs its other parts and other blocks. */
+function kanjiSoundPart(b: Builder, it: Item, parts: Record<string, CardParts>): Exercise | null {
+  if (it.kind !== 'kanji') return null;
+  const p = parts[it.data.char];
+  if (!p?.sound) return null;
+  const right = p.sound.c;
+  const others = [...p.parts.map((x) => x.c), ...shuffle(b.ctx.pool(it), b.rng).flatMap((c) => (c.kind === 'kanji' ? parts[c.data.char]?.parts.map((x) => x.c) ?? [] : []))].filter((c) => c !== right && c !== it.data.char);
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: 'reading' }, `Which part gives ${it.data.char} its sound (${p.sound.reading})?`, right, others, 'ja');
+}
+
+/** Everything on one kanji's card as questions: the card first, then (shuffled) meaning and reading typing, its kun
+ *  and on readings, its building blocks and sound part, a word that uses it, what one of its words means, and typing
+ *  that word's reading. Practice only: no SRS cards. */
+export function kanjiCardQuestions(it: Item, ctx: SessionContext, rng: Rng, parts: Record<string, CardParts>): Exercise[] {
+  if (it.kind !== 'kanji') return [];
+  const b = new Builder(ctx, rng);
+  const words = kanjiWords(ctx, it).filter((w) => w.data.written !== it.data.char && facetsFor(w).includes('reading'));
+  const word = words.length ? words[Math.floor(rng() * words.length)]! : null;
+  const qs = [
+    b.meaningTyping(it), b.readingTyping(it), kanjiKunReading(b, it), kanjiOnReading(b, it),
+    kanjiBlocks(b, it, parts), kanjiSoundPart(b, it, parts), kanjiWordUse(b, ctx, it), kanjiWordMeaning(b, ctx, it),
+    word ? b.readingTyping(word) : null,
+  ].filter((e): e is Exercise => !!e).map((e) => ({ ...e, cardId: `practice:${e.key}` }) as Exercise); // counted in accuracy, never saved
+  return [{ ...b.intro(it), title: 'Study the card' } as Exercise, ...shuffle(qs, rng)];
+}
+
+/** Whole-card quiz over several kanji, one card after another, until about `count` questions. */
+export function buildKanjiCardQuiz(items: Item[], ctx: SessionContext, rng: Rng, parts: Record<string, CardParts>, count = 24): Exercise[] {
+  const out: Exercise[] = [];
+  for (const it of shuffle(items.filter((i) => i.kind === 'kanji'), rng)) {
+    if (out.length >= count) break;
+    out.push(...kanjiCardQuestions(it, ctx, rng, parts));
+  }
+  return out;
+}

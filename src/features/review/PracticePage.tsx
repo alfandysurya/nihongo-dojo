@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise } from '../../domain/exercise';
 import type { Item } from '../../domain/model';
 import { makeRng } from '../../domain/rng';
-import { buildTypingChallenge } from '../../domain/session';
+import { buildKanjiCardQuiz, buildTypingChallenge, type CardParts } from '../../domain/session';
+import { loadKanjiParts } from '../../content/load';
 import { DAY_MS } from '../../domain/time';
 import { useAnswers, useCards } from '../../data/queries';
 import { useGotIt } from '../../app/gotIt';
@@ -15,7 +16,7 @@ import { LoadingScreen } from '../lesson/StudyScreen';
 import { useSessionEnv } from '../lesson/useSessionEnv';
 
 type DeckId = 'learned' | 'kanji' | 'words' | 'tricky' | 'n5k' | 'n4k' | 'n5w' | 'n4w';
-type Mode = 'mixed' | 'reading' | 'meaning';
+type Mode = 'mixed' | 'reading' | 'meaning' | 'card';
 const DECKS: { id: DeckId; label: string; note: string }[] = [
   { id: 'learned', label: "Everything I've learned", note: 'Kanji and words, mixed' },
   { id: 'kanji', label: 'My kanji', note: "Kanji you've learned" },
@@ -31,6 +32,7 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'mixed', label: 'Both' },
   { id: 'reading', label: 'Reading' },
   { id: 'meaning', label: 'Meaning' },
+  { id: 'card', label: 'Whole card' },
 ];
 
 /** Typing challenge: 15 typing questions from a range you pick (like flashcards). Miss one and you type the right
@@ -44,7 +46,11 @@ export default function PracticePage() {
   const answers = useAnswers(since);
   const gotIt = useGotIt();
   const deck = (DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : null) as DeckId | null;
-  const mode: Mode = params.get('type') === 'reading' || params.get('type') === 'meaning' ? (params.get('type') as Mode) : 'mixed';
+  const mode: Mode = MODES.find((m) => m.id === params.get('type'))?.id ?? 'mixed';
+  // One kanji's card, from the kanji page ("Quiz me on this card").
+  const only = params.get('kanji');
+  const [parts, setParts] = useState<Record<string, CardParts> | null>(null);
+  useEffect(() => { loadKanjiParts().then(setParts).catch(() => setParts({})); }, []);
   const timer = TIMERS.find((t) => String(t) === params.get('timer')) ?? 0;
   const [round, setRound] = useState<Exercise[] | null>(null);
   const [startedAt, setStartedAt] = useState(0);
@@ -67,10 +73,18 @@ export default function PracticePage() {
     } satisfies Record<DeckId, Item[]>;
   }, [env, cards, answers, gotIt]);
 
+  const pool = useMemo(() => {
+    if (!env || !decks) return null;
+    if (only) { const it = env.getItem(`kanji:${only}`); return it ? [it] : []; }
+    if (!deck) return null;
+    return mode === 'card' ? decks[deck].filter((i) => i.kind === 'kanji') : decks[deck];
+  }, [env, decks, deck, mode, only]);
+
   useEffect(() => {
-    if (!env || !decks || !deck || round) return;
-    setRound(buildTypingChallenge(decks[deck], env.ctx, makeRng(Date.now()), 15, mode));
-  }, [env, decks, deck, mode, round]);
+    if (!env || !pool || round || (mode === 'card' || only ? !parts : false)) return;
+    const rng = makeRng(Date.now());
+    setRound(mode === 'card' || only ? buildKanjiCardQuiz(pool, env.ctx, rng, parts ?? {}) : buildTypingChallenge(pool, env.ctx, rng, 15, mode));
+  }, [env, pool, mode, only, parts, round]);
 
   const pick = (next: { deck?: DeckId | null; type?: Mode; timer?: number }) => {
     const d = next.deck === undefined ? deck : next.deck;
@@ -83,7 +97,7 @@ export default function PracticePage() {
 
   if (!env || !decks) return <LoadingScreen />;
 
-  if (!deck || (round && round.length === 0)) {
+  if (!only && (!deck || (round && round.length === 0))) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] md:max-w-lg">
         <div className="flex items-center gap-3">
@@ -92,8 +106,8 @@ export default function PracticePage() {
         </div>
         <p className="font-semibold text-muted">15 questions from the range you pick. Miss one and you type the right answer once to remember it. This doesn't change your reviews.</p>
         {deck && round?.length === 0 ? <p role="alert" className="font-bold text-danger">Nothing to ask there with “{MODES.find((m) => m.id === mode)!.label}”. Try another range or type.</p> : null}
-        <div className="text-sm font-bold" id="type-label">Type the</div>
-        <div role="radiogroup" aria-labelledby="type-label" className="grid grid-cols-3 gap-2">
+        <div className="text-sm font-bold" id="type-label">Ask</div>
+        <div role="radiogroup" aria-labelledby="type-label" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MODES.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => pick({ type: m.id, deck: null })}
               className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${mode === m.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>
@@ -110,10 +124,10 @@ export default function PracticePage() {
             </button>
           ))}
         </div>
-        <p className="-mt-2 text-xs font-semibold text-muted">Seconds for each question. Run out and it counts as a miss.</p>
+        <p className="-mt-2 text-xs font-semibold text-muted">{mode === 'card' ? 'Whole card: the kanji card first, then everything on it (meaning, both readings, building blocks, sound part, its words). Kanji only. ' : ''}Seconds for each question. Run out and it counts as a miss.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {DECKS.map((d, i) => {
-            const n = decks[d.id].length;
+            const n = mode === 'card' ? decks[d.id].filter((i) => i.kind === 'kanji').length : decks[d.id].length;
             return (
               <button key={d.id} type="button" disabled={!n} onClick={() => pick({ deck: d.id })} style={{ animationDelay: `${i * 40}ms` }}
                 className="anim-fade-up flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border p-4 text-left transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 disabled:opacity-50">
@@ -130,6 +144,7 @@ export default function PracticePage() {
     );
   }
   if (!round) return <LoadingScreen />;
+  const title = only ? `${only} card quiz` : DECKS.find((d) => d.id === deck)!.label;
 
   return (
     <SessionPlayer
@@ -138,19 +153,20 @@ export default function PracticePage() {
       env={env}
       retypeWrong
       timeLimit={timer || undefined}
+      requeueMissed={!only}
       onFinish={() => {
         const secs = Math.round((Date.now() - startedAt) / 1000);
         return { title: 'Challenge complete!', extra: timer ? <p className="font-extrabold text-warning-dark">⏱ Finished in {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</p> : undefined };
       }}
       onQuit={() => goBack(navigate)}
-      headerRight={<span className="max-md:hidden">{DECKS.find((d) => d.id === deck)!.label}</span>}
+      headerRight={<span className="max-md:hidden">{title}</span>}
       summaryNote="Practice does not change your review schedule."
-      continueLabel="Another challenge"
+      continueLabel={only ? 'Quiz this card again' : 'Another challenge'}
       onContinue={() => {
         setRound(null);
         setRoundNo((n) => n + 1);
       }}
-      summaryActions={<Button block variant="secondary" onClick={() => pick({ deck: null })}>Pick another range</Button>}
+      summaryActions={only ? <Button block variant="secondary" onClick={() => navigate(`/kanji/${encodeURIComponent(only)}`)}>Back to {only}</Button> : <Button block variant="secondary" onClick={() => pick({ deck: null })}>Pick another range</Button>}
     />
   );
 }

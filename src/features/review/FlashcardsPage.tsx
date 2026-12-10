@@ -192,7 +192,7 @@ function Deck({ kanji, face, words, title, onClose }: { kanji: Kanji[]; face: Fa
             {missed.size ? <Button block onClick={() => restart([...missed])}>Again: the {missed.size} you missed</Button> : null}
             <Button block variant="secondary" onClick={() => restart(kanji.map((k) => k.id))}>Shuffle the whole deck</Button>
             <Button block variant="outline" onClick={onClose}>Other decks</Button>
-            <Button block variant="outline" onClick={() => navigate('/')}>Back to Home</Button>
+            <Button block variant="outline" onClick={() => navigate('/learn')}>Back to Learn</Button>
           </div>
         </div>
       )}

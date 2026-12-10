@@ -19,7 +19,7 @@ interface Base {
 
 export type Exercise =
   /** Study card. gotIt: show an "I got it" button (weak-item practice). */
-  | (Base & { type: 'intro'; gotIt?: boolean })
+  | (Base & { type: 'intro'; gotIt?: boolean; title?: string })
   /** Pick one of 4 options. */
   | (Base & { type: 'choice'; prompt: Prompt; options: string[]; optionLang: 'ja' | 'en' | 'romaji'; answer: number; ask?: string; romajiOptions?: boolean })
   /** Type a reading in romaji (auto kana). script picks hiragana/katakana IME. */
