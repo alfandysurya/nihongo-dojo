@@ -5,6 +5,10 @@ import { useToday, useTotalXp } from '../../data/queries';
 import { useSyncStatus, type SyncStatus } from '../../data/sync';
 import { toggleTheme, useTheme } from '../../app/theme';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
+import { localPref } from '../../app/localPref';
+
+/** Wide screens: the floating menu sits on the left ('side') or is folded into a bar at the top ('top'). Per device. */
+export const navModePref = localPref<'side' | 'top'>('nd-nav', 'side', (r) => (r === 'top' ? 'top' : 'side'), (v) => v);
 
 const svg = (d: ReactNode) => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>
@@ -65,6 +69,7 @@ export function AppShell() {
   const due = today?.due ?? 0;
 
   const wide = useWide();
+  const top = navModePref.use() === 'top';
   const streak = today?.streak ?? 0;
   const level = total?.level ?? 1;
   const xp = total?.xp ?? 0;
@@ -77,29 +82,45 @@ export function AppShell() {
   const { lens, dragging, hotKey, handlers } = useTabSlide(navRef, activeKey, (key) => (key === 'me' ? setMenuOpen(true) : (setMenuOpen(false), navigate(key))), [compact]);
   const reviewCue = useReviewCue(today?.date ?? null, due, activeKey === '/review');
 
+  // Wide screens: a floating frosted menu, either down the left side or folded into a bar along the top.
+  const shellCls = top ? 'md:pt-24' : 'md:pl-[7rem] lg:pl-[18rem]';
+  const frameCls = top
+    ? 'md:fixed md:inset-x-0 md:top-3 md:z-30 md:mx-auto md:flex md:w-fit md:max-w-[calc(100%-1.5rem)] md:flex-row md:items-center md:gap-1 md:rounded-full md:border-2 md:border-border/60 md:px-2 md:py-1.5 md:shadow-[0_2px_12px_rgb(0_0_0/0.08)]'
+    : 'md:fixed md:inset-y-3 md:left-3 md:z-30 md:flex md:w-20 md:flex-col md:gap-2 md:overflow-y-auto md:rounded-3xl md:border-2 md:border-border/60 md:px-3 md:py-5 md:shadow-[0_2px_12px_rgb(0_0_0/0.08)] lg:w-64 lg:px-4';
+  const navWideCls = top ? 'md:flex-row md:gap-0.5' : 'md:flex-1 md:flex-col md:justify-start md:gap-1';
+  const linkWideCls = top
+    ? 'md:rounded-full md:border-0 md:px-3 md:py-2 md:flex-row md:gap-2 xl:text-sm'
+    : 'md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px]';
+  const labelWideCls = top ? 'md:sr-only xl:not-sr-only' : 'md:sr-only lg:not-sr-only';
+  const badgeWideCls = top ? 'md:right-0 md:top-0 xl:static' : 'md:right-1.5 md:top-0.5 lg:static lg:ml-auto';
+  const foldLabel = top ? 'Move the menu to the side' : 'Fold the menu to the top';
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none md:pl-20 lg:pl-64">
+    <div style={{ '--float-top': top ? '5.75rem' : '0.75rem' } as React.CSSProperties} className={`mx-auto flex min-h-dvh max-w-md flex-col bg-surface md:mx-0 md:max-w-none ${shellCls}`}>
       {/* Phone: streak, XP, sync, theme and settings open from the avatar at the end of the tab bar. */}
       <AvatarPanel open={menuOpen} onClose={() => setMenuOpen(false)} streak={streak} level={level} xp={xp} pctXp={pctXp} sync={sync} />
 
-      {/* On md+ this wrapper is the fixed sidebar; on phones it vanishes and only the bottom nav shows. */}
-      <div className="contents md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-20 md:flex-col md:gap-2 md:overflow-y-auto md:border-r-2 md:border-border md:bg-surface md:px-3 md:py-5 lg:w-64 lg:px-4">
-        <Link to="/" aria-label="Nihongo Dojo home" className="hidden items-center gap-3 rounded-xl px-1 pb-4 focus-visible:outline-3 focus-visible:outline-blue md:flex md:justify-center lg:justify-start lg:px-3">
-          <span lang="ja" className="text-4xl font-extrabold leading-none text-primary-text">道</span>
-          <span className="hidden text-2xl font-extrabold tracking-tight text-primary-text lg:inline">Nihongo Dojo</span>
-        </Link>
+      {/* On md+ this wrapper is the floating menu; on phones it vanishes and only the bottom nav shows. */}
+      <div className={`contents glass ${frameCls}`}>
+        <div className={`hidden md:flex ${top ? 'items-center' : 'flex-col items-center gap-2 pb-3 lg:flex-row lg:justify-between lg:gap-1'}`}>
+          <Link to="/" aria-label="Nihongo Dojo home" title="Nihongo Dojo" className={`flex items-center gap-3 rounded-xl focus-visible:outline-3 focus-visible:outline-blue ${top ? 'px-2' : 'px-1 lg:px-2'}`}>
+            <span lang="ja" className={`${top ? 'text-2xl' : 'text-4xl'} font-extrabold leading-none text-primary-text`}>道</span>
+            {!top ? <span className="hidden whitespace-nowrap text-xl font-extrabold tracking-tight text-primary-text lg:inline">Nihongo Dojo</span> : null}
+          </Link>
+          {!top ? <FoldButton top={top} label={foldLabel} /> : null}
+        </div>
 
-        <nav ref={navRef} {...(wide ? {} : handlers)} aria-label="Main" data-compact={compact} className={`group glass border-2 border-border/60 shadow-[0_2px_12px_rgb(0_0_0/0.08)] fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full touch-pan-y md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:flex-1 md:flex-col md:justify-start md:gap-1 md:border-t-0 md:bg-transparent md:pb-0 md:shadow-none md:before:hidden`}>
+        <nav ref={navRef} {...(wide ? {} : handlers)} aria-label="Main" data-compact={compact} className={`group glass border-2 border-border/60 shadow-[0_2px_12px_rgb(0_0_0/0.08)] fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md justify-around rounded-3xl transition-all duration-300 max-md:data-[compact=true]:inset-x-14 max-md:data-[compact=true]:rounded-full touch-pan-y md:static md:inset-x-auto md:rounded-none md:border-0 md:shadow-none md:backdrop-blur-none md:z-auto md:mx-0 md:max-w-none md:bg-transparent md:pb-0 md:before:hidden ${navWideCls}`}>
           {lens && !wide ? <span aria-hidden data-drag={dragging} className="tab-lens pointer-events-none absolute inset-y-1 z-0 rounded-[18px] bg-blue/12 group-data-[compact=true]:rounded-full md:hidden" style={{ left: lens.left, width: lens.width, transition: lens.instant ? 'none' : undefined }} /> : null}
           {NAV.map((n) => {
             const phoneActive = n.match ? n.match(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const wideActive = (n.wideMatch ?? n.match) ? (n.wideMatch ?? n.match)!(pathname) : n.to === '/' ? pathname === '/' : pathname.startsWith(n.to);
             const active = wide ? wideActive : phoneActive;
             return (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none md:rounded-xl md:border-2 md:py-2.5 lg:flex-row lg:justify-start lg:gap-4 lg:px-3 lg:text-[15px] ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
+              <NavLink key={n.to} to={n.to} end={n.to === '/'} title={wide ? n.label : undefined} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none ${linkWideCls} ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
                 {n.to === '/review' && reviewCue ? <span className="review-cue relative max-md:inline-flex">{n.icon}<span aria-hidden className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface md:hidden" /></span> : n.icon}
-                <span className="max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 md:sr-only lg:not-sr-only">{n.label}</span>
-                {n.to === '/review' && due > 0 ? <span className="absolute right-[28%] top-1.5 hidden min-w-5 md:inline rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white md:right-1.5 md:top-0.5 lg:static lg:ml-auto" aria-hidden>{due > 99 ? '99+' : due}</span> : null}
+                <span className={`max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 ${labelWideCls}`}>{n.label}</span>
+                {n.to === '/review' && due > 0 ? <span className={`absolute right-[28%] top-1.5 hidden min-w-5 md:inline rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white ${badgeWideCls}`} aria-hidden>{due > 99 ? '99+' : due}</span> : null}
               </NavLink>
             );
           })}
@@ -113,25 +134,35 @@ export function AppShell() {
           </button>
         </nav>
 
-        <div className="hidden flex-col gap-3 md:flex">
-          <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-border p-2 lg:items-stretch lg:p-3">
-            <span aria-label={`Streak ${streak} days`} className="flex items-center justify-center gap-2 font-extrabold text-warning-dark lg:justify-start">
-              <span aria-hidden className="text-xl">🔥</span>
-              <span className="text-sm lg:text-base">{streak}<span className="hidden lg:inline"> day streak</span></span>
-            </span>
-            <span aria-label={`Level ${level}, ${xp} XP`} className="hidden flex-col gap-1 text-sm font-extrabold text-blue-dark lg:flex">
-              <span>Lv {level} · {xp} XP</span>
-              <span className="block h-2 w-full overflow-hidden rounded-full bg-border" aria-hidden>
-                <span className="block h-full rounded-full bg-blue" style={{ width: pctXp }} />
-              </span>
-            </span>
-            <span className="flex items-center justify-center gap-2 text-xs font-bold text-muted lg:justify-start">
-              <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
-              <span className="hidden lg:inline">{sync.label}</span>
-            </span>
-            <ThemeButton className="self-center lg:self-start" />
+        {top ? (
+          <div className="hidden items-center gap-1 border-l-2 border-border/60 pl-2 md:flex">
+            <span aria-label={`Streak ${streak} days`} title={`${streak} day streak`} className="flex items-center gap-1 px-1 text-sm font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak}</span>
+            <span aria-label={`Level ${level}, ${xp} XP`} title={`Lv ${level} · ${xp} XP`} className="px-1 text-sm font-extrabold text-blue-dark">Lv {level}</span>
+            <span role="img" aria-label={sync.label} title={sync.label} className={`mx-1 h-2.5 w-2.5 rounded-full ${sync.color}`} />
+            <ThemeButton />
+            <FoldButton top={top} label={foldLabel} />
           </div>
-        </div>
+        ) : (
+          <div className="hidden flex-col gap-3 md:flex">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-border/60 p-2 lg:items-stretch lg:p-3">
+              <span aria-label={`Streak ${streak} days`} className="flex items-center justify-center gap-2 font-extrabold text-warning-dark lg:justify-start">
+                <span aria-hidden className="text-xl">🔥</span>
+                <span className="text-sm lg:text-base">{streak}<span className="hidden lg:inline"> day streak</span></span>
+              </span>
+              <span aria-label={`Level ${level}, ${xp} XP`} className="hidden flex-col gap-1 text-sm font-extrabold text-blue-dark lg:flex">
+                <span>Lv {level} · {xp} XP</span>
+                <span className="block h-2 w-full overflow-hidden rounded-full bg-border" aria-hidden>
+                  <span className="block h-full rounded-full bg-blue" style={{ width: pctXp }} />
+                </span>
+              </span>
+              <span className="flex items-center justify-center gap-2 text-xs font-bold text-muted lg:justify-start">
+                <span role="img" aria-label={sync.label} title={sync.label} className={`h-3 w-3 rounded-full ${sync.color}`} />
+                <span className="hidden lg:inline">{sync.label}</span>
+              </span>
+              <ThemeButton className="self-center lg:self-start" />
+            </div>
+          </div>
+        )}
       </div>
 
       <main className="flex-1 pt-[env(safe-area-inset-top)] pb-32 md:pt-0 md:pb-10">
@@ -140,6 +171,18 @@ export function AppShell() {
         </div>
       </main>
     </div>
+  );
+}
+
+/** Wide screens: folds the side menu up into a top bar, or opens it back out to the side. */
+function FoldButton({ top, label }: { top: boolean; label: string }) {
+  return (
+    <button type="button" onClick={() => navModePref.set(top ? 'side' : 'top')} aria-label={label} title={label}
+      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
+      {top
+        ? <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16M14 10l2 2-2 2" /></svg>
+        : <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M10 15l2-2 2 2" /></svg>}
+    </button>
   );
 }
 

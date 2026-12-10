@@ -5,6 +5,12 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 
 ## 2026-12-10
 
+### Changed (#43)
+- Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
+- Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
+- Home is one column at the same width as Review, and on computers it no longer repeats the "Nihongo Dojo" logo (the menu already shows it). The ✏️ customize button sits beside the greeting.
+- Settings on computers: cards flow down two columns, so there is no empty gap under Account and sync.
+
 ### Fixed (#42)
 - **Typing after "So close!"**: answering wrong after a close answer could leave the iPhone screen shifted and
   untappable. The answer box now lets go of the keyboard before feedback shows, and the page pans back when the

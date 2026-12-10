@@ -102,7 +102,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     body = (
       <>
         {/* Stays pinned while the details scroll underneath. */}
-        <div className="sticky top-0 z-10 -mx-4 -mt-4 flex w-[calc(100%+2rem)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-4 py-3 backdrop-blur-md md:-mt-6">
+        <div className="sticky top-0 md:top-[var(--float-top,0px)] z-10 -mx-4 -mt-4 flex w-[calc(100%+2rem)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-4 py-3 backdrop-blur-md md:-mt-6">
           <div lang="ja" className="text-[72px] font-bold leading-none">{k.char}</div>
           <div className="min-w-0 flex-1 text-left">
             <div className="text-2xl font-extrabold leading-tight">{k.primaryMeaning}</div>

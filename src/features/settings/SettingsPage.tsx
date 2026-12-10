@@ -122,8 +122,9 @@ export default function SettingsPage() {
   const closeReset = () => { setResetOpen(false); setTyped(''); };
 
   return (
-    <div className="mx-auto grid max-w-xl grid-cols-1 gap-4 p-4 md:max-w-3xl lg:max-w-5xl lg:grid-cols-2 lg:items-start lg:py-8">
-      <h1 className="text-2xl font-extrabold lg:col-span-2">Settings</h1>
+    <div className="mx-auto grid max-w-xl grid-cols-1 gap-4 px-4 py-5 md:max-w-none lg:block lg:columns-2 lg:gap-4 lg:*:mb-4 lg:*:break-inside-avoid">
+      {/* Wide screens: cards flow down two columns, so a short card leaves no gap beside a tall one. */}
+      <h1 className="text-2xl font-extrabold lg:[column-span:all]">Settings</h1>
       <Account />
 
       <Card>

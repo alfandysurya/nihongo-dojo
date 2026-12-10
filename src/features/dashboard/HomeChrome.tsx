@@ -22,19 +22,22 @@ export function HomeHeader({ className = '', onCustomize }: { className?: string
   const g = greetingFor(useHour());
   return (
     <header className={`anim-fade-up flex flex-col gap-3 ${className}`}>
-      <div className="flex items-center gap-2.5">
+      {/* Wide screens already show the logo in the menu, so it only shows here on phones. */}
+      <div className="flex items-center gap-2.5 md:hidden">
         <span aria-hidden lang="ja" className="grid h-10 w-10 place-items-center rounded-xl border-b-4 border-primary-dark bg-primary text-2xl font-extrabold leading-none text-white">道</span>
         <span className="flex-1 text-xl font-extrabold tracking-tight text-primary-text">Nihongo Dojo</span>
-        <button type="button" onClick={onCustomize} aria-label="Customize Home" className="grid h-10 w-10 place-items-center rounded-full text-lg text-muted hover:bg-surface-2">✏️</button>
       </div>
-      <div>
-        <h1 className="text-2xl font-extrabold leading-tight">
-          <span lang="ja">{g.ja}</span>{name ? `, ${name}` : ''}!
-        </h1>
-        <p className="text-sm font-semibold text-muted">
-          {g.romaji} · {g.en}
-          {!name ? <> · <Link to="/settings" className="font-extrabold text-blue">Add your name</Link></> : null}
-        </p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-extrabold leading-tight">
+            <span lang="ja">{g.ja}</span>{name ? `, ${name}` : ''}!
+          </h1>
+          <p className="text-sm font-semibold text-muted">
+            {g.romaji} · {g.en}
+            {!name ? <> · <Link to="/settings" className="font-extrabold text-blue">Add your name</Link></> : null}
+          </p>
+        </div>
+        <button type="button" onClick={onCustomize} aria-label="Customize Home" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-muted hover:bg-surface-2">✏️</button>
       </div>
     </header>
   );
