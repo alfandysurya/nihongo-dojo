@@ -1,57 +1,72 @@
 # Changelog
 
-Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.github.io/nihongo-dojo/
-(deploys on every merge to `main`). Dates are when the pull request was merged.
+All notable changes to this project are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2026-12-10
+## [Unreleased]
 
-### Changed (#44)
-- Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
-- Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
-- Home is one column at the same width as Review, and on computers it no longer repeats the "Nihongo Dojo" logo (the menu already shows it). The ✏️ customize button sits beside the greeting.
-- Settings on computers: cards flow down two columns, so there is no empty gap under Account and sync.
+### Changed
+- (#44) Desktop menu and layout:
+  - Computer: the menu now floats as a frosted card on the left. A button next to the logo folds it into a floating bar along the top, and a button at the end of that bar puts it back on the side. The choice is saved on the device.
+  - Learn: the KANA / N5 / N4 tabs float on frosted glass as you scroll, right below the top bar when the menu is folded up.
+  - Home is one column at the same width as Review, and on computers it no longer repeats the "Nihongo Dojo" logo (the menu already shows it). The ✏️ customize button sits beside the greeting.
+  - Settings on computers: cards flow down two columns, so there is no empty gap under Account and sync.
 
-### Fixed (#42)
+## [0.1.0] - 2026-12-10
+
+First tagged release. Live at https://alfandysurya.github.io/nihongo-dojo/ (deploys on every merge to `main`).
+
+### Added
+- MIT license, contribution guide, Code of Conduct, issue and pull request templates, security policy.
+- This changelog and semantic versioning, starting at 0.1.0.
+
+### Earlier changes
+Before versioning, changes were logged by the date their pull request merged:
+
+### 2026-12-10
+
+#### Fixed (#42)
 - **Typing after "So close!"**: answering wrong after a close answer could leave the iPhone screen shifted and
   untappable. The answer box now lets go of the keyboard before feedback shows, and the page pans back when the
   keyboard closes.
 
-### Changed (#41)
+#### Changed (#41)
 - **Memory label** on Learn path groups: the five pills now read "Memory 2/5"; tap them for what they mean.
 - **Weakest items and Practice these moved to the Review tab** (off Home).
 - **README** rewritten with the logo, a feature list and screenshots (`docs/screenshots/`).
 
-### Added (#40)
+#### Added (#40)
 - **Home header**: the Nihongo Dojo logo and name, plus a greeting that follows the clock: おはよう (Ohayō) in the
   morning, こんにちは (Konnichiwa) in the day and こんばんは (Konbanwa) in the evening, with your name.
 - **Your name** in Settings (saved on this device).
 - **Customize Home** (✏️): move sections up or down, remove them, and add them back from the same menu. Reset
   restores the default. Saved on this device.
 
-### Fixed (#40)
+#### Fixed (#40)
 - ✕, Back and Done in Look-alike duel and Speed tap go back to where you opened the game (e.g. Home).
 
-### Changed (#39)
+#### Changed (#39)
 - **Games section** on Home and the Review tab: Kanji flashcards (字), Typing challenge (打), Look-alike duel (シツ)
   and Speed tap (あ⚡) grouped as icon tiles, replacing the loose buttons.
 - **✕ on games goes back** to where you opened them (e.g. Home) instead of looping in the flashcard deck picker.
 - **Tab bar shadow** is softer and shorter, so no grey band shows under the bar.
 
-### Fixed (#38)
+#### Fixed (#38)
 - **Study screens opened from a scrolled Home** (e.g. Practice these) no longer sit shifted down with a gap under
   Continue on iPhone: every new screen starts at the top, and the page behind a study screen can't scroll.
 
-### Fixed (#37)
+#### Fixed (#37)
 - **"I got it" is always visible**: it moved next to the card's title, so tall kanji cards no longer push it off
   the screen.
 
-### Added (#36)
+#### Added (#36)
 - **Kanji flashcards** (Review tab and Home): pick a deck (my kanji, tricky kanji, all N5, all N4) and whether the
   front shows the kanji or its meaning. Tap to flip; the back has the meaning, Japanese/Chinese readings with romaji,
   words that use it, its building blocks and audio. Swipe right or tap "Know it" to put a card away, swipe left or
   "Again" to see it later in the deck. At the end you can redo just the ones you missed. Never changes your reviews.
 
-### Changed (#35)
+#### Changed (#35)
 - **Practice these, upgraded**:
   - Starts with each item's study card again (meaning, readings, words) so you can refresh it first.
   - "I got it" on that card takes the item off your weak list; it only comes back if you miss it again (saved on
@@ -60,12 +75,12 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
   - Harder kanji questions: which word uses the kanji, its Chinese reading (on), and what one of its words means.
 - **Summary screen**: the accuracy box is centred when it's the only one.
 
-### Fixed (#34)
+#### Fixed (#34)
 - **Word of the day only shows new words**: it never picks a word that's already in your reviews (the "most-missed
   word" day is gone) or one shown in the last 14 days. If today's word was already chosen and has since gone into
   review, a fresh word replaces it; the word you add or mark as known is the one saved for the day.
 
-### Changed (#33)
+#### Changed (#33)
 - **Liquid glass removed**: the phone tab bar always uses the frosted look; the Settings switch is gone.
 - **Tab highlight fits the bar**: taller, with corners that follow the bar's rounded shape (a pill when the bar
   shrinks on scroll).
@@ -73,11 +88,11 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
   waiting. Opening Review clears it until new reviews arrive or the next day starts. The desktop sidebar keeps
   the number.
 
-### Changed (#32)
+#### Changed (#32)
 - **Liquid glass bar is off by default**: the tab bar uses the plain frosted look unless you turn liquid glass on
   in Settings > Appearance.
 
-### Changed (#31)
+#### Changed (#31)
 - **Review tab keeps the tab bar**: Review is now a page inside the app showing what's due today (by kana, kanji,
   words and bank), how many open at midnight, and a Start button; the session itself still runs full screen.
 - **Reviews open at midnight**: everything scheduled for today counts as due from 00:00. Cards saved before the
@@ -87,19 +102,19 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 - **Word of the day never repeats within 14 days**: the "most missed word" rule could bring back a word shown the
   day before.
 
-### Changed (#30)
+#### Changed (#30)
 - **GitHub-style activity graph**: each day's square is shaded by how many items you answered that day, from light
   green (a few) to dark green (your busiest days), with month labels, a Less/More legend, a yearly total and
   tap-a-day details. Matches GitHub's greens in light and dark mode.
 
-### Changed (#29)
+#### Changed (#29)
 - **Day resets at midnight** (was 4 AM): daily goal, streak days and "today" now roll over at 00:00. The home
   screen also refreshes "today" when the day changes while the app stays open.
 - **Liquid glass tab bar** (phone): clear Apple-style glass with a bright rim and a glass lens under the current
   tab. Turn it off in Settings > Appearance (falls back to the frosted bar).
 - **Slide between tabs**: press the bar and slide your finger; the lens follows and lifting opens that tab.
 
-### Changed (#28)
+#### Changed (#28)
 - **Avatar in the tab bar** (phone): the floating 🔥 button is gone. The last tab is your avatar with your streak;
   tap it for streak, XP, sync, theme, awards and settings.
 - **Choose an avatar**: 18 emoji or your own photo (cropped to a circle). Tap the avatar in that panel, or use
@@ -107,37 +122,37 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
 - **Tab bar shrinks while you scroll down** (like Safari): labels hide and the bar narrows; it grows back when you
   scroll up or reach the top.
 
-## 2026-12-09
+### 2026-12-09
 
-### Changed (#27)
+#### Changed (#27)
 - **Floating menus on phones**: the bottom tab bar floats as a rounded frosted-glass bar (Gaussian blur of the page
   behind it). The top bar is gone: streak, level/XP, sync, theme, awards and settings now open from a floating
   🔥 button at the bottom right, just above the tab bar. Desktop sidebar unchanged.
 
-### Removed (#26)
+#### Removed (#26)
 - **Tap sound** on every click (added in #23): too distracting. Right/wrong, match, combo and finish sounds stay.
 
-### Changed (#25)
+#### Changed (#25)
 - **Tappable word lists**: "Words with X" on kanji pages and "Kanji in this word" on word pages are now cards
   with a border, press effect and › arrow, so they look clickable.
 - **Kanji page readings** use the same plain labels as lessons (Japanese kun / Chinese on, blue = used in your words).
 
-### Changed (#24)
+#### Changed (#24)
 - **Harder "Practice these"**: each weak item is now asked 3 ways in rounds: pick the word from its meaning,
   type its reading, type its meaning, with a matching round in between. Misses come back at the end.
 
-### Changed (#23)
+#### Changed (#23)
 - **Compact new-kanji card**: the kanji, meaning and speaker sit in a header that stays pinned with a blur while
   you scroll. Only the readings your words use show by default ("+N more" for the rest), the explanation hides
   behind "Why 2 kinds?", and the word list is tighter. Words like 一日 (いちにち) now show 日 = にち instead of
   "special reading".
 - **Tap sound** on every button, link and choice (follows the sound switch in Settings).
 
-### Fixed
+#### Fixed
 - **"Practice these" on Weakest items** (#22) opened the normal review, which said "All caught up" when nothing was
   due. It now practises exactly those items, due or not, without changing their review schedule.
 
-### Changed
+#### Changed
 - **Animations** (#22): questions slide in, the right-answer banner pops, the wrong-answer banner slides up, the
   end-of-session screen bounces in with confetti and counts up XP and accuracy, dashboard cards fade in one by one.
   All motion turns off with the phone's Reduce Motion setting.
@@ -152,7 +167,7 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
   readings used in your words are blue, and each word says which reading the kanji takes there
   ("日 reads にち here") or flags a special reading (明後日 あさって).
 
-### Added
+#### Added
 - **Example sentences** for N5/N4 words (#18): one sentence on the word of the day and up to two on each
   word page, with furigana, English and a speaker button. 935 of 1,386 words have one. From Tatoeba via Kanjium.
 - **Kanji building blocks and sound families** (#17): each kanji page shows its parts with meanings (meaning
@@ -167,30 +182,33 @@ Nihongo Dojo: a private JLPT N5/N4 study app. Live at https://alfandysurya.githu
   typing challenge (#9).
 - **Build id** at the bottom of Settings, to check which version a device runs (#11).
 
-### Changed
+#### Changed
 - **Review covers everything from the day before** (#15): "Got it" on the word of the day now brings the word
   back in tomorrow's review (it used to wait 3 days), and a word of the day you saw without tapping anything
   goes into the next day's review.
 - The Settings icon is a real gear, so it no longer looks like a theme switch (#10).
 - Buttons show a pointer and hover feedback (#8).
 
-### Fixed
+#### Fixed
 - iPhone: the question stays visible above the keyboard while typing (#12).
 - iPhone: Settings no longer runs off the right edge (date input #10, file picker #11).
 - Phones load new versions right after a deploy instead of a cached old copy (#11).
 
-### Setup and private access
+#### Setup and private access
 - Sign-in wall with an email allowlist (#5), connected to Supabase for sync between devices (#6).
   Google sign-in is behind `VITE_GOOGLE_AUTH` (#7).
 
-### On hold
+#### On hold
 - **Study reminders** (#13, open, not merged): push notifications for the word of the day and due reviews.
   Needs a Supabase migration, three GitHub secrets and Add to Home Screen on iPhone (see `supabase/README.md`).
 
-## 2026-12-08
+### 2026-12-08
 
 - **Phase 1** (#1): hiragana, katakana, N5/N4 kanji and vocabulary lessons, spaced-repetition reviews
   (1, 3, 7, 30 days), dashboard, XP, streaks, achievements, word of the day, My bank with CSV import/export.
 - Speed Tap no longer offers two right answers (#2).
 - Desktop and tablet layout (#3).
 - Hosted on GitHub Pages (#4, 2026-12-09).
+
+[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/alfandysurya/nihongo-dojo/releases/tag/v0.1.0
