@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- (#47) Timed typing challenge: pick Off, 20, 10 or 5 seconds per question. A countdown and a shrinking bar show the
+  time left; running out counts as a miss (then you type the answer once). The summary shows how long you took.
+
 ### Changed
 - (#46) Typing challenge and romaji typing:
   - Pick what to practise, like flashcards: everything learned, my kanji, my words, tricky ones, or all N5/N4

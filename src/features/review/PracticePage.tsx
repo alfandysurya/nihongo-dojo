@@ -26,6 +26,7 @@ const DECKS: { id: DeckId; label: string; note: string }[] = [
   { id: 'n5w', label: 'All N5 words', note: 'Including ones not learned yet' },
   { id: 'n4w', label: 'All N4 words', note: 'Including ones not learned yet' },
 ];
+const TIMERS = [0, 20, 10, 5] as const;
 const MODES: { id: Mode; label: string }[] = [
   { id: 'mixed', label: 'Both' },
   { id: 'reading', label: 'Reading' },
@@ -44,7 +45,9 @@ export default function PracticePage() {
   const gotIt = useGotIt();
   const deck = (DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : null) as DeckId | null;
   const mode: Mode = params.get('type') === 'reading' || params.get('type') === 'meaning' ? (params.get('type') as Mode) : 'mixed';
+  const timer = TIMERS.find((t) => String(t) === params.get('timer')) ?? 0;
   const [round, setRound] = useState<Exercise[] | null>(null);
+  const [startedAt, setStartedAt] = useState(0);
   const [roundNo, setRoundNo] = useState(0);
 
   const decks = useMemo(() => {
@@ -69,12 +72,14 @@ export default function PracticePage() {
     setRound(buildTypingChallenge(decks[deck], env.ctx, makeRng(Date.now()), 15, mode));
   }, [env, decks, deck, mode, round]);
 
-  const pick = (next: { deck?: DeckId | null; type?: Mode }) => {
+  const pick = (next: { deck?: DeckId | null; type?: Mode; timer?: number }) => {
     const d = next.deck === undefined ? deck : next.deck;
     const t = next.type ?? mode;
+    const tm = next.timer ?? timer;
     setRound(null);
-    setParams({ ...(d ? { deck: d } : {}), type: t }, { replace: true });
+    setParams({ ...(d ? { deck: d } : {}), type: t, ...(tm ? { timer: String(tm) } : {}) }, { replace: true });
   };
+  useEffect(() => { if (round) setStartedAt(Date.now()); }, [round]);
 
   if (!env || !decks) return <LoadingScreen />;
 
@@ -96,6 +101,16 @@ export default function PracticePage() {
             </button>
           ))}
         </div>
+        <div className="text-sm font-bold" id="timer-label">Timer</div>
+        <div role="radiogroup" aria-labelledby="timer-label" className="grid grid-cols-4 gap-2">
+          {TIMERS.map((t) => (
+            <button key={t} type="button" role="radio" aria-checked={timer === t} onClick={() => pick({ timer: t, deck: null })}
+              className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${timer === t ? 'border-warning-dark bg-warning text-text' : 'border-border'}`}>
+              {t ? `⏱ ${t}s` : 'Off'}
+            </button>
+          ))}
+        </div>
+        <p className="-mt-2 text-xs font-semibold text-muted">Seconds for each question. Run out and it counts as a miss.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {DECKS.map((d, i) => {
             const n = decks[d.id].length;
@@ -122,9 +137,13 @@ export default function PracticePage() {
       exercises={round}
       env={env}
       retypeWrong
-      onFinish={() => ({ title: 'Challenge complete!' })}
+      timeLimit={timer || undefined}
+      onFinish={() => {
+        const secs = Math.round((Date.now() - startedAt) / 1000);
+        return { title: 'Challenge complete!', extra: timer ? <p className="font-extrabold text-warning-dark">⏱ Finished in {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</p> : undefined };
+      }}
       onQuit={() => goBack(navigate)}
-      headerRight={DECKS.find((d) => d.id === deck)!.label}
+      headerRight={<span className="max-md:hidden">{DECKS.find((d) => d.id === deck)!.label}</span>}
       summaryNote="Practice does not change your review schedule."
       continueLabel="Another challenge"
       onContinue={() => {

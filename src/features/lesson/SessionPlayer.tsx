@@ -54,6 +54,8 @@ export interface SessionPlayerProps {
   retypeWrong?: boolean;
   /** More buttons on the summary, under the main one (e.g. "Other decks"). */
   summaryActions?: ReactNode;
+  /** Seconds to answer each question; running out counts as wrong. Off when unset. */
+  timeLimit?: number;
 }
 
 type Phase = 'question' | 'feedback' | 'soft' | 'retype' | 'summary';
@@ -64,7 +66,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -75,6 +77,8 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const [info, setInfo] = useState<FinishInfo | null>(null);
   const [stats, setStats] = useState<SessionStats | null>(null);
   const [finishError, setFinishError] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [secsLeft, setSecsLeft] = useState(0);
   const viewport = useVisibleViewport();
   const { show: showToast, node: toastNode } = useToast();
 
@@ -112,6 +116,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       setAttempt(0);
       setLast(null);
       setCanCheck(false);
+      setTimedOut(false);
       softUsed.current = false;
       startedAt.current = Date.now();
     } else {
@@ -209,6 +214,25 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     if (phase !== 'question' && phase !== 'retype') blurAnswer();
   }, [phase]);
 
+  // Timed mode: a countdown for each question (restarts after "So close"). Running out counts as a wrong answer.
+  const timed = !!timeLimit && phase === 'question' && !!ex && ex.type !== 'intro' && ex.type !== 'match';
+  useEffect(() => {
+    if (!timed || !ex || !timeLimit) return;
+    const end = Date.now() + timeLimit * 1000;
+    setSecsLeft(timeLimit);
+    const id = setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      setSecsLeft(Math.max(0, left));
+      if (Date.now() >= end && phaseRef.current === 'question') {
+        clearInterval(id);
+        setTimedOut(true);
+        handleResult({ correct: false, given: '', expected: expectedFor(ex, env) });
+      }
+    }, 200);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timed, ex?.key, attempt]);
+
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
   if (phase === 'summary') {
@@ -232,7 +256,17 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           <ProgressBar value={progress} label="Session progress" />
         </div>
         {headerRight ? <div className="text-sm font-extrabold text-muted">{headerRight}</div> : null}
+        {timeLimit ? (
+          <div role="timer" aria-label={`${secsLeft} seconds left`} className={`grid h-10 min-w-12 place-items-center rounded-full border-2 px-2 text-sm font-extrabold tabular-nums ${timed && secsLeft <= 3 ? 'border-danger text-danger anim-pop' : 'border-border text-muted'}`}>
+            ⏱ {timed ? secsLeft : '–'}
+          </div>
+        ) : null}
       </header>
+      {timeLimit ? (
+        <div className="mx-4 h-1.5 overflow-hidden rounded-full bg-border md:mx-auto md:w-full md:max-w-[42rem]" aria-hidden>
+          {timed ? <div key={`${ex.key}:${attempt}`} className="timer-bar h-full rounded-full bg-warning" style={{ animationDuration: `${timeLimit}s` }} /> : null}
+        </div>
+      ) : null}
 
       <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
         <div className="mx-auto h-full max-w-2xl">
@@ -249,14 +283,14 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             last.correct ? (
               <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]} /></div>
             ) : (
-              <div className="anim-slide-up"><Banner kind="error" title="Correct answer:">
+              <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
                 {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
               </Banner></div>
             )
           ) : null}
           {phase === 'retype' && last ? (
-            <div className="anim-slide-up"><Banner kind="error" title="Correct answer:">
+            <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
               <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
               {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
               <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
@@ -289,6 +323,15 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       </Modal>
     </div>
   );
+}
+
+/** The answer to show when time runs out. */
+function expectedFor(ex: Exercise, env: ExerciseEnv): string {
+  if ('accepted' in ex && ex.accepted.length) return ex.accepted[0]!;
+  if (ex.type === 'choice') return ex.options[ex.answer] ?? '';
+  const item = env.getItem(ex.itemId);
+  if (ex.type === 'romaji' && item?.kind === 'kana') return item.data.romaji;
+  return '';
 }
 
 function blurAnswer() {

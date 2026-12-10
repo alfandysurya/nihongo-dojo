@@ -108,3 +108,7 @@ input[type='file'] { max-width: 100%; }
 .menu-morph::view-transition-new(nd-main) { animation: none; }
 .menu-morph::view-transition-old(*) { animation-duration: 160ms; } /* hand over quickly so labels don't double up */
 .menu-morph::view-transition-new(*) { animation-duration: 260ms; }
+
+/* Timed typing challenge: the bar under the header empties over the question's time limit. */
+@keyframes timer-shrink { from { width: 100%; } to { width: 0%; } }
+.timer-bar { animation-name: timer-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
