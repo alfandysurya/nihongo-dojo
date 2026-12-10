@@ -1,7 +1,7 @@
 // Builds lesson and review sessions. Pure: takes items, cards and an rng.
 import { isKatakana, toHiragana } from 'wanakana';
 import type { Lesson } from '../content/types';
-import type { Exercise, Prompt } from './exercise';
+import type { AnswerNote, Exercise, Prompt } from './exercise';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
 import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
@@ -404,11 +404,12 @@ function kanjiWords(ctx: SessionContext, k: Item): Extract<Item, { kind: 'word' 
   if (k.kind !== 'kanji') return [];
   return k.data.wordIds.map((id) => ctx.getItem(id)).filter((w): w is Extract<Item, { kind: 'word' }> => w?.kind === 'word' && w.data.written.includes(k.data.char));
 }
-function askChoice(b: Builder, it: Item, prompt: Prompt, ask: string, correct: string, wrong: string[], optionLang: Lang, romajiOptions = false): Exercise | null {
+const wordNote = (w: Extract<Item, { kind: 'word' }>): AnswerNote => ({ ja: w.data.written, reading: w.data.reading, en: primaryMeaning(w) });
+function askChoice(b: Builder, it: Item, prompt: Prompt, ask: string, correct: string, wrong: string[], optionLang: Lang, romajiOptions = false, note?: AnswerNote): Exercise | null {
   const opts = [...new Set(wrong.filter((w) => w !== correct))].slice(0, 3);
   if (opts.length < 2) return null;
   const options = shuffle([correct, ...opts], b.rng);
-  return { type: 'choice', key: b.key('choice', it.id), cardId: null, itemId: it.id, facet: null, prompt, options, optionLang, answer: options.indexOf(correct), ask, romajiOptions };
+  return { type: 'choice', key: b.key('choice', it.id), cardId: null, itemId: it.id, facet: null, prompt, options, optionLang, answer: options.indexOf(correct), ask, romajiOptions, ...(note ? { note } : {}) };
 }
 /** "Which word uses 日?": one of its words vs words of other kanji that don't contain it. */
 function kanjiWordUse(b: Builder, ctx: SessionContext, it: Item): Exercise | null {
@@ -417,7 +418,7 @@ function kanjiWordUse(b: Builder, ctx: SessionContext, it: Item): Exercise | nul
   if (!mine.length) return null;
   const right = mine[Math.floor(b.rng() * mine.length)]!;
   const others = shuffle(ctx.pool(it).filter((c) => c.id !== it.id), b.rng).flatMap((c) => kanjiWords(ctx, c)).map((w) => w.data.written).filter((w) => !w.includes(it.data.char));
-  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which word uses ${it.data.char}?`, right.data.written, others, 'ja');
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which word uses ${it.data.char}?`, right.data.written, others, 'ja', false, wordNote(right));
 }
 /** "Chinese reading (on) of 日?": its on reading vs other kanji's on readings. */
 function kanjiOnReading(b: Builder, it: Item): Exercise | null {
@@ -437,7 +438,7 @@ function kanjiWordMeaning(b: Builder, ctx: SessionContext, it: Item): Exercise |
   const right = primaryMeaning(w);
   const norms = meaningNorms(w);
   const others = shuffle(ctx.pool(w).filter((c) => c.id !== w.id && c.kind === 'word'), b.rng).map(primaryMeaning).filter((m) => m && !norms.has(normMeaning(m)));
-  return askChoice(b, it, { text: w.data.written, lang: 'ja', furigana: w.data.furigana, hint: `uses ${it.data.char}` }, `What does this word with ${it.data.char} mean?`, right, others, 'en');
+  return askChoice(b, it, { text: w.data.written, lang: 'ja', furigana: w.data.furigana, hint: `uses ${it.data.char}` }, `What does this word with ${it.data.char} mean?`, right, others, 'en', false, wordNote(w));
 }
 
 /** Building blocks and sound part of a kanji (content/kanji-parts.json), as the kanji card shows them. */
@@ -462,7 +463,7 @@ function kanjiBlocks(b: Builder, it: Item, parts: Record<string, CardParts>): Ex
   if (!p || p.parts.length < 2) return null;
   const right = partsLabel(p);
   const others = shuffle(b.ctx.pool(it).filter((c) => c.id !== it.id), b.rng).map((c) => (c.kind === 'kanji' && (parts[c.data.char]?.parts.length ?? 0) >= 2 ? partsLabel(parts[c.data.char]!) : '')).filter(Boolean);
-  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which building blocks make ${it.data.char}?`, right, others, 'ja');
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: it.data.primaryMeaning }, `Which building blocks make ${it.data.char}?`, right, others, 'ja', false, { ja: it.data.char, en: p.parts.map((x) => `${x.c} ${x.m}`.trim()).join(' + ') });
 }
 /** "Which part gives 晴 its sound (セイ)?": the sound part vs its other parts and other blocks. */
 function kanjiSoundPart(b: Builder, it: Item, parts: Record<string, CardParts>): Exercise | null {
@@ -471,7 +472,7 @@ function kanjiSoundPart(b: Builder, it: Item, parts: Record<string, CardParts>):
   if (!p?.sound) return null;
   const right = p.sound.c;
   const others = [...p.parts.map((x) => x.c), ...shuffle(b.ctx.pool(it), b.rng).flatMap((c) => (c.kind === 'kanji' ? parts[c.data.char]?.parts.map((x) => x.c) ?? [] : []))].filter((c) => c !== right && c !== it.data.char);
-  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: 'reading' }, `Which part gives ${it.data.char} its sound (${p.sound.reading})?`, right, others, 'ja');
+  return askChoice(b, it, { text: it.data.char, lang: 'ja', hint: 'reading' }, `Which part gives ${it.data.char} its sound (${p.sound.reading})?`, right, others, 'ja', false, { ja: right, reading: p.sound.reading, en: `${right} gives ${it.data.char} its sound` });
 }
 
 /** Everything on one kanji's card as questions: the card first, then (shuffled) meaning and reading typing, its kun
