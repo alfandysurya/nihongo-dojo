@@ -63,6 +63,7 @@ export default function KanjiDetail() {
         <div className="mt-2 flex justify-center"><SpeakButton text={spokenReading({ kind: 'kanji', id: `kanji:${k.char}`, data: k })} size="sm" /></div>
         <div className="mt-2 text-xl font-extrabold">{k.meanings.join(', ')}</div>
         <div className="text-sm text-muted">{k.level.toUpperCase()} · {k.strokes} strokes{k.freq ? ` · frequency rank ${k.freq}` : ''}</div>
+        <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-xl border-2 border-b-4 border-blue-dark bg-blue px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-white active:translate-y-[2px] active:border-b-2">✏️ Quiz me on this card</Link>
       </Card>
 
       <KanjiPartsCard char={k.char} />

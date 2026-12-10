@@ -150,7 +150,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   return (
     <div className="space-y-3 pt-2">
       <div className="flex items-center gap-3">
-        <p className="flex-1 text-lg font-extrabold">{exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word'}</p>
+        <p className="flex-1 text-lg font-extrabold">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
         {/* Up top so it is visible without scrolling, even when the card is tall. */}
         {exercise.gotIt ? <GotItButton itemId={item.id} /> : null}
       </div>

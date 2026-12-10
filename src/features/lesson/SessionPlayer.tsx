@@ -78,6 +78,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const [stats, setStats] = useState<SessionStats | null>(null);
   const [finishError, setFinishError] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
+  const [softHint, setSoftHint] = useState<NonNullable<ExerciseResult['soft']> | null>(null);
   const [secsLeft, setSecsLeft] = useState(0);
   const viewport = useVisibleViewport();
   const { show: showToast, node: toastNode } = useToast();
@@ -117,6 +118,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       setLast(null);
       setCanCheck(false);
       setTimedOut(false);
+      setSoftHint(null);
       softUsed.current = false;
       startedAt.current = Date.now();
     } else {
@@ -138,13 +140,13 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         else { play('wrong'); setAttempt((a) => a + 1); setCanCheck(false); }
         return;
       }
+      // "So close": the hint shows and the answer box stays open, so you fix it and press Enter again.
       if (r.soft && !softUsed.current && !r.correct) {
         softUsed.current = true;
-        blurAnswer();
-        setLast(r);
-        setPhase('soft');
+        setSoftHint(r.soft);
         return;
       }
+      setSoftHint(null);
       if (r.soft) r = { ...r, soft: undefined };
       const isRequeue = ex.key.endsWith(REQUEUE_SUFFIX);
       if (ex.cardId && !isRequeue) {
@@ -296,7 +298,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
               <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
             </Banner></div>
           ) : null}
-          {phase === 'soft' && last?.soft ? <div className="anim-slide-up"><Banner kind="hint" title="So close!">{SOFT_TEXT[last.soft]}</Banner></div> : null}
+          {phase === 'question' && softHint ? <div className="anim-slide-up"><Banner kind="hint" title="So close! Fix it and press Enter.">{SOFT_TEXT[softHint]}</Banner></div> : null}
           <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={(phase === 'question' || phase === 'retype') && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
@@ -380,7 +382,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue, a
       <div className="flex w-full flex-col gap-2 md:mx-auto md:max-w-xl">
         <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
         {actions}
-        <Button block variant="outline" disabled={!info} onClick={() => navigate('/')}>Back to Home</Button>
+        <Button block variant="outline" disabled={!info} onClick={() => navigate('/learn')}>Back to Learn</Button>
       </div>
     </div>
   );
