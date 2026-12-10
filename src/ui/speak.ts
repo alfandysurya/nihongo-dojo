@@ -31,18 +31,28 @@ export function speak(text: string, rate = 0.85): void {
 }
 
 /** Auto-play (lessons, answers): only when sound effects are on. Buttons call speak() directly. */
+let pending: ReturnType<typeof setTimeout> | undefined;
 export function autoSpeak(text: string, delayMs = 0): void {
   if (!soundOn()) return;
-  if (delayMs) setTimeout(() => speak(text), delayMs);
+  clearTimeout(pending);
+  if (delayMs) pending = setTimeout(() => speak(text), delayMs);
   else speak(text);
 }
 
-/** The kana to say for an item: word reading, kana char, or a kanji's first kun (else on) reading. */
+/** Stop anything being said or about to be said (moving to the next question), so a word never plays over the next one. */
+export function stopSpeaking(): void {
+  clearTimeout(pending);
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+/** The kana to say for an item: word reading, kana char, or for a kanji the reading the course teaches and quizzes
+ *  (so the voice matches the answer you type), else its first kun or on reading. */
 export function spokenReading(item: Item | undefined): string {
   if (!item) return '';
   if (item.kind === 'word') return item.data.reading;
   if (item.kind === 'kana') return item.data.char;
-  return (item.data.kun[0] ?? item.data.on[0] ?? '').split('.')[0] ?? '';
+  const r = item.data.quizReadings[0] ?? item.data.kun[0] ?? item.data.on[0] ?? '';
+  return r.replace(/[.-]/g, '');
 }
 
 /** iPhone Safari only allows speech after a tap: say nothing, silently, on the first touch. */

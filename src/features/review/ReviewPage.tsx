@@ -96,6 +96,7 @@ export default function ReviewPage() {
         onFinish={async () => ({ title: 'Practice complete!' })}
         onQuit={() => navigate('/')}
         headerRight="Weak items"
+        retypeWrong
         summaryNote="Practice doesn't change your review schedule."
         continueLabel="Practise again"
         onContinue={() => {

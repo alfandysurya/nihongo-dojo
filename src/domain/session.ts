@@ -351,7 +351,8 @@ export function buildLevelTest(items: Item[], ctx: SessionContext, rng: Rng): Ex
 
 /** Typing-only practice: `count` random items, each asked as reading typing or meaning typing (kana: romaji typing).
  *  Never touches SRS; the caller decides what to do with the answers. */
-export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 15): Exercise[] {
+/** mode: which questions to ask. 'reading' skips items with no reading to type (kana-only words). */
+export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 15, mode: 'mixed' | 'reading' | 'meaning' = 'mixed'): Exercise[] {
   const b = new Builder(ctx, rng);
   const out: Exercise[] = [];
   for (const item of shuffle(items, rng)) {
@@ -359,7 +360,8 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
     const variants: (() => Exercise | null)[] =
       item.kind === 'kana'
         ? [() => b.romajiTyping(item)]
-        : facetsFor(item).map((f) => (f === 'reading' ? () => b.readingTyping(item) : () => b.meaningTyping(item)));
+        : facetsFor(item).filter((f) => mode === 'mixed' || f === mode).map((f) => (f === 'reading' ? () => b.readingTyping(item) : () => b.meaningTyping(item)));
+    if (!variants.length) continue;
     const first = Math.floor(rng() * variants.length);
     const ex = variants[first]() ?? variants.map((v) => v()).find(Boolean) ?? null;
     if (ex) out.push(ex);
