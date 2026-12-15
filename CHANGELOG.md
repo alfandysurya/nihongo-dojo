@@ -12,11 +12,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   questions in lessons, reviews and Practice these become listening questions, for words you have already met and for
   kana choices. They count in your accuracy and use the same "So close" and retype-after-a-miss help as typed
   questions. Skipped automatically on devices without a Japanese voice.
-
-### Added
 - (#52) Furigana switch in Settings: Always (as before), Hide in quizzes, or Never. "Hide in quizzes" removes the
   small kana over kanji while you are being tested (lesson, review and practice questions) but keeps it on study
   cards, word and kanji pages, the word of the day and example sentences. Romaji is never hidden. Saved per device.
+- Settings has an App version card with a "Check for update" button: it asks for the newest deployed version and
+  reloads into it right away, or says you're already on the newest one.
 
 ### Changed
 - (#50) Answer notes show each fact once: nothing the banner already shows, no note for kana (and none at all when
