@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useContent, type ContentIndex } from '../../content/load';
 import type { SessionContext } from '../../domain/session';
+import { canListen } from '../../ui/speak';
 import { shouldShowFurigana } from '../../domain/furigana';
 import type { Item } from '../../domain/model';
 import { useCardMap, useItemResolver } from '../../data/queries';
@@ -40,6 +41,8 @@ export function useSessionEnv(): SessionEnv | null {
     }
     const ctx: SessionContext = {
       getItem: resolve,
+      // Read at build time: voices can load a moment after the page opens.
+      get listening() { return canListen(); },
       pool: (item) => (pools.get(poolKey(item)) ?? []).filter((i) => i.id !== item.id),
     };
     const showRuby = (char: string) => shouldShowFurigana(char, (c) => cards.get(`kanji:${c}#meaning`)?.stage ?? 0);
