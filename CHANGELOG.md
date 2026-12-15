@@ -7,14 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
-- (#phase1) Listening questions. Hear a word (it plays once on its own; tap to replay, or play it slowly) and either
+- (#52) Listening questions. Hear a word (it plays once on its own; tap to replay, or play it slowly) and either
   pick the written word (romaji shown under each choice) or type what you hear in romaji. About 1 in 6 eligible
   questions in lessons, reviews and Practice these become listening questions, for words you have already met and for
   kana choices. They count in your accuracy and use the same "So close" and retype-after-a-miss help as typed
   questions. Skipped automatically on devices without a Japanese voice.
 
 ### Added
-- (#phase1) Furigana switch in Settings: Always (as before), Hide in quizzes, or Never. "Hide in quizzes" removes the
+- (#52) Furigana switch in Settings: Always (as before), Hide in quizzes, or Never. "Hide in quizzes" removes the
   small kana over kanji while you are being tested (lesson, review and practice questions) but keeps it on study
   cards, word and kanji pages, the word of the day and example sentences. Romaji is never hidden. Saved per device.
 
