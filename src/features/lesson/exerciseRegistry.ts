@@ -1,5 +1,6 @@
 import { ChoiceExercise } from './exercises/ChoiceExercise';
 import { IntroExercise } from './exercises/IntroExercise';
+import { ListenChoiceExercise, ListenTypeExercise } from './exercises/ListenExercises';
 import { MatchExercise } from './exercises/MatchExercise';
 import { MeaningExercise, ReadingExercise, RomajiExercise } from './exercises/TextExercises';
 import type { ExerciseRegistry } from './exercises/types';
@@ -11,5 +12,7 @@ export const exerciseRegistry: ExerciseRegistry = {
   reading: ReadingExercise,
   meaning: MeaningExercise,
   romaji: RomajiExercise,
+  'listen-choice': ListenChoiceExercise,
+  'listen-type': ListenTypeExercise,
   match: MatchExercise,
 };

@@ -11,6 +11,7 @@ import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
 import { setSoundOn, useSoundOn } from '../../ui/sound';
+import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 import { checkForUpdate, type UpdateResult } from '../../app/update';
 
@@ -96,7 +97,10 @@ function Account() {
 
 const THEMES: { id: ThemePref; label: string }[] = [{ id: 'system', label: 'Auto' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }];
 
+const FURIGANA: { id: FuriganaPref; label: string }[] = [{ id: 'always', label: 'Always' }, { id: 'quiz', label: 'Hide in quizzes' }, { id: 'never', label: 'Never' }];
+
 function Appearance() {
+  const furigana = furiganaPref.use();
   const { pref } = useTheme();
   const sound = useSoundOn();
   const name = namePref.use();
@@ -118,6 +122,13 @@ function Appearance() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
+      <div className="mb-1 mt-4 text-sm font-bold" id="furigana-label">Furigana (small kana over kanji)</div>
+      <div role="radiogroup" aria-labelledby="furigana-label" className="grid grid-cols-3 gap-2">
+        {FURIGANA.map((f) => (
+          <button key={f.id} role="radio" aria-checked={furigana === f.id} onClick={() => furiganaPref.set(f.id)} className={`min-h-11 rounded-xl border-2 border-b-4 px-1 text-sm font-extrabold ${furigana === f.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{f.label}</button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">Hide in quizzes keeps furigana on study cards, word pages and answer notes, but hides it while you are being tested. Romaji is never affected. Saved on this device.</p>
       <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sounds and pronunciation</div>
       <div role="radiogroup" aria-labelledby="sound-label" className="grid grid-cols-2 gap-2">
         {([true, false] as const).map((on) => (

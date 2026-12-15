@@ -28,6 +28,10 @@ export type Exercise =
   | (Base & { type: 'meaning'; prompt: Prompt; accepted: string[] })
   /** Kana -> type romaji. */
   | (Base & { type: 'romaji'; prompt: Prompt })
+  /** Hear a word (audio only), pick its written form. options are written forms; optionRomaji (words) sits under each. */
+  | (Base & { type: 'listen-choice'; audio: string; options: string[]; optionRomaji?: string[]; answer: number; note?: AnswerNote })
+  /** Hear a word (audio only), type its reading in romaji (turns into kana). */
+  | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
 

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { AnswerNote, Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
+import { QuizModeContext } from '../../app/furiganaPref';
 import { ACHIEVEMENTS } from '../../domain/achievements';
 import { countCombos } from '../../domain/xp';
 import type { AnswerInput } from '../../data/repo';
@@ -59,7 +60,7 @@ export interface SessionPlayerProps {
 }
 
 type Phase = 'question' | 'feedback' | 'soft' | 'retype' | 'summary';
-const TYPED = new Set(['reading', 'meaning', 'romaji']);
+const TYPED = new Set(['reading', 'meaning', 'romaji', 'listen-type']);
 const REQUEUE_SUFFIX = '~r';
 const SOFT_TEXT = { 'soft-other': 'That is another reading of this kanji, but we want the one used here.', 'soft-near': 'Almost: check the long vowel or double consonant.' } as const;
 const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
@@ -168,7 +169,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       }
       play(r.correct ? 'correct' : 'wrong');
       // Say the reading that is on screen: what you typed when right, the correct answer shown when wrong.
-      const shown = ex.facet === 'reading' && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : spokenReading(env.getItem(ex.itemId));
+      const shown = readingFacet(ex) && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : spokenReading(env.getItem(ex.itemId));
       autoSpeak(shown, 350);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
       setLast(r);
@@ -246,7 +247,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const isMatch = ex.type === 'match';
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
-  const note = ex.type === 'choice' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
+  const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -274,7 +275,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
         <div className="mx-auto h-full max-w-2xl">
           <div key={ex.key} className="anim-ex-in h-full">
-          <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+          <QuizModeContext.Provider value={!isIntro}>
+            <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+          </QuizModeContext.Provider>
           </div>
         </div>
       </main>
@@ -288,7 +291,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             ) : (
               <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
-                {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+                {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
                 {note ? <NoteLine note={note} shown={expectedText} /> : null}
               </Banner></div>
             )
@@ -296,7 +299,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           {phase === 'retype' && last ? (
             <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
               <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
-              {ex.facet === 'reading' && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+              {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
               <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
             </Banner></div>
           ) : null}
@@ -358,10 +361,15 @@ function NoteLine({ note, shown }: { note: AnswerNote; shown?: string }) {
 /** The answer to show when time runs out. */
 function expectedFor(ex: Exercise, env: ExerciseEnv): string {
   if ('accepted' in ex && ex.accepted.length) return ex.accepted[0]!;
-  if (ex.type === 'choice') return ex.options[ex.answer] ?? '';
+  if (ex.type === 'choice' || ex.type === 'listen-choice') return ex.options[ex.answer] ?? '';
   const item = env.getItem(ex.itemId);
   if (ex.type === 'romaji' && item?.kind === 'kana') return item.data.romaji;
   return '';
+}
+
+/** True when the answer shown is a kana reading (a listening choice answers with the written form instead). */
+function readingFacet(ex: Exercise): boolean {
+  return ex.facet === 'reading' && ex.type !== 'listen-choice';
 }
 
 function blurAnswer() {
