@@ -12,6 +12,7 @@ import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
 import { setSoundOn, useSoundOn } from '../../ui/sound';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
+import { checkForUpdate, type UpdateResult } from '../../app/update';
 
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
 const GOALS = [10, 20, 30, 50] as const;
@@ -19,6 +20,29 @@ const STATUS_LABEL = { off: 'Sync is off', synced: 'Synced', syncing: 'Syncing�
 
 const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-lg font-extrabold">{children}</h2>;
 const input = 'w-full min-w-0 rounded-xl border-2 border-border bg-surface px-3 py-2 text-base';
+
+const UPDATE_MSG: Record<UpdateResult, string> = {
+  updating: 'New version found. Updating, the app will reload in a moment…',
+  latest: "You're on the newest version.",
+  offline: "You're offline. Connect to the internet and try again.",
+};
+
+function AppUpdate() {
+  const [checking, setChecking] = useState(false);
+  const [msg, setMsg] = useState('');
+  const check = async () => {
+    setChecking(true); setMsg('');
+    try { setMsg(UPDATE_MSG[await checkForUpdate()]); } catch { setMsg("Couldn't check right now. Try again in a minute."); } finally { setChecking(false); }
+  };
+  return (
+    <Card>
+      <H>App version</H>
+      <p className="mb-2 text-sm text-muted">Version {APP_VERSION} · build {__BUILD_ID__}</p>
+      <Button variant="outline" disabled={checking} onClick={check}>{checking ? 'Checking…' : 'Check for update'}</Button>
+      {msg && <p role="status" className="mt-2 text-sm font-bold">{msg}</p>}
+    </Card>
+  );
+}
 
 function Account() {
   const session = useSession();
@@ -161,6 +185,8 @@ export default function SettingsPage() {
         {backupMsg && <p role="alert" className="mt-2 text-sm font-bold text-danger">{backupMsg}</p>}
       </Card>
 
+      <AppUpdate />
+
       <Card>
         <H>Reset progress</H>
         <p className="mb-2 text-sm text-muted">Deletes all progress, XP, streak and My bank on this device and your account.</p>
@@ -176,7 +202,6 @@ export default function SettingsPage() {
           <li>Kanji parts and sound families from <a className="font-bold text-blue" href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noreferrer">Kanjium</a> and KRADFILE (© EDRDG, Michael Raine, James Rose), CC BY-SA 4.0.</li>
           <li>WanaKana for romaji to kana input, MIT license.</li>
         </ul>
-        <p className="mt-3 text-xs text-muted">Nihongo Dojo version {APP_VERSION} · build {__BUILD_ID__}</p>
       </Card>
 
       <Modal open={!!pending} title="Restore this backup?" onClose={() => setPending(null)}
