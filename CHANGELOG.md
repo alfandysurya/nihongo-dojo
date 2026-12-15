@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- (#phase1) Furigana switch in Settings: Always (as before), Hide in quizzes, or Never. "Hide in quizzes" removes the
+  small kana over kanji while you are being tested (lesson, review and practice questions) but keeps it on study
+  cards, word and kanji pages, the word of the day and example sentences. Romaji is never hidden. Saved per device.
+
 ### Changed
 - (#50) Answer notes show each fact once: nothing the banner already shows, no note for kana (and none at all when
   it would add nothing), and a reading question's note uses that answer's reading (会 · あう), not the usual one.

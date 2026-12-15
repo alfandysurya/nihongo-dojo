@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { AnswerNote, Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
+import { QuizModeContext } from '../../app/furiganaPref';
 import { ACHIEVEMENTS } from '../../domain/achievements';
 import { countCombos } from '../../domain/xp';
 import type { AnswerInput } from '../../data/repo';
@@ -274,7 +275,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
         <div className="mx-auto h-full max-w-2xl">
           <div key={ex.key} className="anim-ex-in h-full">
-          <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+          <QuizModeContext.Provider value={!isIntro}>
+            <View key={`${ex.key}:${attempt}`} exercise={ex} locked={phase === 'feedback' || phase === 'soft'} env={env} onResult={handleResult} onCanCheck={setCanCheck} handle={handle} />
+          </QuizModeContext.Provider>
           </div>
         </div>
       </main>
