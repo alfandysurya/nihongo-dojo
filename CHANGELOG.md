@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- Settings has an App version card with a "Check for update" button: it asks for the newest deployed version and
+  reloads into it right away, or says you're already on the newest one.
+
 ### Changed
 - (#50) Answer notes show each fact once: nothing the banner already shows, no note for kana (and none at all when
   it would add nothing), and a reading question's note uses that answer's reading (会 · あう), not the usual one.
