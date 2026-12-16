@@ -46,7 +46,7 @@ export default function KanaChart() {
 
       <ul className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted" aria-label="Legend">
         {STAGE_NAMES.map((n, i) => (
-          <li key={n} className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-3 rounded" style={{ background: stageColor(i) }} />{n}</li>
+          <li key={n} className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-3 rounded" style={{ background: stageColor(i) }} />{i === 4 ? `★ ${n}` : n}</li>
         ))}
       </ul>
 

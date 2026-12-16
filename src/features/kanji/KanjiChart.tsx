@@ -4,7 +4,7 @@ import type { Kanji } from '../../content/types';
 import { useContent } from '../../content/load';
 import { useCardMap } from '../../data/queries';
 import type { Card } from '../../domain/model';
-import { STAGE_NAMES, stageColor } from '../../ui/StageChip';
+import { STAGE_NAMES, stageColor, stageText } from '../../ui/StageChip';
 import { useKanjiStudy } from './useKanjiStudy';
 
 type View = 'level' | 'element';
@@ -92,7 +92,7 @@ export default function KanjiChart() {
 
       <ul className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted" aria-label="Legend">
         {STAGE_NAMES.map((n, i) => (
-          <li key={n} className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-3 rounded" style={{ background: stageColor(i) }} />{n}</li>
+          <li key={n} className="flex items-center gap-1"><span aria-hidden className="inline-block h-3 w-3 rounded" style={{ background: stageColor(i) }} />{i === 4 ? `★ ${n}` : n}</li>
         ))}
       </ul>
 
@@ -111,9 +111,10 @@ export default function KanjiChart() {
                   key={`${s.key}-${k.id}`}
                   to={`/kanji/${encodeURIComponent(k.char)}`}
                   aria-label={`${k.char}, ${keyword}, ${STAGE_NAMES[stage]}`}
-                  style={{ background: stageColor(stage) }}
-                  className={`flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-black/10 px-1 text-text focus-visible:outline-3 focus-visible:outline-blue ${stage === 4 ? 'ring-2 ring-warning-dark' : ''}`}
+                  style={{ background: stageColor(stage), color: stageText(stage) }}
+                  className={`flex aspect-square min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-black/10 px-1 relative focus-visible:outline-3 focus-visible:outline-blue `}
                 >
+                  {stage === 4 ? <span aria-hidden className="absolute right-1 top-0.5 text-[10px] text-warning">★</span> : null}
                   <span lang="ja" className="text-2xl font-bold leading-none md:text-3xl lg:text-4xl">{k.char}</span>
                   <span className="mt-0.5 w-full truncate text-center text-[10px] font-bold opacity-70 lg:text-xs">{keyword}</span>
                 </Link>

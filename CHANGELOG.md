@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- (#58) Mastery colours read as one scale from cold to ripe: grey New, orange Learning, yellow Familiar, light green
+  Strong, deep green ★ Mastered (was gold, too close to Familiar's yellow). Same on the kana chart, kanji chart and
+  progress chips; text on each colour stays readable in light and dark mode.
+
 ### Added
 - (#57) Scroll-to-top button: a small frosted round arrow appears above the tab bar once you scroll down a long
   page (Learn path, kanji page, charts, lists); tap it to jump back to the top.
