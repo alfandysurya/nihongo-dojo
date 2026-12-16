@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- (#58) Rate kanji in reviews: after each kanji review answer, the Forgot · Hard · Okay · Good · Mastered bar floats
+  above Continue and changes when the kanji comes back. Forgot = back in today's reviews (stage 1), Hard = tomorrow
+  (one stage down), Okay = as the app decided, Good = 1.5× the usual wait, Mastered = top stage, 30 days. Rating in
+  Practice these or on a kanji page now reschedules it the same way.
 - (#58) Kanji example sentences highlight the word in the romaji line and in the English translation too
   (明日 -> Ashita -> tomorrow), not only the kanji.
 

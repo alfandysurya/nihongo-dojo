@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { markGotIt } from './gotIt';
 
 /** Your own 1-5 rating per item ({itemId: {r, at}}), saved on this device. 3 or more also counts as "got it"
- *  (the item leaves "Weakest items"); the SRS schedule is not touched. */
+ *  (the item leaves "Weakest items"). RatingButtons also calls rateCard to reschedule. */
 const KEY = 'nd-rating';
 export type RatingMap = Record<string, { r: number; at: number }>;
 const listeners = new Set<() => void>();
