@@ -7,15 +7,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
-- (#51) Heisig-style kanji cards for all 365 N5/N4 kanji: Heisig keyword as the title, an original memory story
+- (#54) Heisig-style kanji cards for all 365 N5/N4 kanji: Heisig keyword as the title, an original memory story
   built from the kanji's parts (with your own story on top if you write one), a plain-English explanation of how
   it is used, a layer-by-layer structure view and stroke-order animation (KanjiVG), and up to 4 example sentences
   with the kanji highlighted and a speaker button. New-kanji lesson cards show the keyword, story and a sentence.
-- (#51) "How well do you know it?" with 5 buttons (Forgot, Hard, Okay, Good, Mastered) replaces "I got it" in weak
+- (#54) "How well do you know it?" with 5 buttons (Forgot, Hard, Okay, Good, Mastered) replaces "I got it" in weak
   item practice and sits on every kanji page. Okay or better takes the item off Weakest items; SRS is unchanged.
-- (#51) Kanji chart (/kanji-chart): every kanji as a tile coloured by mastery like the kana chart, grouped by
+- (#54) Kanji chart (/kanji-chart): every kanji as a tile coloured by mastery like the kana chart, grouped by
   JLPT level or by element (the shared part, e.g. 口 mouth, 氵 water). Linked from Learn, Review and the desktop menu.
-- (#51) Search (/search): find kanji, words and kana by romaji, English, kana or kanji (yasumi finds 休 and 休み).
+- (#54) Search (/search): find kanji, words and kana by romaji, English, kana or kanji (yasumi finds 休 and 休み).
   Search button in the Home header and the desktop menu.
 
 ### Changed
