@@ -6,7 +6,9 @@ import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import { SpeakButton } from '../../../ui/SpeakButton';
 import { autoSpeak, spokenReading } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
-import { markGotIt, useGotIt } from '../../../app/gotIt';
+import { RatingButtons } from '../../../ui/RatingButtons';
+import { KanjiSentences } from '../../../ui/KanjiSentences';
+import { StoryText, useKanjiStudy } from '../../../ui/KanjiStory';
 
 const clean = (r: string) => r.replace(/^-|-$/g, '').replace(/\./g, '');
 const toHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -79,6 +81,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   useImperativeHandle(handle, () => ({ check: () => onResult({ correct: true, given: '', expected: '' }) }));
   const item = env.getItem(exercise.itemId);
   const say = spokenReading(item);
+  const study = useKanjiStudy(item?.kind === 'kanji' ? item.data.char : '');
   useEffect(() => { if (say) autoSpeak(say, 150); }, [say]);
   if (!item) return <p className="p-4 text-muted">Item not found.</p>;
 
@@ -110,6 +113,8 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
           </div>
           <SpeakButton text={say} size="sm" />
         </div>
+        {study?.kw && study.kw.toLowerCase() !== k.primaryMeaning.toLowerCase() ? <p className="w-full text-left text-sm font-bold text-muted">Keyword: <span className="font-extrabold text-text">{study.kw}</span></p> : null}
+        {study?.story ? <StoryText text={study.story} className="w-full text-left text-sm font-semibold leading-snug" /> : null}
         <KanjiPartsHint char={k.char} />
         <KanjiReadings on={k.on} kun={k.kun} quiz={k.quizReadings} />
         {words.length ? (
@@ -135,6 +140,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
             </ul>
           </div>
         ) : null}
+        <KanjiSentences char={k.char} wordIds={k.wordIds} max={1} compact />
       </>
     );
   } else {
@@ -149,28 +155,15 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   }
   return (
     <div className="space-y-3 pt-2">
-      <div className="flex items-center gap-3">
-        <p className="flex-1 text-lg font-extrabold">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
-        {/* Up top so it is visible without scrolling, even when the card is tall. */}
-        {exercise.gotIt ? <GotItButton itemId={item.id} /> : null}
+      <div>
+        <p className="text-lg font-extrabold">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
       </div>
+      {/* Up top so it is visible without scrolling, even when the card is tall. */}
+      {exercise.gotIt ? <RatingButtons itemId={item.id} /> : null}
       <div className={`relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 text-center ${item.kind === 'kanji' ? 'pt-4 pb-4 md:pt-6' : 'py-6 md:py-10'}`}>
         {body}
         {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
       </div>
     </div>
-  );
-}
-
-/** Weak-item practice: tell the app you understand this item now, so it leaves "Weakest items" until you miss it again. */
-function GotItButton({ itemId }: { itemId: string }) {
-  const got = useGotIt();
-  const [at] = useState(() => Date.now());
-  const done = (got[itemId] ?? 0) >= at;
-  return (
-    <button type="button" onClick={() => markGotIt(itemId)} disabled={done} aria-pressed={done}
-      className={`shrink-0 min-h-11 rounded-xl border-2 border-b-4 px-3 text-sm font-extrabold uppercase tracking-wide transition ${done ? 'border-primary bg-success-bg text-primary-text' : 'border-border text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2'}`}>
-      {done ? '✓ Got it' : '👍 I got it'}
-    </button>
   );
 }

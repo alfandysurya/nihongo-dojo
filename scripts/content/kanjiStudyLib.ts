@@ -37,7 +37,7 @@ export function parseKanjiVG(svg: string, meaningOf: (c: string) => string | und
   let first = true
   for (let m = tag.exec(body); m; m = tag.exec(body)) {
     const [, close, name, attrs, selfClose] = m
-    const attr = (k: string) => new RegExp(`${k}="([^"]*)"`).exec(attrs!)?.[1]
+    const attr = (k: string) => new RegExp(`(?<![\\w:-])${k}="([^"]*)"`).exec(attrs!)?.[1]
     if (name === 'path') {
       const d = attr('d')
       if (!d) continue

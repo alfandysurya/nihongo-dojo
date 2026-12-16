@@ -12,6 +12,54 @@ import { ItemEditor } from './ItemEditor';
 import { KanjiPartsSection } from '../../ui/KanjiParts';
 import { useOverride } from './useOverride';
 import { useState } from 'react';
+import { KanjiStructure } from '../../ui/KanjiStructure';
+import { KanjiSentences } from '../../ui/KanjiSentences';
+import { RatingButtons } from '../../ui/RatingButtons';
+import { StoryText, useKanjiStudy } from '../../ui/KanjiStory';
+import { setOwnStory, useOwnStories } from '../../app/kanjiStory';
+
+/** Our story, or your own (Edit / Reset). */
+function StoryCard({ char, story }: { char: string; story?: string }) {
+  const own = useOwnStories()[char];
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState('');
+  return (
+    <Card>
+      <h2 className="mb-2 text-base font-extrabold">Story</h2>
+      {editing ? (
+        <div className="space-y-2">
+          <label className="sr-only" htmlFor="own-story">Your own story</label>
+          <textarea id="own-story" value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={600} autoFocus
+            placeholder="Write a little story that links the parts and the keyword…"
+            className="w-full rounded-xl border-2 border-border bg-surface-2 p-3 text-base focus:border-blue focus:outline-none" />
+          <div className="flex gap-2">
+            <Button onClick={() => { setOwnStory(char, text); setEditing(false); }}>Save</Button>
+            <Button variant="outline" onClick={() => setEditing(false)}>Cancel</Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {own ? (
+            <div className="rounded-xl border-2 border-primary bg-success-bg p-3">
+              <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-primary-text">Your story</p>
+              <p className="whitespace-pre-wrap text-base font-semibold">{own}</p>
+            </div>
+          ) : null}
+          {story ? (
+            <div className={own ? 'mt-2' : ''}>
+              {own ? <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-muted">Our story</p> : null}
+              <StoryText text={story} className="text-base font-semibold leading-relaxed" />
+            </div>
+          ) : !own ? <p className="text-sm text-muted">No story yet. Write your own below.</p> : null}
+          <div className="mt-3 flex gap-2">
+            <button type="button" className="text-sm font-extrabold text-blue" onClick={() => { setText(own ?? ''); setEditing(true); }}>{own ? 'Edit your story' : '✏️ Write your own story'}</button>
+            {own ? <button type="button" className="text-sm font-extrabold text-muted" onClick={() => setOwnStory(char, '')}>Reset</button> : null}
+          </div>
+        </>
+      )}
+    </Card>
+  );
+}
 
 function KanjiPartsCard({ char }: { char: string }) {
   return <div className="rounded-2xl empty:hidden border-2 border-border bg-surface p-4"><KanjiPartsSection char={char} /></div>;
@@ -43,6 +91,7 @@ export default function KanjiDetail() {
   const id = `kanji:${char}`;
   const override = useOverride(id);
   const [added, setAdded] = useState(false);
+  const study = useKanjiStudy(char);
 
   if (!content) return <div className="p-4 text-muted">Loading…</div>;
   const base = content.kanjiByChar.get(char);
@@ -61,10 +110,17 @@ export default function KanjiDetail() {
       <Card className="text-center">
         <div lang="ja" className="text-[96px] leading-none">{k.char}</div>
         <div className="mt-2 flex justify-center"><SpeakButton text={spokenReading({ kind: 'kanji', id: `kanji:${k.char}`, data: k })} size="sm" /></div>
-        <div className="mt-2 text-xl font-extrabold">{k.meanings.join(', ')}</div>
+        <div className="mt-2 text-2xl font-extrabold">{study?.kw ?? k.primaryMeaning}</div>
+        {k.meanings.filter((m) => m.toLowerCase() !== (study?.kw ?? k.primaryMeaning).toLowerCase()).length ? <div className="text-sm font-semibold text-muted">{k.meanings.filter((m) => m.toLowerCase() !== (study?.kw ?? k.primaryMeaning).toLowerCase()).join(', ')}</div> : null}
         <div className="text-sm text-muted">{k.level.toUpperCase()} · {k.strokes} strokes{k.freq ? ` · frequency rank ${k.freq}` : ''}</div>
         <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="mx-auto mt-3 flex w-fit items-center gap-2 rounded-xl border-2 border-b-4 border-blue-dark bg-blue px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-white active:translate-y-[2px] active:border-b-2">✏️ Quiz me on this card</Link>
       </Card>
+
+      <StoryCard char={k.char} story={study?.story} />
+
+      {study?.def ? <Card><h2 className="mb-1 text-base font-extrabold">Meaning</h2><p className="text-base">{study.def}</p></Card> : null}
+
+      {study ? <Card><h2 className="mb-2 text-base font-extrabold">Structure</h2><KanjiStructure char={k.char} study={study} /></Card> : null}
 
       <KanjiPartsCard char={k.char} />
 
@@ -78,12 +134,19 @@ export default function KanjiDetail() {
       </Card>
 
       <Card>
+        <h2 className="mb-2 text-base font-extrabold">In sentences</h2>
+        <KanjiSentences char={k.char} wordIds={base.wordIds} max={4} />
+      </Card>
+
+      <Card>
         <h2 className="mb-2 text-base font-extrabold">Your progress</h2>
         <div className="flex gap-4">
           {(['meaning', 'reading'] as const).map((f) => (
             <div key={f} className="flex items-center gap-2"><span className="text-sm font-bold capitalize">{f}</span><StageChip stage={cardMap?.get(`${id}#${f}`)?.stage} /></div>
           ))}
         </div>
+        <h3 className="mb-1.5 mt-4 text-sm font-extrabold">How well do you know it?</h3>
+        <RatingButtons itemId={id} />
       </Card>
 
       <Card>
@@ -106,11 +169,11 @@ export default function KanjiDetail() {
         )}
       </Card>
 
-      <Card><h2 className="text-base font-extrabold">Stroke order</h2><p className="text-sm text-muted">Coming in a later update.</p></Card>
-
       <ItemEditor key={`${override?.updatedAt ?? 0}`} itemId={id} baseMeanings={base.meanings} override={override} />
 
       <Button variant="outline" block disabled={added} onClick={addToBank}>{added ? 'Added to My bank' : 'Add to My bank'}</Button>
+
+      <p className="text-center text-[11px] text-muted">Strokes and parts: KanjiVG (CC BY-SA 3.0). Keyword: James W. Heisig, Remembering the Kanji. Stories written for Nihongo Dojo.</p>
     </div>
   );
 }
