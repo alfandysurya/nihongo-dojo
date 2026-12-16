@@ -28,6 +28,24 @@ export function loadKanjiParts(): Promise<Record<string, KanjiParts>> {
   return getJson<Record<string, KanjiParts>>('kanji-parts');
 }
 
+export interface KanjiPartNode { e?: string; m?: string; pos?: string; s: number[]; c?: KanjiPartNode[] }
+export interface KanjiStudy {
+  /** Heisig keyword (Remembering the Kanji). */
+  kw: string | null;
+  /** KanjiVG stroke paths in stroke order (viewBox 0 0 109 109). */
+  strokes: string[];
+  /** Part tree: root = the kanji, children = its parts, and so on (layer by layer). */
+  tree: KanjiPartNode;
+  /** Original Heisig-style story built from the parts. */
+  story?: string;
+  /** Plain-English explanation and how the kanji is used. */
+  def?: string;
+}
+/** Keyword, strokes, part tree and story for every app kanji (scripts/content/kanji-study.ts). */
+export function loadKanjiStudy(): Promise<Record<string, KanjiStudy>> {
+  return getJson<Record<string, KanjiStudy>>('kanji-study');
+}
+
 export interface ExampleSentence { f: [string, string?][]; en: string; r?: string }
 /** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */
 export function loadSentences(): Promise<Record<string, ExampleSentence[]>> {

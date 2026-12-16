@@ -19,3 +19,11 @@ a98e4ccec7bc379de9e035f0463ab481f05669850f9c39ff79a0f3b0fb8a18df  phonetics.txt
 `sentences.txt` (Kanjium `data/source_files/sentences.txt`, from Tatoeba.org, CC BY 2.0 FR) is used by
 `npm run sentences` to build `public/content/sentences.json`.
 SHA-256 `e2bd6f363ce558382588b60bc013a421482a0a24375ab89a47f2caac7268fc9a`.
+
+## KanjiVG
+
+`sources/kanjivg/*.svg` are [KanjiVG](https://kanjivg.tagaini.net) files (github.com/KanjiVG/kanjivg `kanji/`, master,
+fetched 2026-12-16) for every app kanji. © Ulrich Apel, CC BY-SA 3.0. `npm run kanji-study` turns them into stroke
+paths and part trees in `public/content/kanji-study.json`. Heisig keywords come from `sources/kanji_jlpt_only.json`
+(`heisig_en`); they are James W. Heisig's keywords from *Remembering the Kanji*, kept for personal study. The stories
+in `curated/kanji-stories/` are original, written for this app.

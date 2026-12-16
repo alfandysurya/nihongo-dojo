@@ -18,6 +18,8 @@ const KanaChart = lazy(() => import('./features/kana/KanaChart'));
 const Placement = lazy(() => import('./features/kana/Placement'));
 const SpeedTap = lazy(() => import('./features/kana/SpeedTap'));
 const Duel = lazy(() => import('./features/kana/Duel'));
+const KanjiChart = lazy(() => import('./features/kanji/KanjiChart'));
+const SearchPage = lazy(() => import('./features/search/SearchPage'));
 const KanjiDetail = lazy(() => import('./features/detail/KanjiDetail'));
 const WordDetail = lazy(() => import('./features/detail/WordDetail'));
 const VocabHistory = lazy(() => import('./features/vocab/VocabHistory'));
@@ -50,6 +52,8 @@ export function App() {
             <Route path="/learn" element={<PathMap />} />
             <Route path="/review" element={<ReviewHub />} />
             <Route path="/kana" element={<KanaChart />} />
+            <Route path="/kanji-chart" element={<KanjiChart />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/kanji/:char" element={<KanjiDetail />} />
             <Route path="/word/:id" element={<WordDetail />} />
             <Route path="/vocab-of-day" element={<VocabHistory />} />

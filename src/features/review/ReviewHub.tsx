@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCards } from '../../data/queries';
 import { DAY_MS, dueCutoff } from '../../domain/time';
 import { Button } from '../../ui/Button';
@@ -58,6 +58,10 @@ export default function ReviewHub() {
       </Card>
 
       <WeakItemsCard className="anim-fade-up" />
+      <Link to="/kanji-chart" className="anim-fade-up flex items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 font-extrabold focus-visible:outline-3 focus-visible:outline-blue hover:bg-surface-2">
+        <span aria-hidden lang="ja" className="grid h-10 w-10 place-items-center rounded-xl bg-secondary/15 text-xl text-secondary-dark">字</span>
+        <span className="flex-1">Kanji chart<span className="block text-sm font-semibold text-muted">Every kanji by level and by part</span></span>
+      </Link>
       <GamesSection className="anim-fade-up" />
     </div>
   );

@@ -37,6 +37,9 @@ export function HomeHeader({ className = '', onCustomize }: { className?: string
             {!name ? <> · <Link to="/settings" className="font-extrabold text-blue">Add your name</Link></> : null}
           </p>
         </div>
+        <Link to="/search" aria-label="Search" title="Search" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        </Link>
         <button type="button" onClick={onCustomize} aria-label="Customize Home" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg text-muted hover:bg-surface-2">✏️</button>
       </div>
     </header>

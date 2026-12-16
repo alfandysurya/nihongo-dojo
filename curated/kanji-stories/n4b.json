@@ -1,0 +1,434 @@
+{
+ "歯": {
+  "story": "A STOP sign is planted in a mouth full of RICE stuck in a CONTAINER-shaped gap, and every TOOTH must halt the chewing.",
+  "def": "Tooth. It is also used for the teeth of a gear. A dentist is 歯医者 (はいしゃ, haisha), and the tooth itself is 歯 (は, ha)."
+ },
+ "歳": {
+  "story": "A STOP at the cliff edge lets a LITTLE soldier with a one-edged blade celebrate the YEAR-END, when everyone gets a year older.",
+  "def": "Year-end, and by extension a year of age. It counts how old someone is: 二十歳 (はたち, hatachi) means 20 years old, and 歳 (さい, sai) is the counter for ages."
+ },
+ "死": {
+  "story": "DEATH comes at EVENING: a skeleton piece with ONE EVENING mark, while a SPOON is the last thing that lifts the dying person's food.",
+  "def": "Death or dying. It is used for people, animals and also for things that stop working. 死ぬ (しぬ, shinu) means to die."
+ },
+ "残": {
+  "story": "A DEATH at EVENING leaves only a REMAINDER: the skeleton piece lies beside THREE SPEARS planted in the field.",
+  "def": "To remain or be left over, and the leftover itself. It also carries a feeling of regret. 残念 (ざんねん, zannen) means regrettable, and 残る (のこる, nokoru) means to remain."
+ },
+ "段": {
+  "story": "Someone swings a WEAPON at a shape on a ledge, knocking out a GRADE of STEPS one by one.",
+  "def": "A step, stair or rank, as in levels of skill. It also means gradually when doubled. 階段 (かいだん, kaidan) means stairs, and 段々 (だんだん, dandan) means gradually."
+ },
+ "決": {
+  "story": "WATER pours over a notched cup until the matter is finally DECIDED and nothing more can spill.",
+  "def": "To decide, settle or fix something. It is used when a plan or choice becomes firm. 決める (きめる, kimeru) means to decide, and 決まる (きまる, kimaru) means to be decided."
+ },
+ "治": {
+  "story": "WATER poured on a PEDESTAL where a MOUTH is gagged brings calm, so the REIGN is peaceful and the patient is cured.",
+  "def": "To rule or govern, and also to heal or recover from illness. 政治 (せいじ, seiji) means politics, and 治る (なおる, naoru) means to get well."
+ },
+ "法": {
+  "story": "WATER flows and what is GONE is a private patch of SOIL, left behind by a METHOD that carries the LAW.",
+  "def": "Law, rule or method. It shows up in words about rules and about how to do things. 文法 (ぶんぽう, bunpō) means grammar, and 法律 (ほうりつ, hōritsu) means law."
+ },
+ "注": {
+  "story": "WATER is POURED into the cup of the LORD, who sits as a KING with a dot of tea falling in.",
+  "def": "To pour, and also to pay attention or add a note. 注意 (ちゅうい, chūi) means caution or attention, and 注射 (ちゅうしゃ, chūsha) means an injection."
+ },
+ "泳": {
+  "story": "In WATER an ETERNITY of strokes keeps you afloat: to SWIM is to go on and on through the waves.",
+  "def": "To swim. It is used for people and animals moving through water. 泳ぐ (およぐ, oyogu) means to swim, and 水泳 (すいえい, suiei) means swimming."
+ },
+ "洋": {
+  "story": "A SHEEP wades through the WATER of the OCEAN to reach a far Western shore.",
+  "def": "Ocean, and by extension the West or things of foreign style. 洋服 (ようふく, yōfuku) means Western-style clothes, and 西洋 (せいよう, seiyō) means the West."
+ },
+ "洗": {
+  "story": "WATER gushes in FRONT of the legs of a runner, so he stops BEFORE the door to WASH them.",
+  "def": "To wash, as in cleaning hands, dishes or clothes. 洗う (あらう, arau) means to wash, and お手洗い (おてあらい, otearai) means a restroom."
+ },
+ "海": {
+  "story": "WATER spills EVERY day from a MOTHER's apron into the SEA, which is why it is so salty.",
+  "def": "The sea or ocean. It is used for large bodies of salt water. 海 (うみ, umi) means sea, and 海岸 (かいがん, kaigan) means coast."
+ },
+ "消": {
+  "story": "WATER dashes on a LITTLE moon-shaped flame that RESEMBLES a candle, and it is EXTINGUISHED.",
+  "def": "To go out, disappear or erase. It is used for fires, lights and writing. 消す (けす, kesu) means to erase or turn off, and 消える (きえる, kieru) means to vanish."
+ },
+ "済": {
+  "story": "WATER is ADJUSTED by a neat pattern until the flow ends, so the chore is FINISHED.",
+  "def": "To finish, end or be settled. It also appears in words about money and economy. 済む (すむ, sumu) means to be finished, and 経済 (けいざい, keizai) means economy."
+ },
+ "渡": {
+  "story": "WATER lies in front of a house on a CLIFF, and you cross it by DEGREES, bridging each step to TRANSIT over.",
+  "def": "To cross over, or to hand something over. It is used for bridges, rivers and passing things to people. 渡る (わたる, wataru) means to cross, and 渡す (わたす, watasu) means to hand over."
+ },
+ "港": {
+  "story": "WATER lies between two TOGETHER-standing piers where a SELF-propelled boat ties up in the HARBOR.",
+  "def": "A harbor or port where ships come in. 港 (みなと, minato) means harbor, and 空港 (くうこう, kūkō) means airport."
+ },
+ "漢": {
+  "story": "WATER runs through GRASS where a MOUTH and a HUSBAND talk in the old Han land, which is China, source of SINO- writing.",
+  "def": "Han China, and Chinese things. Its main use is in the word for Chinese characters. 漢字 (かんじ, kanji) means kanji."
+ },
+ "点": {
+  "story": "A FORTUNE-TELLER's crystal sits over a small FIRE, and the glowing SPOT is how he marks your score.",
+  "def": "A dot, a point or a mark, also a score. 点 (てん, ten) means a point or dot, and 交差点 (こうさてん, kōsaten) means an intersection."
+ },
+ "無": {
+  "story": "A FALLING SWORD cuts through a fence line of ONE rail above a FIRE until NOTHING is left.",
+  "def": "Nothing, none, or lack of. It is often a prefix meaning without. 無理 (むり, muri) means impossible or unreasonable, and 無くす (なくす, nakusu) means to lose something."
+ },
+ "熱": {
+  "story": "A kneeling figure on SOIL with ROUND bun-like cakes sits over a FIRE, feeling the HEAT until a fever rises.",
+  "def": "Heat, temperature and fever, and also strong passion. 熱い (あつい, atsui) means hot to the touch, and 熱心 (ねっしん, nesshin) means enthusiasm."
+ },
+ "特": {
+  "story": "A COW is led to the Buddhist TEMPLE as a SPECIAL offering, singled out from the rest of the herd.",
+  "def": "Special or particular. It is used to say that something stands out. 特に (とくに, tokuni) means especially, and 特急 (とっきゅう, tokkyū) means a limited express train."
+ },
+ "犬": {
+  "story": "A LARGE shape with a DOT for a wagging tail: the family DOG bounding up to you.",
+  "def": "Dog. It is also used in words about dogs. 犬 (いぬ, inu) means dog."
+ },
+ "理": {
+  "story": "A KING of a VILLAGE rules by LOGIC, arranging everything so that reason prevails.",
+  "def": "Reason, logic, principle or arrangement. 料理 (りょうり, ryōri) means cooking, and 無理 (むり, muri) means impossible or too much."
+ },
+ "産": {
+  "story": "A person STANDS on a CLIFF and gives LIFE to a new baby, a PRODUCT of the family and the mother's labor.",
+  "def": "To give birth, or to produce goods. 生産 (せいさん, seisan) means production, and お土産 (おみやげ, omiyage) means a souvenir."
+ },
+ "用": {
+  "story": "An empty bucket with a handle you can UTILIZE: take the shape and put it to USE.",
+  "def": "To use, or business and errands. It appears in words about using things. 利用 (りよう, riyō) means use, and 用事 (ようじ, yōji) means an errand or task."
+ },
+ "田": {
+  "story": "Look down on a RICE FIELD from the air: four small paddies divided by a cross of dikes.",
+  "def": "A rice field or paddy. It also appears in many place names and surnames. 田舎 (いなか, inaka) means the countryside."
+ },
+ "由": {
+  "story": "A DAY with a LINE poking out the top: a stalk rising from a jar is the WHEREFORE, the reason things come out.",
+  "def": "Reason, cause or origin. 理由 (りゆう, riyū) means reason, and 自由 (じゆう, jiyū) means freedom."
+ },
+ "申": {
+  "story": "A DAY crossed by a LINE through its center: a flagpole on which you SPEAKETH humbly of your wishes.",
+  "def": "To say humbly, or to apply. It is used in polite speech. 申す (もうす, mōsu) is a modest way to say say, and 申し上げる (もうしあげる, mōshiageru) means to say humbly."
+ },
+ "町": {
+  "story": "A RICE FIELD spills onto the STREET, and a little VILLAGE grows around the junction.",
+  "def": "Town or neighbourhood block. 町 (まち, machi) means town, and it is also read ちょう (chō) in the names of town districts."
+ },
+ "界": {
+  "story": "A RICE FIELD JAMMED IN between two PEOPLE with a line between them marks the BOUNDARY of the WORLD.",
+  "def": "A boundary, and also a world or realm. 世界 (せかい, sekai) means world."
+ },
+ "留": {
+  "story": "A HARE kneels by a RICE FIELD and is DETAINED there, unable to leave the paddy.",
+  "def": "To stay, stop or fasten. It is used when someone remains in a place. 留学生 (りゅうがくせい, ryūgakusei) means international student, and 留守 (るす, rusu) means being away from home."
+ },
+ "番": {
+  "story": "A DIVISION of RICE fills each RICE FIELD in the proper order, and each plot has its own TURN and number.",
+  "def": "A turn or number in a sequence, also guard duty. 一番 (いちばん, ichiban) means number one, and 交番 (こうばん, kōban) means a police box."
+ },
+ "発": {
+  "story": "Two FOOTSTEPS shoot from a bow, and the arrow is DISCHARGED, setting off in a new direction.",
+  "def": "To depart or set off, or to emit or discharge. 出発 (しゅっぱつ, shuppatsu) means departure, and 発音 (はつおん, hatsuon) means pronunciation."
+ },
+ "皆": {
+  "story": "Two people COMPARE their WHITE pages, and soon ALL of them join in.",
+  "def": "Everyone or all. 皆 (みな, mina) means everyone, and 皆さん (みなさん, minasan) is a polite way to say everyone."
+ },
+ "目": {
+  "story": "A vertical EYE seen from the side, with the pupil and lids stacked up like a window.",
+  "def": "Eye, and also a thing seen or a point. 目 (め, me) means eye, and 真面目 (まじめ, majime) means serious."
+ },
+ "直": {
+  "story": "TEN straight lines and one EYE watch for a fault and FIX it STRAIGHTAWAY.",
+  "def": "Straight or direct, and to fix or repair. 直す (なおす, naosu) means to fix, and 直る (なおる, naoru) means to be fixed."
+ },
+ "真": {
+  "story": "TEN TOOLS are checked by one EYE to see if the story is TRUE.",
+  "def": "True or real, and also the central point. 写真 (しゃしん, shashin) means photograph, and 真面目 (まじめ, majime) means serious."
+ },
+ "眠": {
+  "story": "An EYE hangs shut while the PEOPLE around it doze, and you SLEEP.",
+  "def": "To sleep, or to feel sleepy. 眠い (ねむい, nemui) means sleepy, and 眠る (ねむる, nemuru) means to sleep."
+ },
+ "知": {
+  "story": "A DART flies through a MOUTH that KNOWS where it will land, so you hit the answer.",
+  "def": "To know or be aware of. It is used for facts and people. 知る (しる, shiru) means to know, and 知らせる (しらせる, shiraseru) means to notify."
+ },
+ "石": {
+  "story": "A CLIFF with a small round STONE lying below it.",
+  "def": "Stone or rock. 石 (いし, ishi) means stone, and 石鹸 (せっけん, sekken) means soap."
+ },
+ "研": {
+  "story": "A STONE is rubbed on a flat shape to POLISH it until its surface shines.",
+  "def": "To polish or sharpen, and by extension to study deeply. 研究 (けんきゅう, kenkyū) means research, and 研究室 (けんきゅうしつ, kenkyūshitsu) means a laboratory."
+ },
+ "礼": {
+  "story": "A SIGN shows a bent hook of FISHGUTS: a SALUTE, where you bow to show respect.",
+  "def": "Bow, thanks or courtesy. 失礼 (しつれい, shitsurei) means rudeness or excuse me, and お礼 (おれい, orei) means thanks."
+ },
+ "社": {
+  "story": "A SIGN on the SOIL marks a shrine where the COMPANY gathers.",
+  "def": "A shrine, or a company or society. 会社 (かいしゃ, kaisha) means company, and 社長 (しゃちょう, shachō) means company president."
+ },
+ "祖": {
+  "story": "A SIGN honors the ANCESTOR, who is MOREOVER stacked with months and years like a tall pile.",
+  "def": "Ancestor or founder. 祖母 (そぼ, sobo) means grandmother, and 祖父 (そふ, sofu) means grandfather."
+ },
+ "秋": {
+  "story": "GRAIN stands ripe beside a FIRE of red leaves: it must be AUTUMN.",
+  "def": "Autumn, the season of harvest. 秋 (あき, aki) means autumn."
+ },
+ "究": {
+  "story": "A HOLE in the ground is NINE times deeper each day, as the scholar goes down to RESEARCH.",
+  "def": "To investigate or study to the end. 研究 (けんきゅう, kenkyū) means research, and 研究室 (けんきゅうしつ, kenkyūshitsu) means a lab."
+ },
+ "空": {
+  "story": "A HOLE under a roof where a CRAFT worker leaves it EMPTY, open to the SKY.",
+  "def": "Sky, empty or vacant. 空 (そら, sora) means sky, and 空気 (くうき, kūki) means air."
+ },
+ "立": {
+  "story": "A LID of a flat line over a person's wide-set legs: someone STANDS UP on the ground.",
+  "def": "To stand or to set upright. 立つ (たつ, tatsu) means to stand, and 立てる (たてる, tateru) means to stand something up."
+ },
+ "答": {
+  "story": "BAMBOO tablets FIT together: write the SOLUTION where the pieces click, and give an answer.",
+  "def": "An answer or solution. 答える (こたえる, kotaeru) means to answer, and 答 (こたえ, kotae) means an answer."
+ },
+ "約": {
+  "story": "A THREAD is tied around a small LADLE as a PROMISE, to bind two people to a plan.",
+  "def": "A promise or agreement, and also approximately. 約束 (やくそく, yakusoku) means promise, and 予約 (よやく, yoyaku) means reservation."
+ },
+ "終": {
+  "story": "A THREAD runs through WINTER and finally reaches the END, ready to be cut.",
+  "def": "To end or finish. 終わる (おわる, owaru) means to end, and 終わり (おわり, owari) means the end."
+ },
+ "経": {
+  "story": "A THREAD runs through a strong EARTHEN pillar of SUTRA scripture, passing through time and experience.",
+  "def": "To pass through, as of time or of a path, and also a holy text. 経済 (けいざい, keizai) means economy, and 経験 (けいけん, keiken) means experience."
+ },
+ "続": {
+  "story": "A THREAD is SOLD to a gentleman in a long roll, so the supply will CONTINUE.",
+  "def": "To continue or follow in sequence. 続く (つづく, tsuzuku) means to continue, and 続ける (つづける, tsuzukeru) means to keep doing something."
+ },
+ "美": {
+  "story": "A fat SHEEP is LARGE and plump, and a BEAUTIFUL sight at the fair.",
+  "def": "Beauty, and beautiful or pretty. 美しい (うつくしい, utsukushii) means beautiful, and 美味しい (おいしい, oishii) means delicious."
+ },
+ "考": {
+  "story": "An OLD man bends over with a hooked cane, stopping to CONSIDER which way to go.",
+  "def": "To think or consider. 考える (かんがえる, kangaeru) means to think about something."
+ },
+ "者": {
+  "story": "An OLD man in the DAY's light is SOMEONE you know, a person of a certain trade.",
+  "def": "A person, especially one who does something. 医者 (いしゃ, isha) means doctor, and 歯医者 (はいしゃ, haisha) means dentist."
+ },
+ "育": {
+  "story": "A baby with a LID on its head and a private MOON of milk is BROUGHT UP with care.",
+  "def": "To raise, bring up or grow. 育てる (そだてる, sodateru) means to raise, and 教育 (きょういく, kyōiku) means education."
+ },
+ "背": {
+  "story": "Two people sit NORTH back to back, each with a MOON of flesh behind: the STATURE of their BACK.",
+  "def": "The back of the body, and also height. 背 (せい, sei) means height, and 背広 (せびろ, sebiro) means a man's business suit."
+ },
+ "英": {
+  "story": "GRASS grows in the CENTER of an old garden, a flower that stands for ENGLAND.",
+  "def": "England or English, and also something outstanding. 英語 (えいご, eigo) means the English language."
+ },
+ "落": {
+  "story": "GRASS and WATER sit near EACH mouth of the cliff, and a leaf will FALL down to the ground.",
+  "def": "To fall or drop. 落ちる (おちる, ochiru) means to fall, and 落とす (おとす, otosu) means to drop."
+ },
+ "葉": {
+  "story": "GRASS grows from a GENERATION of TREES, and every spring sends out a new LEAF.",
+  "def": "A leaf, and by extension a word or a blade. 言葉 (ことば, kotoba) means word or language, and 葉書 (はがき, hagaki) means postcard."
+ },
+ "術": {
+  "story": "A tree trunk and a dot of magic in the middle of a GOING road: the ART of a clever means.",
+  "def": "Art, skill or technique. 美術館 (びじゅつかん, bijutsukan) means art museum, and 技術 (ぎじゅつ, gijutsu) means technology."
+ },
+ "要": {
+  "story": "A WEST window cover over a WOMAN: she will NEED a lid on her waist, since she is the key of the family.",
+  "def": "To need, and also the main point. 要る (いる, iru) means to need, and 必要 (ひつよう, hitsuyō) means necessary."
+ },
+ "親": {
+  "story": "A tree on which someone STANDS, watching a child, is a PARENT: they can SEE every move.",
+  "def": "Parent, and closeness or intimacy. 親 (おや, oya) means parent, and 両親 (りょうしん, ryōshin) means both parents."
+ },
+ "計": {
+  "story": "The SAY and TEN of a clerk: he calls out numbers to PLOT and measure.",
+  "def": "To measure, count or plan. 時計 (とけい, tokei) means clock or watch, and 計画 (けいかく, keikaku) means a plan."
+ },
+ "試": {
+  "story": "SAY a STYLE of CRAFT, and the examiner will TEST you on it.",
+  "def": "To try or test. 試験 (しけん, shiken) means exam, and 試合 (しあい, shiai) means a match or game."
+ },
+ "説": {
+  "story": "SAY a word to an ELDER BROTHER, as a bright pair of mouths: an EXPLANATION passes along.",
+  "def": "To explain, or a theory or rumor. 説明 (せつめい, setsumei) means explanation, and 小説 (しょうせつ, shōsetsu) means a novel."
+ },
+ "警": {
+  "story": "With AWE you SAY a stern warning: that is how you ADMONISH someone.",
+  "def": "To warn or caution. 警察 (けいさつ, keisatsu) means police, and 警官 (けいかん, keikan) means police officer."
+ },
+ "議": {
+  "story": "SAY what is RIGHTEOUS to the group and DELIBERATE together.",
+  "def": "Discussion or deliberation. 会議 (かいぎ, kaigi) means a meeting, and 会議室 (かいぎしつ, kaigishitsu) means a conference room."
+ },
+ "貸": {
+  "story": "A SUBSTITUTE for the SHELLFISH money is what you LEND: you give it to him and wait for it back.",
+  "def": "To lend or rent out. 貸す (かす, kasu) means to lend."
+ },
+ "質": {
+  "story": "A SHAPE of two axes weighs SHELLFISH coins to test the SUBSTANCE and quality of the goods.",
+  "def": "Quality, substance, or to ask. 質問 (しつもん, shitsumon) means a question."
+ },
+ "走": {
+  "story": "SOIL flies up behind your steps as you RUN across a field.",
+  "def": "To run. 走る (はしる, hashiru) means to run."
+ },
+ "起": {
+  "story": "A RUNNER and his SELF rise together: he will ROUSE himself and get up.",
+  "def": "To get up, wake or happen. 起きる (おきる, okiru) means to get up, and 起こす (おこす, okosu) means to wake someone."
+ },
+ "足": {
+  "story": "A MOUTH-shaped knee above a foot: the LEG is what you need to be SUFFICIENT to walk.",
+  "def": "Foot or leg, and to be enough. 足 (あし, ashi) means foot or leg, and 足りる (たりる, tariru) means to be enough."
+ },
+ "転": {
+  "story": "A CAR rolls over twice, each time spinning a REVOLVING pair of wheels with a hook.",
+  "def": "To roll, turn or fall over. 自転車 (じてんしゃ, jitensha) means bicycle, and 運転手 (うんてんしゅ, untenshu) means a driver."
+ },
+ "辞": {
+  "story": "A TONGUE and a SPICY bitter word: you RESIGN and use sharp terms to leave.",
+  "def": "To resign or quit, and also a word or expression. 辞書 (じしょ, jisho) means dictionary."
+ },
+ "返": {
+  "story": "ANTI-direction on the WALK: you turn around and RETURN what you borrowed.",
+  "def": "To return or give back. 返す (かえす, kaesu) means to return something, and 返事 (へんじ, henji) means a reply."
+ },
+ "送": {
+  "story": "A road WALK where two hands wave goodbye to ESCORT and SEND something off.",
+  "def": "To send or see off. 送る (おくる, okuru) means to send, and 放送 (ほうそう, hōsō) means a broadcast."
+ },
+ "通": {
+  "story": "A WALK along a road under a UTILIZED, built path: TRAFFIC flows through.",
+  "def": "To pass through or commute. 通る (とおる, tōru) means to pass through, and 通う (かよう, kayou) means to commute."
+ },
+ "連": {
+  "story": "A CAR on the WALK drags friends along, so you TAKE them ALONG in a line.",
+  "def": "To link or take along. 連れる (つれる, tsureru) means to take a person with you, and 連絡 (れんらく, renraku) means contact."
+ },
+ "遅": {
+  "story": "A CORPSE-like SHEEP on the WALK is SLOW, always LATE.",
+  "def": "Slow or late. 遅い (おそい, osoi) means slow or late, and 遅れる (おくれる, okureru) means to be late."
+ },
+ "遊": {
+  "story": "A flag-bearing CHILD on the WALK takes the DIRECTION of PLAY and goes out to enjoy himself.",
+  "def": "To play or enjoy oneself. 遊ぶ (あそぶ, asobu) means to play, and 遊び (あそび, asobi) means play."
+ },
+ "運": {
+  "story": "An ARMY on the WALK with its CARS will CARRY goods, and luck comes with it.",
+  "def": "To carry or transport, and also luck or fate. 運動 (うんどう, undō) means exercise, and 運転手 (うんてんしゅ, untenshu) means a driver."
+ },
+ "道": {
+  "story": "A NECK stretches as you WALK down the ROAD-WAY, looking for the right turn.",
+  "def": "A road or path, and also a way of doing something. 道 (みち, michi) means road, and 柔道 (じゅうどう, jūdō) means judo."
+ },
+ "違": {
+  "story": "A piece of TANNED LEATHER on the WALK is not what I expected: there is a DIFFERENCE.",
+  "def": "To differ or be wrong. 違う (ちがう, chigau) means to be different or wrong, and 間違える (まちがえる, machigaeru) means to make a mistake."
+ },
+ "遠": {
+  "story": "A WALK along a long garment of SOIL and clothes: a road far DISTANT from home.",
+  "def": "Far or distant. 遠い (とおい, tōi) means far, and 遠慮 (えんりょ, enryo) means hesitation or restraint."
+ },
+ "部": {
+  "story": "STAND a MOUTH beside a TOWN and call it a SECTION of the city.",
+  "def": "A section, part or department. 全部 (ぜんぶ, zenbu) means all, and 部屋 (へや, heya) means room."
+ },
+ "都": {
+  "story": "SOMEONE from every TOWN gathers in the METROPOLIS, the capital.",
+  "def": "Capital city or metropolis. 都合 (つごう, tsugō) means circumstances or convenience."
+ },
+ "重": {
+  "story": "A THOUSAND villagers carry a load in the VILLAGE: it is HEAVY.",
+  "def": "Heavy, or layered and serious. 重い (おもい, omoi) means heavy."
+ },
+ "野": {
+  "story": "A VILLAGE lies BEFOREHAND beyond the PLAINS, and wild fields stretch out.",
+  "def": "A field, plain or wild place. 野菜 (やさい, yasai) means vegetables."
+ },
+ "銀": {
+  "story": "GOLD that is STOPPING short of true wealth is SILVER.",
+  "def": "Silver, and money. 銀行 (ぎんこう, ginkō) means bank."
+ },
+ "閉": {
+  "story": "A GATE with a GENIUS bolt is CLOSED and shut tight.",
+  "def": "To close or shut. 閉める (しめる, shimeru) means to close something, and 閉まる (しまる, shimaru) means to be closed."
+ },
+ "関": {
+  "story": "Two GATES with a bundle between them show a CONNECTION and a barrier.",
+  "def": "A barrier, and a link or connection. 関係 (かんけい, kankei) means relationship, and 玄関 (げんかん, genkan) means entrance hall."
+ },
+ "降": {
+  "story": "A MOUND where you take slow steps down to DESCEND, as rain falls.",
+  "def": "To go down, get off, or to fall like rain. 降りる (おりる, oriru) means to get off, and 降る (ふる, furu) means to fall like rain."
+ },
+ "院": {
+  "story": "A MOUND with a PERFECT roof and a beginning: the big INSTITUTION or hospital.",
+  "def": "An institution or large building. 病院 (びょういん, byōin) means hospital, and 退院 (たいいん, taiin) means leaving the hospital."
+ },
+ "集": {
+  "story": "SMALL BIRDS land in a TREE to GATHER in a flock.",
+  "def": "To gather or collect. 集める (あつめる, atsumeru) means to collect, and 集まる (あつまる, atsumaru) means to gather."
+ },
+ "雑": {
+  "story": "A tangle of NINE TREES with SMALL BIRDS makes a MISCELLANEOUS mess.",
+  "def": "Mixed, miscellaneous or sloppy. 雑誌 (ざっし, zasshi) means magazine, and 複雑 (ふくざつ, fukuzatsu) means complicated."
+ },
+ "非": {
+  "story": "Two wings spread apart, UN- like each other, saying NO to what is right.",
+  "def": "Not, un- or wrong. 非常に (ひじょうに, hijō ni) means extremely, and 是非 (ぜひ, zehi) means by all means."
+ },
+ "面": {
+  "story": "A MASK with a frame and a nose in the middle of the FACE.",
+  "def": "Face, mask or surface. 面白い (おもしろい, omoshiroi) means interesting, and 真面目 (まじめ, majime) means serious."
+ },
+ "靴": {
+  "story": "LEATHER that will CHANGE a bare foot: SHOES.",
+  "def": "Shoes. 靴 (くつ, kutsu) means shoes, and 靴下 (くつした, kutsushita) means socks."
+ },
+ "音": {
+  "story": "STAND a DAY in the open and listen: every SOUND comes in.",
+  "def": "Sound or noise. 音楽 (おんがく, ongaku) means music, and 発音 (はつおん, hatsuon) means pronunciation."
+ },
+ "飛": {
+  "story": "Two wings and TEN things with TWO HANDS lifting: the bird will FLY.",
+  "def": "To fly or jump. 飛ぶ (とぶ, tobu) means to fly, and 飛行機 (ひこうき, hikōki) means airplane."
+ },
+ "駅": {
+  "story": "A HORSE has covered a SHAKU measure of road to reach the STATION.",
+  "def": "Station. 駅 (えき, eki) means train station."
+ },
+ "験": {
+  "story": "A HORSE is TESTED by a crowd of people: the VERIFICATION of its power.",
+  "def": "A test, trial or effect. 試験 (しけん, shiken) means exam, and 経験 (けいけん, keiken) means experience."
+ },
+ "魚": {
+  "story": "A FISH with a head, a body in a RICE FIELD, and a FIRE-like tail.",
+  "def": "Fish. 魚 (さかな, sakana) means fish."
+ },
+ "鳥": {
+  "story": "A BIRD seen from the side with an eye, wing and tail feathers.",
+  "def": "Bird. 鳥 (とり, tori) means bird, and 小鳥 (ことり, kotori) means a small bird."
+ },
+ "鳴": {
+  "story": "A MOUTH of a BIRD opens to CHIRP.",
+  "def": "To chirp, cry or ring. 鳴く (なく, naku) means to make an animal sound, and 鳴る (なる, naru) means to ring or sound."
+ }
+}

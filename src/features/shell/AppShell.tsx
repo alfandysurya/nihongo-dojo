@@ -19,6 +19,8 @@ const NAV: NavItem[] = [
   { to: '/', label: 'Home', icon: svg(<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" />) },
   { to: '/learn', label: 'Learn', icon: svg(<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z M12 6v13" />), match: (p) => p.startsWith('/learn') || p.startsWith('/kana'), wideMatch: (p) => p.startsWith('/learn') },
   { to: '/kana', label: 'Kana', icon: svg(<><path d="M5 6h8M9 4v2M6 6c0 4 2 6 5 7M12 6c0 4-3 7-7 8" /><path d="M14 20l3.5-9 3.5 9M15.3 17h4.4" /></>), wideOnly: true },
+  { to: '/kanji-chart', label: 'Kanji', icon: svg(<text x="12" y="18.5" textAnchor="middle" fontSize="17" fontWeight="700" fill="currentColor" stroke="none">字</text>), match: (p) => p.startsWith('/kanji-chart'), wideOnly: true },
+  { to: '/search', label: 'Search', icon: svg(<><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>), wideOnly: true },
   { to: '/review', label: 'Review', icon: svg(<path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v4h-4" />) },
   { to: '/bank', label: 'Bank', icon: svg(<path d="M4 7h16v13H4zM9 7V4h6v3" />) },
   { to: '/achievements', label: 'Achievements', icon: svg(<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8" />), wideOnly: true },
