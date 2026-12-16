@@ -6,6 +6,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-16
+
+### Changed
+- Sentence colours are consistent: the whole study word gets one blue box in all three lines (自動車 / jidousha /
+  car), not only the kanji, and every coloured word is coloured in the Japanese, romaji and English. Pairs now come
+  from hand-checked lists in `curated/sentence-align/` (made with a language model, each word checked against the
+  sentence), which also catch verb forms and phrases (止まった / tomatta / came to a standstill, 楽しみに待っている /
+  looking forward). About 5,700 pairs, up from 2,900.
+
 ## [0.2.1] - 2026-12-16
 
 ### Added
