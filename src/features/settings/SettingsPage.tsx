@@ -15,7 +15,7 @@ import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 import { checkForUpdate, hardReload, type UpdateResult } from '../../app/update';
 
-const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
+const APP_VERSION = __APP_VERSION__;
 const GOALS = [10, 20, 30, 50] as const;
 const STATUS_LABEL = { off: 'Sync is off', synced: 'Synced', syncing: 'Syncing…', offline: 'Offline (changes saved on this device)', signin: 'Sign in again' } as const;
 

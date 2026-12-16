@@ -3,13 +3,17 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
 
 // BASE_PATH lets the same build run at a sub-path (GitHub Pages: /nihongo-dojo/). Default '/'.
 const base = process.env.BASE_PATH ?? '/'
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 export default defineConfig({
   base,
   define: {
+    // App version from package.json: bump it (and cut a CHANGELOG section) when releasing.
+    __APP_VERSION__: JSON.stringify(pkg.version),
     // Shown in Settings so it is easy to tell which build a phone is running.
     __BUILD_ID__: JSON.stringify(`${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`),
   },
