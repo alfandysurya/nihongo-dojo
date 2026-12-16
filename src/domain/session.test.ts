@@ -291,3 +291,80 @@ describe('buildWeakPractice', () => {
     }
   });
 });
+
+describe('listening questions', () => {
+  const on: SessionContext = { ...ctx, listening: true };
+  const vocab = ['word:1', 'word:2', 'word:3', 'word:4', 'word:5', 'word:6', 'word:7', 'word:8'];
+  const listens = (exs: Exercise[]) => exs.filter((e) => e.type === 'listen-choice' || e.type === 'listen-type');
+
+  it('never builds them when listening is off (no voice), and leaves the rng stream alone', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const exs = buildLesson(lesson('vocab', vocab), ctx, makeRng(seed));
+      expect(listens(exs)).toHaveLength(0);
+      expect(buildLesson(lesson('vocab', vocab), { ...ctx, listening: false }, makeRng(seed))).toEqual(exs);
+    }
+    expect(buildReviewExercise(ladder.introduce('word:2', 'reading', 0, 2), ctx, makeRng(3))?.type).toBe('reading');
+  });
+
+  it('mixes some into lessons, only for eligible words, keeping cards and unique keys', () => {
+    let total = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const exs = buildLesson(lesson('vocab', vocab), on, makeRng(seed));
+      const l = listens(exs);
+      total += l.length;
+      expect(l.length).toBeLessThanOrEqual(8);
+      validate(exs);
+      for (const ex of l) {
+        if (ex.type !== 'listen-choice' && ex.type !== 'listen-type') continue;
+        const item = byId.get(ex.itemId)!;
+        expect(item.kind).toBe('word');
+        expect(ex.itemId).not.toBe('word:6'); // affix
+        expect(ex.cardId).toBe(`${ex.itemId}#${ex.facet}`);
+        if (ex.type === 'listen-choice') {
+          expect(ex.audio).toBe((item.data as Word).reading);
+          expect(ex.options[ex.answer]).toBe((item.data as Word).written);
+          expect(new Set(ex.options).size).toBe(ex.options.length);
+          expect(ex.optionRomaji).toHaveLength(ex.options.length);
+          // no option sounds like the answer
+          ex.options.forEach((o, i) => { if (i !== ex.answer) expect(words.find((w) => w.written === o)!.reading).not.toBe(ex.audio); });
+        } else {
+          expect(ex.accepted).toContain((item.data as Word).reading);
+        }
+      }
+    }
+    expect(total).toBeGreaterThan(0);
+    expect(buildLesson(lesson('vocab', vocab), on, makeRng(5))).toEqual(buildLesson(lesson('vocab', vocab), on, makeRng(5)));
+  });
+
+  it('does not offer homophones as wrong options', () => {
+    const twin = wd(12, '陽', 'ひ', ['sun']); // same sound as word:11
+    const pool = [...items, { kind: 'word', id: twin.id, data: twin } as Item];
+    const c2: SessionContext = { getItem: (id) => pool.find((i) => i.id === id), pool: (it) => pool.filter((i) => i.kind === it.kind), listening: true };
+    for (let seed = 1; seed <= 30; seed++) {
+      const ex = buildReviewExercise(ladder.introduce('word:11', 'reading', 0, 1), c2, makeRng(seed));
+      if (ex?.type === 'listen-choice') expect(ex.options).not.toContain('陽');
+    }
+  });
+
+  it('reviews: reading card becomes listen-choice at stage 1 and listen-type from stage 2 for some seeds; kana get choice only', () => {
+    const types = (c: ReturnType<typeof ladder.introduce>) => new Set(Array.from({ length: 60 }, (_, s) => buildReviewExercise(c, on, makeRng(s + 1))?.type));
+    const w1 = types(ladder.introduce('word:2', 'reading', 0, 1));
+    expect(w1.has('listen-choice')).toBe(true);
+    expect(w1.has('listen-type')).toBe(false);
+    const w2 = types(ladder.introduce('word:2', 'reading', 0, 2));
+    expect(w2.has('listen-type')).toBe(true);
+    const k = types(ladder.introduce('kana:h:a', 'recognize', 0, 2));
+    expect(k.has('listen-type')).toBe(false);
+    const kc = types(ladder.introduce('kana:h:a', 'recognize', 0, 1));
+    expect(kc.has('listen-choice')).toBe(true);
+    // kanji and meaning-typing questions are never swapped
+    expect(types(ladder.introduce('kanji:日', 'reading', 0, 2))).toEqual(new Set(['reading']));
+    expect(types(ladder.introduce('word:2', 'meaning', 0, 3))).toEqual(new Set(['meaning']));
+  });
+
+  it('weak practice can include them for words', () => {
+    let n = 0;
+    for (let seed = 1; seed <= 30; seed++) n += listens(buildWeakPractice(words.slice(0, 6).map((w) => byId.get(w.id)!), on, makeRng(seed))).length;
+    expect(n).toBeGreaterThan(0);
+  });
+});

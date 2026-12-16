@@ -7,6 +7,7 @@ import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
 import { shuffle } from './rng';
 import { cardId } from './srs';
+import { romaji } from './romaji';
 
 /** Facets an item has: kana -> recognize; kanji -> meaning, reading; word -> meaning (+ reading unless kanaOnly or affix). */
 export function facetsFor(item: Item): Facet[] {
@@ -20,6 +21,8 @@ export interface SessionContext {
   /** Pool for distractors: same kind and level as the item. */
   pool(item: Item): Item[];
   /** Merged overrides already applied by getItem. */
+  /** Listening questions (audio only) are built only when the device can speak Japanese. Off when unset. */
+  readonly listening?: boolean;
 }
 
 /** Stage given to cards created by completing a lesson. */
@@ -78,6 +81,29 @@ function writtenPrompt(item: Item, hint: string, withFurigana: boolean): Prompt 
   const p: Prompt = { text: written(item), lang: 'ja', hint: wordHint(item, hint) };
   if (withFurigana && item.kind === 'word') p.furigana = item.data.furigana;
   return p;
+}
+
+function spokenText(item: Item): string {
+  return item.kind === 'word' ? item.data.reading : item.kind === 'kana' ? item.data.char : '';
+}
+function romajiOfKana(kana: string): string { return romaji(kana); }
+
+/** How often an eligible question becomes a listening question (about 1 in 6). */
+export const LISTEN_RATE = 1 / 6;
+
+/** Swap some eligible questions for listening ones (word or kana multiple choice, word reading typing). Keeps each
+ *  question's card, so it counts and schedules like the one it replaces. Only draws from the rng when listening is on. */
+function mixListening(exs: Exercise[], b: Builder): Exercise[] {
+  if (!b.ctx.listening) return exs;
+  return exs.map((ex) => {
+    if (ex.type !== 'choice' && ex.type !== 'reading') return ex;
+    if (ex.type === 'choice' && ex.ask) return ex;
+    if (!ex.cardId || ex.cardId.startsWith('practice:')) return ex;
+    const item = b.ctx.getItem(ex.itemId);
+    if (!item || !b.canListen(item) || b.rng() >= LISTEN_RATE) return ex;
+    const ref = { cardId: ex.cardId, facet: ex.facet };
+    return (ex.type === 'choice' ? b.listenChoice(item, ref) : b.listenType(item, ref)) ?? ex;
+  });
 }
 
 class Builder {
@@ -193,6 +219,44 @@ class Builder {
       prompt: { text: item.data.char, lang: 'ja', hint: scriptHint(item) },
     };
   }
+  /** Can this item be asked as a listening question (spoken, then answered)? Words with a reading, and kana. */
+  canListen(item: Item): boolean {
+    if (item.kind === 'kana') return true;
+    return item.kind === 'word' && !item.data.affix && !!item.data.reading;
+  }
+  /** Hear the item, pick its written form. Wrong options never sound the same (no homophones). cardId/facet copied from the question it replaces. */
+  listenChoice(item: Item, cardRef: { cardId: string | null; facet: Facet | null }): Exercise | null {
+    if (!this.canListen(item)) return null;
+    const mine = new Set(item.kind === 'word' ? [...acceptedReadings(item), item.data.reading].map(normReading) : []);
+    const cands = shuffle(this.ctx.pool(item).filter((c) => c.id !== item.id && c.kind === item.kind && this.canListen(c)), this.rng);
+    const seen = new Set([written(item)]);
+    const wrong: Item[] = [];
+    for (const c of cands) {
+      if (wrong.length >= 3) break;
+      if (seen.has(written(c))) continue;
+      if (c.kind === 'word' && [...acceptedReadings(c), c.data.reading].some((r) => mine.has(normReading(r)))) continue;
+      if (c.kind === 'kana' && item.kind === 'kana' && (c.data.script !== item.data.script || c.data.romaji === item.data.romaji)) continue;
+      seen.add(written(c));
+      wrong.push(c);
+    }
+    if (!wrong.length) return null;
+    const all = shuffle([item, ...wrong], this.rng);
+    const answer = all.findIndex((i) => i.id === item.id);
+    const romajiOf = (i: Item) => (i.kind === 'word' ? romajiOfKana(i.data.reading) : '');
+    return {
+      type: 'listen-choice', key: this.key('listen-choice', item.id), cardId: cardRef.cardId, itemId: item.id, facet: cardRef.facet,
+      audio: spokenText(item), options: all.map(written), answer,
+      ...(item.kind === 'word' ? { optionRomaji: all.map(romajiOf) } : {}),
+    };
+  }
+  /** Hear a word, type its reading. Same accepted readings as reading typing. */
+  listenType(item: Item, cardRef: { cardId: string | null; facet: Facet | null }): Exercise | null {
+    if (item.kind !== 'word' || !this.canListen(item)) return null;
+    return {
+      type: 'listen-type', key: this.key('listen-type', item.id), cardId: cardRef.cardId, itemId: item.id, facet: cardRef.facet,
+      audio: spokenText(item), script: readingScript(item), accepted: acceptedReadings(item), other: [],
+    };
+  }
   intro(item: Item): Exercise {
     return { type: 'intro', key: this.key('intro', item.id), cardId: null, itemId: item.id, facet: null };
   }
@@ -285,13 +349,18 @@ export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exer
   const extraTyping = choices.length < LESSON_SIZE - matches.length - typing.length
     ? takeRoundRobin(typingLists, LESSON_SIZE - matches.length - typing.length - choices.length)
     : [];
-  out.push(...choices, ...matches, ...typing, ...extraTyping);
+  out.push(...mixListening([...choices], b), ...matches, ...mixListening([...typing, ...extraTyping], b));
   return out;
 }
 
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
  *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
+  const ex = buildPlainReview(card, ctx, rng);
+  return ex ? mixListening([ex], new Builder(ctx, rng))[0]! : null;
+}
+
+function buildPlainReview(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const item = ctx.getItem(card.itemId);
   if (!item || !facetsFor(item).includes(card.facet)) return null;
   const b = new Builder(ctx, rng);
@@ -395,7 +464,7 @@ export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng):
       if (m) out.push(m);
     }
   });
-  return out;
+  return mixListening(out, b);
 }
 
 // ---------------------------------------------------------------- harder kanji questions (weak-item practice)

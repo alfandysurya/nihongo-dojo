@@ -17,6 +17,12 @@ export function canSpeak(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
 
+/** True when this device can speak Japanese (listening questions need a ja voice). Safe where speech does not exist. */
+export function canListen(): boolean {
+  if (!canSpeak()) return false;
+  try { return (window.speechSynthesis.getVoices() ?? []).some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ja')); } catch { return false; }
+}
+
 /** Say Japanese text. Kana is the safest input: kanji can be read the wrong way by TTS. */
 export function speak(text: string, rate = 0.85): void {
   if (!canSpeak() || !text) return;
