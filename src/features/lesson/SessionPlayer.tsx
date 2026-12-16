@@ -11,6 +11,7 @@ import { countCombos } from '../../domain/xp';
 import type { AnswerInput } from '../../data/repo';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
+import { RatingButtons } from '../../ui/RatingButtons';
 import { Modal } from '../../ui/Modal';
 import { Confetti } from '../../ui/Confetti';
 import { ProgressBar } from '../../ui/Progress';
@@ -169,7 +170,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       }
       play(r.correct ? 'correct' : 'wrong');
       // Say the reading that is on screen: what you typed when right, the correct answer shown when wrong.
-      const shown = readingFacet(ex) && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : spokenReading(env.getItem(ex.itemId));
+      // A question about one of the kanji's words (大きい) shows that word's reading in the note: say that, not the kanji's.
+      const noteReading = 'note' in ex ? ex.note?.reading : undefined;
+      const shown = readingFacet(ex) && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : noteReading || spokenReading(env.getItem(ex.itemId));
       autoSpeak(shown, 350);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
       setLast(r);
@@ -245,6 +248,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
   const isIntro = ex.type === 'intro';
   const isMatch = ex.type === 'match';
+  const ratingItem = ex.type === 'intro' && ex.gotIt ? ex.itemId : null;
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
@@ -272,7 +276,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         </div>
       ) : null}
 
-      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6">
+      <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6 ${ratingItem ? 'pb-16' : ''}`}>
         <div className="mx-auto h-full max-w-2xl">
           <div key={ex.key} className="anim-ex-in h-full">
           <QuizModeContext.Provider value={!isIntro}>
@@ -283,8 +287,11 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       </main>
 
       {!isMatch ? (
-        <footer className="border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
+        <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
           <div className="mx-auto max-w-2xl space-y-3">
+          {ratingItem ? (
+            <div className="absolute inset-x-0 bottom-full mb-2 px-4 md:px-6"><div className="mx-auto max-w-2xl"><RatingButtons itemId={ratingItem} floating /></div></div>
+          ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
               <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : null}</Banner></div>

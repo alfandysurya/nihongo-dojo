@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useContent, type ContentIndex } from '../../content/load';
 import type { Lesson, Skill, Track } from '../../content/types';
@@ -58,8 +58,16 @@ function Node({ id, title, sub, state, perfect, offset }: { id: string; title: s
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
   const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
   const label = `${title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  // Open the path at your next lesson instead of the top, so you don't scroll down every time.
+  const ref = useRef<HTMLDivElement>(null);
+  const isCurrent = state === 'current';
+  useEffect(() => {
+    if (!isCurrent) return;
+    const raf = requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'center' }));
+    return () => cancelAnimationFrame(raf);
+  }, [isCurrent]);
   return (
-    <div style={{ transform: `translateX(${offset}px)` }} className="flex flex-col items-center">
+    <div ref={ref} style={{ transform: `translateX(${offset}px)` }} className="flex flex-col items-center">
       {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
       {state === 'locked' ? (
         <span role="img" aria-label={label} className={base}>{icon}</span>

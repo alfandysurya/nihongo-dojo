@@ -6,6 +6,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- (#56) Self rating redesigned: one slim Forgot · Hard · Okay · Good · Mastered meter (no emojis), floating with a
+  frosted blur just above Continue on study cards. The sticky kanji header sits flush at the top (no gap above it).
+- (#56) Learn opens at your next lesson (scrolled to the ★ Start node) instead of the top of the path.
+
+### Fixed
+- (#56) After a question about a word with the kanji (大きい), the voice reads that word (おおきい), not the kanji (たい).
+
 ### Fixed
 - (#55) Check for update no longer gets stuck on "Updating…" on iPhone: the app reloads itself once the new
   version takes over, and after 20 seconds at most.
