@@ -1,0 +1,598 @@
+{
+ "一": {
+  "story": "A single plank lies flat across the floor: just ONE line, nothing else.",
+  "def": "Means one, the first number, and also \"a single\" or \"whole\" in some compounds. Used in counting and dates: 一日 (いちにち, ichinichi) means one day, and 一つ is one thing."
+ },
+ "七": {
+  "story": "A flat bar gets hooked by a bent FISHGUT, so SEVEN lines of sausages hang there for the week's feast.",
+  "def": "Means seven. It has two Japanese readings: しち (shichi) and なな (nana). Used in 七つ (ななつ, nanatsu) for seven things and 七月 for July."
+ },
+ "万": {
+  "story": "A clerk balances TEN THOUSAND coins on one stack, which topples with a crash.",
+  "def": "Means ten thousand, the unit above a thousand in Japanese counting. Large numbers are grouped by it, so 一万 is 10,000. Used in 万年筆 (まんねんひつ, mannenhitsu), a fountain pen."
+ },
+ "丈": {
+  "story": "A ONE-line measuring rod is crossed by a scissor mark, and the sturdy builder declares it the right LENGTH.",
+  "def": "Means length or height, and by extension sturdy or tough. It is most common in 丈夫 (じょうぶ, jōbu), meaning strong, and 大丈夫 (だいじょうぶ, daijōbu), meaning all right."
+ },
+ "三": {
+  "story": "Three planks stacked one above the other make THREE.",
+  "def": "Means three. Used for counting and dates: 三日 (みっか, mikka) is the third day of the month or three days, and 三つ is three things."
+ },
+ "上": {
+  "story": "A DIVINATION stick stands on a ground line, pointing ABOVE to the sky.",
+  "def": "Means above, up, or on top, and also to go up or raise. Used in 上 (うえ, ue) for the top of something and 上げる (あげる, ageru) for to raise."
+ },
+ "下": {
+  "story": "A DIVINATION stick hangs under a ground line, poking BELOW the surface.",
+  "def": "Means below, down, or under, and also to lower or give. Used in 下 (した, shita) for underneath and 下さい (ください, kudasai) for \"please\"."
+ },
+ "中": {
+  "story": "A MOUTH is skewered right through the IN-side by a line, so the stick is stuck IN the middle.",
+  "def": "Means middle, inside, or during. Used in 中 (なか, naka), inside, and 中国 (ちゅうごく, Chūgoku), China."
+ },
+ "九": {
+  "story": "A sword SLASH swings across a bent FISHGUT, and the cook counts NINE slimy pieces on the board.",
+  "def": "Means nine. It has two Japanese readings, きゅう (kyū) and く (ku). Used in 九つ (ここのつ, kokonotsu) for nine things and 九月 for September."
+ },
+ "二": {
+  "story": "Two parallel planks sit one over the other: TWO.",
+  "def": "Means two. Used for counting and dates: 二日 (ふつか, futsuka) is the second day, and 二十歳 (はたち, hatachi) means twenty years old."
+ },
+ "五": {
+  "story": "Two boards are propped by a diagonal brace and a foot, making a little table with FIVE parts to count.",
+  "def": "Means five. Used in 五日 (いつか, itsuka), the fifth day of the month, and 五つ (いつつ, itsutsu), five things."
+ },
+ "人": {
+  "story": "A PERSON strides along on two legs, seen from the side.",
+  "def": "Means person or people. Used as a suffix for nationalities and people types: 外国人 (がいこくじん, gaikokujin) is a foreigner, and 大人 (おとな, otona) is an adult."
+ },
+ "今": {
+  "story": "A PERSON under a roof lid says \"NOW!\" and refuses to leave the spot.",
+  "def": "Means now or the present moment. Used in 今 (いま, ima) for now and 今日 (きょう, kyō) for today."
+ },
+ "休": {
+  "story": "A PERSON leans on a TREE trunk, taking a long, lazy REST.",
+  "def": "Means to rest, take a break, or be absent. Used in 休み (やすみ, yasumi) for a holiday or day off and 夏休み (なつやすみ, natsuyasumi) for summer vacation."
+ },
+ "会": {
+  "story": "A PERSON stands under a roof by a little two-stroke cloud, and others gather for a MEETING there.",
+  "def": "Means to meet or a meeting or association. Used in 会う (あう, au), to meet someone, and 会社 (かいしゃ, kaisha), a company."
+ },
+ "何": {
+  "story": "A MAN opens his MOUTH at a street corner and asks, \"WHAT is that?\"",
+  "def": "Means what, used to ask about things or amounts. Used in 何 (なに, nani, or なん, nan) and in questions like 何時 (なんじ, nanji), what time."
+ },
+ "作": {
+  "story": "A MAN hammers with a sudden jab to MAKE a stool in his workshop.",
+  "def": "Means to make, produce, or create a work. Used in 作る (つくる, tsukuru), to make, and 作文 (さくぶん, sakubun), an essay or composition."
+ },
+ "使": {
+  "story": "A MAN sends an OFFICER with a MOUTH full of orders to USE the tools of the trade.",
+  "def": "Means to use, or to employ or send someone. Used in 使う (つかう, tsukau), to use, and 大使館 (たいしかん, taishikan), an embassy."
+ },
+ "兄": {
+  "story": "A big MOUTH on top of two LEGS: the ELDER BROTHER who talks and strides ahead of you.",
+  "def": "Means older brother. Used in お兄さん (おにいさん, oniisan) for someone else's older brother and 兄 (あに, ani) for your own."
+ },
+ "先": {
+  "story": "A cow-like tongue sticks out above two LEGS running AHEAD, arriving BEFORE the rest.",
+  "def": "Means previous, ahead, or earlier, and the tip of something. Used in 先月 (せんげつ, sengetsu), last month, and 先生 (せんせい, sensei), teacher."
+ },
+ "入": {
+  "story": "A path forks like a funnel, and you ENTER along the narrow stroke.",
+  "def": "Means to enter or put in. Used in 入る (はいる, hairu), to enter, and 入口 (いりぐち, iriguchi), an entrance."
+ },
+ "八": {
+  "story": "Two strokes spread apart like a fan: EIGHT widens as it goes down.",
+  "def": "Means eight. Used in 八つ (やっつ, yattsu) for eight things and 八百屋 (やおや, yaoya) for a greengrocer."
+ },
+ "六": {
+  "story": "A LID covers EIGHT fish skeletons, and six of them are left for the cat: SIX.",
+  "def": "Means six. Used in 六日 (むいか, muika), the sixth day of the month, and 六つ (むっつ, muttsu), six things."
+ },
+ "円": {
+  "story": "An OPEN COUNTRY frame holds a coin dropped into it, making a round CIRCLE of money.",
+  "def": "Means circle, and is the Japanese currency, the yen. Used in 円 (えん, en) for yen and 百円 (ひゃくえん, hyakuen) for one hundred yen."
+ },
+ "出": {
+  "story": "One MOUNTAIN pops up out of a CONTAINER as you EXIT the lid.",
+  "def": "Means to go out, take out, or come out. Used in 出る (でる, deru), to exit, and 出かける (でかける, dekakeru), to go out."
+ },
+ "分": {
+  "story": "A SWORD cuts EIGHT ways through the cake and everyone gets a PART.",
+  "def": "Means part, minute, or to understand and to divide. Used in 分かる (わかる, wakaru), to understand, and 自分 (じぶん, jibun), oneself."
+ },
+ "切": {
+  "story": "A SEVEN-stroke blade is a SWORD that will CUT cleanly through the rope.",
+  "def": "Means to cut, and also \"sharp\" or \"earnest\". Used in 切る (きる, kiru), to cut, and 切手 (きって, kitte), a postage stamp."
+ },
+ "前": {
+  "story": "A moon-like slice of MONTH is trimmed by a KNIFE on the side, so a sliver lies IN FRONT of the plate.",
+  "def": "Means before or in front. Used in 前 (まえ, mae), in front or before, and 名前 (なまえ, namae), a name."
+ },
+ "動": {
+  "story": "A HEAVY thousand-weight village load needs POWER to MOVE it.",
+  "def": "Means to move or to stir. Used in 動く (うごく, ugoku), to move, and 動物 (どうぶつ, dōbutsu), an animal."
+ },
+ "北": {
+  "story": "Two people sit back to back, and a SPOON between them points NORTH to the cold.",
+  "def": "Means north. Used in 北 (きた, kita), north, and 北海道 (ほっかいどう, Hokkaidō), the northern island."
+ },
+ "十": {
+  "story": "A cross, one line over one line: all TEN fingers up.",
+  "def": "Means ten. Used in 十 (じゅう, jū) for ten and 二十歳 (はたち, hatachi) for age twenty, or in 十日 (とおか, tōka) for ten days."
+ },
+ "千": {
+  "story": "A SLASH on a TEN makes a THOUSAND, ten times ten times ten.",
+  "def": "Means thousand. Used in 千 (せん, sen) for one thousand and 三千 (さんぜん, sanzen) for three thousand."
+ },
+ "午": {
+  "story": "A DRY pole with a slash through it marks the sun's highest point: NOON.",
+  "def": "Means noon, the middle of the day, and also the Horse sign. Used in 午前 (ごぜん, gozen), morning, and 午後 (ごご, gogo), afternoon."
+ },
+ "半": {
+  "story": "Two dots and TWO lines are split in the middle by a TEN: a HALF.",
+  "def": "Means half. Used in 半分 (はんぶん, hanbun), half, and in times like 三時半 (さんじはん, sanji han), half past three."
+ },
+ "南": {
+  "story": "A TEN stands under an open frame with a dry post, and the warm wind blows from the SOUTH.",
+  "def": "Means south. Used in 南 (みなみ, minami), south, and 南口 (みなみぐち, minamiguchi), the south exit."
+ },
+ "友": {
+  "story": "A ledge hand and AGAIN another hand clasp: a FRIEND returning your grip.",
+  "def": "Means friend. Used in 友達 (ともだち, tomodachi), a friend, and 友人 (ゆうじん, yūjin), a friend in a formal way."
+ },
+ "口": {
+  "story": "A square cup of an open MOUTH, shown front-on.",
+  "def": "Means mouth, and also an opening or entrance. Used in 口 (くち, kuchi), mouth, and 入口 (いりぐち, iriguchi), an entrance."
+ },
+ "台": {
+  "story": "A private shape sits upon a MOUTH, like a speaker on a PEDESTAL.",
+  "def": "Means a stand, pedestal, or platform, and a counter for machines and vehicles. Used in 台所 (だいどころ, daidokoro), a kitchen, and 二台 (にだい, nidai), two machines."
+ },
+ "右": {
+  "story": "A ledge and a MOUTH: the hand you feed your MOUTH with is the RIGHT hand.",
+  "def": "Means right, the side. Used in 右 (みぎ, migi), right, and 右手 (みぎて, migite), right hand."
+ },
+ "名": {
+  "story": "At EVENING you shout your NAME from your MOUTH so people know who is coming.",
+  "def": "Means name or fame. Used in 名前 (なまえ, namae), a name, and 有名 (ゆうめい, yūmei), famous."
+ },
+ "味": {
+  "story": "A MOUTH tastes a fruit that is NOT YET ripe, and tells you its FLAVOR.",
+  "def": "Means taste, flavor, or meaning. Used in 味 (あじ, aji), flavor, and 意味 (いみ, imi), meaning."
+ },
+ "問": {
+  "story": "Visitors knock at the GATES, and a MOUTH asks the QUESTION.",
+  "def": "Means question or problem, and also to ask. Used in 質問 (しつもん, shitsumon), a question, and 問題 (もんだい, mondai), a problem."
+ },
+ "四": {
+  "story": "An ENCLOSURE has two LEGS inside it: a table seen with FOUR sides.",
+  "def": "Means four. Used in 四つ (よっつ, yottsu), four things, and 四日 (よっか, yokka), the fourth day of the month."
+ },
+ "図": {
+  "story": "An ENCLOSURE with a SMALL cross inside is a MAP drawn on a box.",
+  "def": "Means a diagram, plan, or map, and also to plan. Used in 地図 (ちず, chizu), a map, and 図書館 (としょかん, toshokan), a library."
+ },
+ "国": {
+  "story": "Inside an ENCLOSURE sits a JEWEL: the COUNTRY's treasure kept within its borders.",
+  "def": "Means country or nation. Used in 外国 (がいこく, gaikoku), a foreign country, and 国 (くに, kuni), a country."
+ },
+ "土": {
+  "story": "A plant sprouts from a ground line, and a little mound of SOIL is heaped below.",
+  "def": "Means soil, earth, or ground, and Saturday in compounds. Used in 土曜日 (どようび, doyōbi), Saturday, and お土産 (おみやげ, omiyage), a souvenir."
+ },
+ "地": {
+  "story": "SOIL piled up and told to stay put by a snake-like \"also\" mark makes the GROUND beneath your feet.",
+  "def": "Means ground, earth, or place. Used in 地図 (ちず, chizu), a map, and 地下鉄 (ちかてつ, chikatetsu), a subway."
+ },
+ "夏": {
+  "story": "A man lifts one self-satisfied nose-in-the-air head and drags his feet slowly through the heat of SUMMER.",
+  "def": "Means summer. Used in 夏 (なつ, natsu), summer, and 夏休み (なつやすみ, natsuyasumi), summer vacation."
+ },
+ "夕": {
+  "story": "A thin crescent moon hangs low as the EVENING sun slips away.",
+  "def": "Means evening. Used in 夕方 (ゆうがた, yūgata), early evening, and 夕飯 (ゆうはん, yūhan), supper."
+ },
+ "外": {
+  "story": "At EVENING a DIVINATION stick is planted at the gate, saying the fortune lies OUTSIDE.",
+  "def": "Means outside or foreign, and also to remove. Used in 外 (そと, soto), outside, and 外国 (がいこく, gaikoku), a foreign country."
+ },
+ "多": {
+  "story": "Two EVENING moons stacked together tell you there are MANY nights piled up.",
+  "def": "Means many or much. Used in 多い (おおい, ōi), many, and 多分 (たぶん, tabun), probably."
+ },
+ "夜": {
+  "story": "Under a LID, a MAN walks off at EVENING, because it is now NIGHT.",
+  "def": "Means night. Used in 夜 (よる, yoru), night, and 今夜 (こんや, kon'ya), tonight."
+ },
+ "大": {
+  "story": "A person spreads arms and legs wide to show how LARGE the fish was.",
+  "def": "Means large, big, or great. Used in 大きい (おおきい, ōkii), big, and 大学 (だいがく, daigaku), a university."
+ },
+ "天": {
+  "story": "A LARGE person stretches under a flat ONE line, the HEAVENS pressing from above.",
+  "def": "Means heavens, sky, or weather. Used in 天気 (てんき, tenki), weather, and 天ぷら (てんぷら, tenpura), a fried dish."
+ },
+ "女": {
+  "story": "A WOMAN kneels with crossed arms, hands folded in front of her.",
+  "def": "Means woman or female. Used in 女 (おんな, onna), woman, and 彼女 (かのじょ, kanojo), she or girlfriend."
+ },
+ "姉": {
+  "story": "A WOMAN goes to the MARKET under a LID with a TURBAN, the ELDER SISTER shopping for the family.",
+  "def": "Means older sister. Used in 姉 (あね, ane), your own older sister, and お姉さん (おねえさん, oneesan), someone's older sister."
+ },
+ "子": {
+  "story": "A CHILD with a big head and arms stretched out like a baby wanting to be held.",
+  "def": "Means child, and is a common ending for names and small things. Used in 子供 (こども, kodomo), a child, and 椅子 (いす, isu), a chair."
+ },
+ "字": {
+  "story": "A CHILD under a ROOF learns to draw a CHARACTER with a brush.",
+  "def": "Means character, letter, or writing. Used in 漢字 (かんじ, kanji), Chinese characters, and 文字 (もじ, moji), a letter."
+ },
+ "学": {
+  "story": "A CHILD sits under a little cover with sparks flying, eager to STUDY.",
+  "def": "Means to study or learn, and also school or science. Used in 学校 (がっこう, gakkō), a school, and 学生 (がくせい, gakusei), a student."
+ },
+ "家": {
+  "story": "A PIG lives right under a ROOF, which in an old farm made a HOUSE.",
+  "def": "Means house, home, or family, and also an expert. Used in 家 (いえ, ie), a house, and 家族 (かぞく, kazoku), a family."
+ },
+ "小": {
+  "story": "A tall middle post with two tiny sparks on each side: LITTLE things.",
+  "def": "Means little or small. Used in 小さい (ちいさい, chiisai), small, and 小学校 (しょうがっこう, shōgakkō), an elementary school."
+ },
+ "少": {
+  "story": "A LITTLE bit with a SLASH cut off it leaves only a FEW crumbs.",
+  "def": "Means few or a little. Used in 少し (すこし, sukoshi), a little, and 少ない (すくない, sukunai), few."
+ },
+ "屋": {
+  "story": "A CORPSE lies at the CLIMAX of the stair under a ROOF: not a good sign, so that SHOP is shut.",
+  "def": "Means roof or shop, and also a person who sells something. Used in 部屋 (へや, heya), a room, and 本屋 (ほんや, honya), a bookstore."
+ },
+ "山": {
+  "story": "Three peaks stand in a row with the middle one tallest: a MOUNTAIN.",
+  "def": "Means mountain. Used in 山 (やま, yama), mountain, and 富士山 (ふじさん, Fujisan), Mount Fuji."
+ },
+ "川": {
+  "story": "Three lines of water flow downhill together: a STREAM.",
+  "def": "Means river or stream. Used in 川 (かわ, kawa), river, and 小川 (おがわ, ogawa), a brook."
+ },
+ "左": {
+  "story": "A ledge hand grips a CRAFT tool, and the less-skilled LEFT hand holds it steady.",
+  "def": "Means left, the side. Used in 左 (ひだり, hidari), left, and 左手 (ひだりて, hidarite), left hand."
+ },
+ "年": {
+  "story": "A SLASH of wind through a DRY field passes, and another YEAR is gone.",
+  "def": "Means year or age. Used in 今年 (ことし, kotoshi), this year, and 去年 (きょねん, kyonen), last year."
+ },
+ "広": {
+  "story": "A HOUSE ON A CLIFF opens onto PRIVATE land: the yard is WIDE.",
+  "def": "Means wide, spacious, or broad. Used in 広い (ひろい, hiroi), wide, and 広場 (ひろば, hiroba), a plaza."
+ },
+ "店": {
+  "story": "A HOUSE ON A CLIFF where the FORTUNE-TELLING sign hangs is a STORE.",
+  "def": "Means shop or store. Used in 店 (みせ, mise), a shop, and 喫茶店 (きっさてん, kissaten), a coffee shop."
+ },
+ "度": {
+  "story": "A HOUSE ON A CLIFF has a ledge where a hand AGAIN measures the DEGREES of the slope.",
+  "def": "Means degree, time or occasion, and also a counter for times. Used in 今度 (こんど, kondo), this time or next time, and 一度 (いちど, ichido), once."
+ },
+ "弟": {
+  "story": "A BOW and a vine droop below EIGHT arrows: the YOUNGER BROTHER trailing after the older ones.",
+  "def": "Means younger brother. Used in 弟 (おとうと, otōto), a younger brother, and 兄弟 (きょうだい, kyōdai), siblings."
+ },
+ "強": {
+  "story": "A BOW stretched by a big INSECT shows how STRONG you must be.",
+  "def": "Means strong or powerful, and also to force or study hard. Used in 強い (つよい, tsuyoi), strong, and 勉強 (べんきょう, benkyō), study."
+ },
+ "後": {
+  "story": "A STEP forward, a short thread tied on, and a slow foot lagging BEHIND.",
+  "def": "Means behind, after, or later. Used in 後ろ (うしろ, ushiro), behind, and 午後 (ごご, gogo), afternoon."
+ },
+ "手": {
+  "story": "A HAND with fingers up and a wrist line below it.",
+  "def": "Means hand, and also a person who does something. Used in 手 (て, te), hand, and 上手 (じょうず, jōzu), skilled."
+ },
+ "教": {
+  "story": "An old CHILD gets a RAP on the knuckles from a teacher who wants to TEACH.",
+  "def": "Means to teach or instruct. Used in 教える (おしえる, oshieru), to teach, and 教室 (きょうしつ, kyōshitsu), a classroom."
+ },
+ "文": {
+  "story": "A LID over a crossing mark: a short SENTENCE written on a roof tile.",
+  "def": "Means sentence, writing, or literature. Used in 作文 (さくぶん, sakubun), a composition, and 文章 (ぶんしょう, bunshō), a text."
+ },
+ "新": {
+  "story": "A person STANDS beside a TREE with an AXE, and the freshly cut stump is NEW.",
+  "def": "Means new or fresh. Used in 新しい (あたらしい, atarashii), new, and 新聞 (しんぶん, shinbun), a newspaper."
+ },
+ "方": {
+  "story": "A LID on a hooked pole points the DIRECTION to go.",
+  "def": "Means direction, way, or person in a polite sense. Used in 方 (かた, kata), a polite word for a person, and 夕方 (ゆうがた, yūgata), early evening."
+ },
+ "日": {
+  "story": "A square sun with one line across the middle: a DAY.",
+  "def": "Means day or sun. Used in 日 (ひ, hi), day or sun, and 明日 (あした, ashita), tomorrow."
+ },
+ "明": {
+  "story": "The DAY sun and the MONTH moon side by side make everything BRIGHT.",
+  "def": "Means bright, clear, or the next day. Used in 明るい (あかるい, akarui), bright, and 説明 (せつめい, setsumei), an explanation."
+ },
+ "映": {
+  "story": "The DAY sun sits at the CENTER of a lake and its image is REFLECTED.",
+  "def": "Means to reflect, project, or shine. Used in 映画 (えいが, eiga), a movie, and 映画館 (えいがかん, eigakan), a movie theater."
+ },
+ "昼": {
+  "story": "A tiny measuring ruler beside a daybreak sun means the sun now stands high: DAYTIME.",
+  "def": "Means daytime or noon. Used in 昼 (ひる, hiru), noon, and 昼御飯 (ひるごはん, hirugohan), lunch."
+ },
+ "時": {
+  "story": "The DAY sun rises over a TEMPLE bell and tells you the TIME.",
+  "def": "Means time or hour. Used in 時 (とき, toki), time, and 時間 (じかん, jikan), time or hours."
+ },
+ "曜": {
+  "story": "The DAY sun hangs over FEATHERS and a small bird, one for each WEEKDAY of the cycle.",
+  "def": "Used to name the days of the week. Seen in 日曜日 (にちようび, nichiyōbi), Sunday, and 火曜日 (かようび, kayōbi), Tuesday."
+ },
+ "書": {
+  "story": "A BRUSH moves over the DAY's pages as you WRITE a diary.",
+  "def": "Means to write or a document. Used in 書く (かく, kaku), to write, and 辞書 (じしょ, jisho), a dictionary."
+ },
+ "月": {
+  "story": "A crescent of the MOON hangs in the sky, and each full cycle of it is one MONTH.",
+  "def": "Means moon or month. Used in 月 (つき, tsuki), the moon, and 月曜日 (げつようび, getsuyōbi), Monday."
+ },
+ "有": {
+  "story": "A hand holds a slice of the moon: you POSSESS something rare.",
+  "def": "Means to have, exist, or possess. Used in 有る (ある, aru), to be, and 有名 (ゆうめい, yūmei), famous."
+ },
+ "服": {
+  "story": "The MOON is covered in a KNEELING figure's hand, and you slip into your CLOTHING.",
+  "def": "Means clothing or to obey. Used in 服 (ふく, fuku), clothes, and 洋服 (ようふく, yōfuku), Western clothes."
+ },
+ "朝": {
+  "story": "TEN early suns rise by a MOON that is still out: MORNING has just come.",
+  "def": "Means morning or dynasty. Used in 朝 (あさ, asa), morning, and 朝御飯 (あさごはん, asagohan), breakfast."
+ },
+ "木": {
+  "story": "A trunk with branches above and roots below: a TREE.",
+  "def": "Means tree or wood. Used in 木 (き, ki), tree, and 木曜日 (もくようび, mokuyōbi), Thursday."
+ },
+ "本": {
+  "story": "A TREE with a mark at the base, where the BOOK's original root sits.",
+  "def": "Means book, origin, or main, and is a counter for long thin things. Used in 本 (ほん, hon), a book, and 日本 (にほん, Nihon), Japan."
+ },
+ "来": {
+  "story": "A tree-like figure with rice grains on each side as visitors COME to the field.",
+  "def": "Means to come or next. Used in 来る (くる, kuru), to come, and 来年 (らいねん, rainen), next year."
+ },
+ "東": {
+  "story": "The DAY sun rises behind a TREE in the EAST.",
+  "def": "Means east. Used in 東 (ひがし, higashi), east, and 東京 (とうきょう, Tōkyō), Tokyo."
+ },
+ "校": {
+  "story": "A TREE and a MINGLING crowd under a LID sit an EXAM at a school.",
+  "def": "Means school or exam. Used in 学校 (がっこう, gakkō), a school, and 高校 (こうこう, kōkō), high school."
+ },
+ "楽": {
+  "story": "WHITE drums stand over a TREE with ICE on top, and MUSIC drifts from them.",
+  "def": "Means music, comfort, and fun. Used in 楽しい (たのしい, tanoshii), fun, and 音楽 (おんがく, ongaku), music."
+ },
+ "歌": {
+  "story": "Two voices from opened MOUTHS who LACK breath sing a SONG.",
+  "def": "Means song or to sing. Used in 歌 (うた, uta), a song, and 歌う (うたう, utau), to sing."
+ },
+ "歩": {
+  "story": "A STOP sign after FEW steps: you WALK a bit, then pause.",
+  "def": "Means to walk or a step. Used in 歩く (あるく, aruku), to walk, and 散歩 (さんぽ, sanpo), a stroll."
+ },
+ "母": {
+  "story": "A MOTHER holds her arms around a baby, with two dots for the nursing she gives.",
+  "def": "Means mother. Used in お母さん (おかあさん, okāsan), mother, and 母 (はは, haha), my own mother."
+ },
+ "毎": {
+  "story": "A MOTHER with a hat on her head does the chores EVERY day.",
+  "def": "Means every or each. Used in 毎日 (まいにち, mainichi), every day, and 毎朝 (まいあさ, maiasa), every morning."
+ },
+ "気": {
+  "story": "STEAM rises with a crossing mark to show a SPIRIT in the air.",
+  "def": "Means spirit, mood, air, or energy. Used in 元気 (げんき, genki), healthy, and 天気 (てんき, tenki), weather."
+ },
+ "水": {
+  "story": "A stream with drops splashing off to both sides: WATER.",
+  "def": "Means water. Used in 水 (みず, mizu), water, and 水曜日 (すいようび, suiyōbi), Wednesday."
+ },
+ "火": {
+  "story": "A campfire with flames leaping to each side: FIRE.",
+  "def": "Means fire. Used in 火 (ひ, hi), fire, and 火曜日 (かようび, kayōbi), Tuesday."
+ },
+ "父": {
+  "story": "Two crossing hands hold an axe: the FATHER chops wood.",
+  "def": "Means father. Used in お父さん (おとうさん, otōsan), father, and 父 (ちち, chichi), my own father."
+ },
+ "牛": {
+  "story": "A COW with two horns and a long back line.",
+  "def": "Means cow or cattle. Used in 牛 (うし, ushi), a cow, and 牛肉 (ぎゅうにく, gyūniku), beef."
+ },
+ "物": {
+  "story": "A COW wrapped in a bundle is just a THING to be carried.",
+  "def": "Means thing or object. Used in 物 (もの, mono), a thing, and 買い物 (かいもの, kaimono), shopping."
+ },
+ "生": {
+  "story": "A plant pushes up from the ground, showing LIFE and birth.",
+  "def": "Means life, birth, raw, and to grow. Used in 生まれる (うまれる, umareru), to be born, and 学生 (がくせい, gakusei), a student."
+ },
+ "男": {
+  "story": "A RICE FIELD needs POWER to farm it, and the strong MALE worker gets the job.",
+  "def": "Means man or male. Used in 男 (おとこ, otoko), a man, and 男の子 (おとこのこ, otoko no ko), a boy."
+ },
+ "画": {
+  "story": "A ONE-line frame holds a WHEREFORE inside a CONTAINER, and a BRUSH STROKE makes a picture.",
+  "def": "Means picture, drawing, or a stroke of a brush. Used in 映画 (えいが, eiga), a movie, and 漫画 (まんが, manga), comics."
+ },
+ "病": {
+  "story": "SICKNESS leans on the third-class bed, and the patient is ILL.",
+  "def": "Means illness or sickness. Used in 病院 (びょういん, byōin), a hospital, and 病気 (びょうき, byōki), an illness."
+ },
+ "白": {
+  "story": "A DAY sun with a tiny ray on top is bleached WHITE.",
+  "def": "Means white. Used in 白い (しろい, shiroi), white, and 面白い (おもしろい, omoshiroi), interesting."
+ },
+ "百": {
+  "story": "ONE WHITE sheet repeated a hundred times: a HUNDRED pages.",
+  "def": "Means hundred. Used in 百 (ひゃく, hyaku), one hundred, and 八百屋 (やおや, yaoya), a greengrocer."
+ },
+ "着": {
+  "story": "A SHEEP's slash and an EYE watch you DON a coat.",
+  "def": "Means to wear or arrive. Used in 着る (きる, kiru), to wear, and 上着 (うわぎ, uwagi), a jacket."
+ },
+ "私": {
+  "story": "GRAIN kept in a PRIVATE barn means I keep it for ME.",
+  "def": "Means private, or I and me. Used in 私 (わたし, watashi), I, and 私立 (しりつ, shiritsu), private."
+ },
+ "紙": {
+  "story": "THREAD made into a sheet with a FAMILY NAME stamp is PAPER.",
+  "def": "Means paper. Used in 紙 (かみ, kami), paper, and 手紙 (てがみ, tegami), a letter."
+ },
+ "習": {
+  "story": "FEATHERS flap over a WHITE page as a young bird LEARNS to fly.",
+  "def": "Means to learn or practice. Used in 習う (ならう, narau), to learn, and 練習 (れんしゅう, renshū), practice."
+ },
+ "聞": {
+  "story": "An EAR is pressed to the GATES to HEAR what is said inside.",
+  "def": "Means to hear, listen, or ask. Used in 聞く (きく, kiku), to hear, and 新聞 (しんぶん, shinbun), a newspaper."
+ },
+ "肉": {
+  "story": "A slab of MEAT with ribs and fat lines in it.",
+  "def": "Means meat or flesh. Used in 牛肉 (ぎゅうにく, gyūniku), beef, and 肉 (にく, niku), meat."
+ },
+ "自": {
+  "story": "A nose with a line in the middle, where you point at ONESELF.",
+  "def": "Means oneself or self. Used in 自分 (じぶん, jibun), oneself, and 自転車 (じてんしゃ, jitensha), a bicycle."
+ },
+ "色": {
+  "story": "A WRAPPED figure and a comma-shaped stain show the COLOR.",
+  "def": "Means color, appearance, or sensual charm. Used in 色 (いろ, iro), a color, and 色々 (いろいろ, iroiro), various."
+ },
+ "花": {
+  "story": "GRASS CHANGES into a FLOWER as a MAN's spoon waters it.",
+  "def": "Means flower. Used in 花 (はな, hana), a flower, and 花見 (はなみ, hanami), cherry blossom viewing."
+ },
+ "茶": {
+  "story": "GRASS and a PERSON under a TREE sip TEA.",
+  "def": "Means tea. Used in お茶 (おちゃ, ocha), tea, and 喫茶店 (きっさてん, kissaten), a coffee shop."
+ },
+ "行": {
+  "story": "A STEP and a crossroad shape: GOING along the road.",
+  "def": "Means to go, a line, or to carry out. Used in 行く (いく, iku), to go, and 銀行 (ぎんこう, ginkō), a bank."
+ },
+ "西": {
+  "story": "A BIRD in a nest sinks into the sunset in the WEST.",
+  "def": "Means west. Used in 西 (にし, nishi), west, and 西洋 (せいよう, seiyō), the West."
+ },
+ "見": {
+  "story": "An EYE on two LEGS walks around to SEE things.",
+  "def": "Means to see or look. Used in 見る (みる, miru), to see, and 見せる (みせる, miseru), to show."
+ },
+ "言": {
+  "story": "A mouth with lines flowing out: words you SAY.",
+  "def": "Means to say or word. Used in 言う (いう, iu), to say, and 言葉 (ことば, kotoba), a word."
+ },
+ "話": {
+  "story": "You SAY with a TONGUE a TALE.",
+  "def": "Means to talk, a story, or a conversation. Used in 話す (はなす, hanasu), to speak, and 電話 (でんわ, denwa), a phone."
+ },
+ "語": {
+  "story": "SAY it FIVE times from your MOUTH and that is a WORD.",
+  "def": "Means word or language. Used in 英語 (えいご, eigo), English, and 日本語 (にほんご, nihongo), Japanese."
+ },
+ "読": {
+  "story": "You SAY what you SELL: a vendor READS his ad aloud.",
+  "def": "Means to read. Used in 読む (よむ, yomu), to read, and 読書 (どくしょ, dokusho), reading."
+ },
+ "誰": {
+  "story": "SAY the name of that small BIRD: WHO is singing?",
+  "def": "Means who. Used in 誰 (だれ, dare), who, and 誰か (だれか, dareka), someone."
+ },
+ "買": {
+  "story": "A NET catches a SHELLFISH treasure and you BUY it.",
+  "def": "Means to buy. Used in 買う (かう, kau), to buy, and 買い物 (かいもの, kaimono), shopping."
+ },
+ "赤": {
+  "story": "SOIL and a fire-like sign glow RED.",
+  "def": "Means red. Used in 赤い (あかい, akai), red, and 赤ちゃん (あかちゃん, akachan), a baby."
+ },
+ "車": {
+  "story": "A cart seen from above with an axle: a CAR.",
+  "def": "Means car, vehicle, or wheel. Used in 車 (くるま, kuruma), a car, and 電車 (でんしゃ, densha), a train."
+ },
+ "近": {
+  "story": "An AXE and a WALK: the woodcutter is NEAR.",
+  "def": "Means near or close. Used in 近い (ちかい, chikai), near, and 近所 (きんじょ, kinjo), the neighborhood."
+ },
+ "週": {
+  "story": "A CIRCUMFERENCE traced by a WALK all around the calendar is a WEEK.",
+  "def": "Means week. Used in 今週 (こんしゅう, konshū), this week, and 毎週 (まいしゅう, maishū), every week."
+ },
+ "金": {
+  "story": "A roof over two dots in a pot: GOLD buried underground.",
+  "def": "Means gold, metal, or money. Used in お金 (おかね, okane), money, and 金曜日 (きんようび, kinyōbi), Friday."
+ },
+ "長": {
+  "story": "Long hair flows and a staff supports a LONG elder.",
+  "def": "Means long, chief, or leader. Used in 長い (ながい, nagai), long, and 社長 (しゃちょう, shachō), a company president."
+ },
+ "開": {
+  "story": "The GATES swing and OPEN with a bar lifted off.",
+  "def": "Means to open. Used in 開く (あく, aku), to open, and 開ける (あける, akeru), to open something."
+ },
+ "間": {
+  "story": "The DAY sun peeks between the GATES, in the INTERVAL.",
+  "def": "Means interval, space, or between. Used in 時間 (じかん, jikan), time, and 間 (あいだ, aida), between."
+ },
+ "雨": {
+  "story": "Drops fall from a cloud under a roof: RAIN.",
+  "def": "Means rain. Used in 雨 (あめ, ame), rain, and 大雨 (おおあめ, ōame), heavy rain."
+ },
+ "電": {
+  "story": "RAIN and a bolt hitting the ground give ELECTRICITY.",
+  "def": "Means electricity. Used in 電気 (でんき, denki), electricity, and 電話 (でんわ, denwa), a telephone."
+ },
+ "青": {
+  "story": "A MOON over growing grass looks BLUE.",
+  "def": "Means blue or green. Used in 青い (あおい, aoi), blue, and 青空 (あおぞら, aozora), a blue sky."
+ },
+ "題": {
+  "story": "JUST SO, a LEAF page shows the TOPIC.",
+  "def": "Means topic, title, or subject. Used in 問題 (もんだい, mondai), a problem, and 宿題 (しゅくだい, shukudai), homework."
+ },
+ "風": {
+  "story": "A TABLE with a bug inside: the WIND blows insects away.",
+  "def": "Means wind, style, or manner. Used in 風 (かぜ, kaze), wind, and お風呂 (おふろ, ofuro), a bath."
+ },
+ "食": {
+  "story": "A lid over a good bowl: you EAT.",
+  "def": "Means to eat or food. Used in 食べる (たべる, taberu), to eat, and 食堂 (しょくどう, shokudō), a cafeteria."
+ },
+ "飯": {
+  "story": "EAT the ANTI-hunger bowl: a MEAL of rice.",
+  "def": "Means cooked rice or a meal. Used in ご飯 (ごはん, gohan), rice or a meal, and 朝御飯 (あさごはん, asagohan), breakfast."
+ },
+ "飲": {
+  "story": "EAT is LACKING, so you DRINK.",
+  "def": "Means to drink. Used in 飲む (のむ, nomu), to drink, and 飲み物 (のみもの, nomimono), a drink."
+ },
+ "館": {
+  "story": "Hungry guests EAT at the BUREAUCRAT-run hall: a large public BUILDING with a canteen.",
+  "def": "Means a large building, hall, or inn. Used in 映画館 (えいがかん, eigakan), a movie theater, and 図書館 (としょかん, toshokan), a library."
+ },
+ "高": {
+  "story": "A LID over a MOUTH and an open gate make a TALL tower.",
+  "def": "Means tall, high, or expensive. Used in 高い (たかい, takai), tall or expensive, and 高校 (こうこう, kōkō), high school."
+ },
+ "黒": {
+  "story": "A VILLAGE over FIRE turns BLACK with soot.",
+  "def": "Means black or dark. Used in 黒 (くろ, kuro), black, and 黒い (くろい, kuroi), black or dark."
+ }
+}
