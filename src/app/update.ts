@@ -34,10 +34,20 @@ export async function checkForUpdate(): Promise<UpdateResult> {
     return 'updating';
   }
   await reg.update();
-  if (reg.waiting) {
-    await applyUpdate?.(true);
-    return 'updating';
-  }
-  if (reg.installing) return 'updating';
-  return 'latest';
+  const sw = reg.waiting ?? reg.installing;
+  if (!sw) return 'latest';
+  // Reload as soon as the new version takes over. iOS Safari doesn't always fire the reload that autoUpdate
+  // expects, so we do it ourselves, and give up waiting after 20 s (a plain reload then still gets new files).
+  let done = false;
+  const reload = () => { if (!done) { done = true; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+  const activate = () => { void applyUpdate?.(true); reg.waiting?.postMessage({ type: 'SKIP_WAITING' }); };
+  if (sw.state === 'installed') activate();
+  else sw.addEventListener('statechange', () => {
+    if (sw.state === 'installed') activate();
+    else if (sw.state === 'activated') reload();
+    else if (sw.state === 'redundant') reload();
+  });
+  setTimeout(reload, 20_000);
+  return 'updating';
 }

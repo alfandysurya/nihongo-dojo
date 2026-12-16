@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- (#55) Check for update no longer gets stuck on "Updating…" on iPhone: the app reloads itself once the new
+  version takes over, and after 20 seconds at most.
+
 ### Added
 - (#54) Heisig-style kanji cards for all 365 N5/N4 kanji: Heisig keyword as the title, an original memory story
   built from the kanji's parts (with your own story on top if you write one), a plain-English explanation of how
