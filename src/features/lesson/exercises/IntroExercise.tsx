@@ -1,4 +1,6 @@
-import { useEffect, useImperativeHandle, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useRating } from '../../../app/rating';
+import { LEVELS, RatingButtons } from '../../../ui/RatingButtons';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
 import { Ruby } from '../../../ui/Ruby';
@@ -73,6 +75,75 @@ function KanjiReadings({ on, kun, quiz }: { on: string[]; kun: string[]; quiz: s
   );
 }
 
+/** Round meter button: 5 small bars lit up to the current rating, in that level's colour. */
+function RatingMeterButton({ itemId, open, onToggle }: { itemId: string; open: boolean; onToggle: () => void }) {
+  const cur = useRating()[itemId]?.r ?? 0;
+  const color = LEVELS.find((l) => l.r === cur)?.color;
+  return (
+    <button
+      type="button"
+      aria-label="How well do you know it?"
+      title="How well do you know it?"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={`inline-grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-border bg-surface focus-visible:outline-3 focus-visible:outline-blue/40 ${open ? 'bg-surface-2' : ''}`}
+    >
+      <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden>
+        {[1, 2, 3, 4, 5].map((i) => {
+          const h = 4 + i * 2.4;
+          const lit = cur >= i;
+          return <rect key={i} x={(i - 1) * 4} y={17 - h} width="3" height={h} rx="1.2" fill={lit ? color : 'none'} stroke={lit ? color : 'currentColor'} strokeOpacity={lit ? 1 : 0.4} strokeWidth="1.2" />;
+        })}
+      </svg>
+    </button>
+  );
+}
+
+/** Sticky kanji header: shrinks once the card is scrolled, and (when `rateId` is set) hosts the rating dropdown on its bottom border. */
+function KanjiHeader({ k, say, rateId }: { k: { char: string; primaryMeaning: string; meanings: string[] }; say: string; rateId: string | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [small, setSmall] = useState(false);
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    const sc = ref.current?.closest('main');
+    if (!sc) return;
+    const on = () => setSmall((s) => (s ? sc.scrollTop > 8 : sc.scrollTop > 24)); // hysteresis avoids flicker at the threshold
+    on();
+    sc.addEventListener('scroll', on, { passive: true });
+    return () => sc.removeEventListener('scroll', on);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
+  }, [open]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const t = 'transition-[font-size,padding,margin,opacity,max-height] duration-200 ease-out motion-reduce:transition-none';
+  return (
+    <div ref={ref} className={`sticky top-[-0.5rem] md:top-[var(--float-top,0px)] z-10 -mx-[18px] -mt-4 flex w-[calc(100%+36px)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-[18px] backdrop-blur-md md:-mt-6 ${t} ${small ? 'py-1.5' : 'py-3'}`}>
+      <div lang="ja" className={`font-bold leading-none ${t}`} style={{ fontSize: small ? 40 : 72 }}>{k.char}</div>
+      <div className="min-w-0 flex-1 text-left">
+        <div className={`font-extrabold leading-tight ${t} ${small ? 'text-lg' : 'text-2xl'}`}>{k.primaryMeaning}</div>
+        {k.meanings.length > 1 ? <div className={`truncate text-sm font-semibold text-muted ${t} ${small ? 'max-h-0 opacity-0' : 'max-h-6 opacity-100'}`}>{k.meanings.slice(1, 4).join(', ')}</div> : null}
+      </div>
+      <SpeakButton text={say} size="sm" />
+      {rateId ? <RatingMeterButton itemId={rateId} open={open} onToggle={() => setOpen((v) => !v)} /> : null}
+      {rateId && open ? (
+        <div
+          className="glass absolute inset-x-0 top-full z-20 border-b-2 border-border/60 px-[18px] py-3 shadow-lg anim-fade-up"
+          style={{ background: 'color-mix(in srgb, var(--color-surface) 86%, transparent)' }}
+        >
+          <RatingButtons itemId={rateId} onPick={() => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(false), 250); }} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 type P = ExerciseViewProps<Extract<Exercise, { type: 'intro' }>>;
 
 export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P) {
@@ -104,14 +175,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     body = (
       <>
         {/* Stays pinned while the details scroll underneath. */}
-        <div className="sticky top-[-0.5rem] md:top-[var(--float-top,0px)] z-10 -mx-[18px] -mt-4 flex w-[calc(100%+36px)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-[18px] py-3 backdrop-blur-md md:-mt-6">
-          <div lang="ja" className="text-[72px] font-bold leading-none">{k.char}</div>
-          <div className="min-w-0 flex-1 text-left">
-            <div className="text-2xl font-extrabold leading-tight">{k.primaryMeaning}</div>
-            {k.meanings.length > 1 ? <div className="truncate text-sm font-semibold text-muted">{k.meanings.slice(1, 4).join(', ')}</div> : null}
-          </div>
-          <SpeakButton text={say} size="sm" />
-        </div>
+        <KanjiHeader k={k} say={say} rateId={exercise.gotIt ? exercise.itemId : null} />
         {study?.kw && study.kw.toLowerCase() !== k.primaryMeaning.toLowerCase() ? <p className="w-full text-left text-sm font-bold text-muted">Keyword: <span className="font-extrabold text-text">{study.kw}</span></p> : null}
         {study?.story ? <StoryText text={study.story} className="w-full text-left text-sm font-semibold leading-snug" /> : null}
         <KanjiPartsHint char={k.char} />
