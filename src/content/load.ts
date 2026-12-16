@@ -46,7 +46,8 @@ export function loadKanjiStudy(): Promise<Record<string, KanjiStudy>> {
   return getJson<Record<string, KanjiStudy>>('kanji-study');
 }
 
-export interface ExampleSentence { f: [string, string?][]; en: string; r?: string }
+/** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts). */
+export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][] }
 /** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */
 export function loadSentences(): Promise<Record<string, ExampleSentence[]>> {
   return getJson<Record<string, ExampleSentence[]>>('sentences');

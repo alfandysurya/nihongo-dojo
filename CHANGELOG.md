@@ -6,6 +6,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Added
+- (#60) Example sentences colour-match words across the Japanese, romaji and English lines (駅 / eki / station share
+  a colour); the kanji you're studying keeps its blue box. Built by `npm run sentence-align` (kuromoji + dictionary
+  glosses); about 2,900 word pairs in 1,700 sentences, words without a clear English match stay uncoloured.
+
 ### Changed
 - Settings shows the real app version (from package.json); it was stuck at 0.1.0 because it was never bumped.
 
@@ -317,6 +324,7 @@ Before versioning, changes were logged by the date their pull request merged:
 - Desktop and tablet layout (#3).
 - Hosted on GitHub Pages (#4, 2026-12-09).
 
-[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alfandysurya/nihongo-dojo/releases/tag/v0.1.0
