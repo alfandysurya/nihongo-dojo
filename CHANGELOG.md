@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- (#57) Check for update on iPhone Safari: it no longer waits forever on the update check, and if the new version
+  hasn't taken over after 10 seconds it clears the app's cached files and reloads fresh. New "Force reload" link in
+  App version does that straight away. Progress is not touched.
+
 ### Changed
 - (#56) Self rating redesigned: one slim Forgot · Hard · Okay · Good · Mastered meter (no emojis), floating with a
   frosted blur just above Continue on study cards. The sticky kanji header sits flush at the top (no gap above it).

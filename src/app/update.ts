@@ -33,11 +33,12 @@ export async function checkForUpdate(): Promise<UpdateResult> {
     location.reload();
     return 'updating';
   }
-  await reg.update();
+  // reg.update() can hang on iOS Safari: don't wait on it forever.
+  await Promise.race([reg.update().catch(() => undefined), wait(8_000)]);
   const sw = reg.waiting ?? reg.installing;
   if (!sw) return 'latest';
-  // Reload as soon as the new version takes over. iOS Safari doesn't always fire the reload that autoUpdate
-  // expects, so we do it ourselves, and give up waiting after 20 s (a plain reload then still gets new files).
+  // Reload as soon as the new version takes over. If it hasn't within 10 s (iOS Safari sometimes never activates it),
+  // drop the service worker and its caches and reload from the network, which always gets the newest files.
   let done = false;
   const reload = () => { if (!done) { done = true; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
@@ -46,8 +47,21 @@ export async function checkForUpdate(): Promise<UpdateResult> {
   else sw.addEventListener('statechange', () => {
     if (sw.state === 'installed') activate();
     else if (sw.state === 'activated') reload();
-    else if (sw.state === 'redundant') reload();
+    else if (sw.state === 'redundant') void hardReload();
   });
-  setTimeout(reload, 20_000);
+  setTimeout(() => { if (!done) void hardReload(); }, 10_000);
   return 'updating';
+}
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Last resort: forget the service worker and its caches, then load fresh from the network. Progress lives in
+ *  IndexedDB and localStorage, which this doesn't touch. */
+export async function hardReload(): Promise<void> {
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map((r) => r.unregister()));
+    if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+  } catch { /* reload anyway */ }
+  location.reload();
 }
