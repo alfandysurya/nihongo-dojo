@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- Settings shows the real app version (from package.json); it was stuck at 0.1.0 because it was never bumped.
+
+## [0.2.0] - 2026-12-16
+
 ### Added
 - (#58) Study card rating moved into the kanji header: a small meter icon next to the speaker shows your level and
   opens the Forgot to Mastered picker right under the kanji. The kanji header shrinks as you scroll so more content
@@ -312,5 +317,6 @@ Before versioning, changes were logged by the date their pull request merged:
 - Desktop and tablet layout (#3).
 - Hosted on GitHub Pages (#4, 2026-12-09).
 
-[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alfandysurya/nihongo-dojo/releases/tag/v0.1.0
