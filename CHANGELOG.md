@@ -9,6 +9,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Changed
 - (#56) Self rating redesigned: one slim Forgot · Hard · Okay · Good · Mastered meter (no emojis), floating with a
   frosted blur just above Continue on study cards. The sticky kanji header sits flush at the top (no gap above it).
+- (#56) Learn opens at your next lesson (scrolled to the ★ Start node) instead of the top of the path.
 
 ### Fixed
 - (#56) After a question about a word with the kanji (大きい), the voice reads that word (おおきい), not the kanji (たい).
