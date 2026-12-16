@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- (#58) Kanji example sentences highlight the word in the romaji line and in the English translation too
+  (明日 -> Ashita -> tomorrow), not only the kanji.
+
 ### Changed
 - (#58) Mastery colours read as one scale from cold to ripe: grey New, orange Learning, yellow Familiar, light green
   Strong, deep green ★ Mastered (was gold, too close to Familiar's yellow). Same on the kana chart, kanji chart and
