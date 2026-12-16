@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- (#57) Scroll-to-top button: a small frosted round arrow appears above the tab bar once you scroll down a long
+  page (Learn path, kanji page, charts, lists); tap it to jump back to the top.
+
 ### Fixed
 - (#57) Check for update on iPhone Safari: it no longer waits forever on the update check, and if the new version
   hasn't taken over after 10 seconds it clears the app's cached files and reloads fresh. New "Force reload" link in

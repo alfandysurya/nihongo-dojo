@@ -1,3 +1,4 @@
+import { ScrollTopButton } from '../../ui/ScrollTopButton';
 import { useStudyNow } from '../../ui/useStudyNow';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
@@ -173,6 +174,7 @@ export function AppShell() {
       <main style={vt('main')} className="flex-1 pt-[env(safe-area-inset-top)] pb-32 md:pt-0 md:pb-10">
         <div className="md:mx-auto md:w-full md:max-w-5xl md:px-4 lg:px-8">
           <Outlet />
+          <ScrollTopButton />
         </div>
       </main>
     </div>
