@@ -3,6 +3,7 @@ import { toRomaji } from 'wanakana';
 import { loadSentences, type ExampleSentence } from '../content/load';
 import { Ruby } from './Ruby';
 import { SpeakButton } from './SpeakButton';
+import { ColoredRuby, ColoredText, sentenceSpans } from './SentenceColors';
 
 const always = () => true;
 const PARTICLES: Record<string, string> = { は: 'wa', へ: 'e', を: 'o', が: 'ga', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', や: 'ya' };
@@ -36,16 +37,19 @@ export function ExampleSentences({ wordId, max = 2, title = 'Example' }: { wordI
   return (
     <div className="space-y-2 text-left">
       <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">{title}</h3>
-      {list.slice(0, max).map((s, i) => (
+      {list.slice(0, max).map((s, i) => {
+        const sp = sentenceSpans(s);
+        return (
         <div key={i} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
           <div className="min-w-0 flex-1">
-            <Ruby segments={s.f} showRuby={always} className="text-lg leading-[2]" />
-            <p className="text-sm font-bold text-muted">{s.r ?? sentenceRomaji(s.f)}</p>
-            <p className="text-sm text-muted">{s.en}</p>
+            {s.a?.length ? <ColoredRuby f={s.f} spans={sp.ja} /> : <Ruby segments={s.f} showRuby={always} className="text-lg leading-[2]" />}
+            <p className="text-sm font-bold text-muted"><ColoredText text={s.r ?? sentenceRomaji(s.f)} spans={s.r ? sp.r : []} /></p>
+            <p className="text-sm text-muted"><ColoredText text={s.en} spans={sp.en} /></p>
           </div>
           <SpeakButton text={s.f.map(([t, r]) => r ?? t).join('')} size="sm" />
         </div>
-      ))}
+        );
+      })}
       <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>
     </div>
   );

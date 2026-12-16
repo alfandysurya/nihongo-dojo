@@ -1,24 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { toRomaji } from 'wanakana';
 import { loadSentences, useContent, type ExampleSentence } from '../content/load';
 import { sentenceRomaji } from './ExampleSentences';
 import { SpeakButton } from './SpeakButton';
+import { ColoredRuby, ColoredText, sentenceSpans, type Span } from './SentenceColors';
 
-/** Furigana text with the target kanji highlighted (ruby kept). */
-function Highlighted({ f, char }: { f: ExampleSentence['f']; char: string }) {
-  return (
-    <span lang="ja" className="text-lg leading-[2]">
-      {f.map(([t, r], i) => {
-        const pieces = [...t].map((c, j) => c === char
-          ? <mark key={j} className="rounded bg-blue/20 px-0.5 font-extrabold text-blue-dark underline decoration-blue decoration-2 underline-offset-4">{c}</mark>
-          : <span key={j}>{c}</span>);
-        return r ? <ruby key={i}>{pieces}<rt className="text-[0.45em] font-normal">{r}</rt></ruby> : <span key={i}>{pieces}</span>;
-      })}
-    </span>
-  );
-}
-
-const markCls = 'rounded bg-blue/20 px-0.5 font-extrabold text-blue-dark';
 const isKana = (c: string) => /[\u3041-\u309f]/.test(c);
 
 /** Romaji of the words around the kanji in this sentence (明日 -> "ashita", 会う -> "au"): the reading of the segment
@@ -53,11 +39,21 @@ export function englishTarget(text: string, terms: string[]): string | null {
   return null;
 }
 
-function Mark({ text, part }: { text: string; part: string | null }): ReactNode {
-  if (!part) return text;
-  const i = text.toLowerCase().indexOf(part.toLowerCase());
-  if (i < 0) return text;
-  return <>{text.slice(0, i)}<mark className={markCls}>{text.slice(i, i + part.length)}</mark>{text.slice(i + part.length)}</>;
+/** Word colours for one sentence. The word holding the kanji is the main highlight; when the build found no match
+ *  for it, fall back to finding its romaji and English here. */
+function spansFor(s: ExampleSentence, char: string, line: string, terms: string[]): { ja: Span[]; r: Span[]; en: Span[] } {
+  const at = s.f.map(([t]) => t).join('').indexOf(char);
+  const sp = sentenceSpans(s, at);
+  if (!sp.ja.some(([, , c]) => c === 'main')) {
+    const find = (text: string, part: string | null): Span[] => {
+      const i = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
+      return i < 0 ? [] : [[i, i + part!.length, 'main']];
+    };
+    const r = find(line, romajiTarget(s.f, char, line)), en = find(s.en, englishTarget(s.en, terms));
+    const free = (list: Span[], extra: Span[]) => [...list.filter(([a, b]) => !extra.some(([x, y]) => a < y && b > x)), ...extra];
+    return { ja: sp.ja, r: free(sp.r, r), en: free(sp.en, en) };
+  }
+  return sp;
 }
 
 /** Example sentences for a kanji, gathered from the sentences of its words (de-duplicated). */
@@ -99,12 +95,13 @@ export function KanjiSentences({ char, wordIds, max = 4, compact = false }: { ch
         const line = s.r ?? sentenceRomaji(s.f);
         const w = content?.wordById.get(s.wordId);
         const terms = [...(w?.meanings ?? []), ...(w ? w.meaning.split(/[;,]/) : []), ...(content?.kanjiByChar.get(char)?.meanings ?? [])];
+        const sp = spansFor(s, char, line, terms);
         return (
         <div key={i} className="flex items-start gap-3 rounded-xl bg-surface-2 p-3">
           <div className="min-w-0 flex-1">
-            <Highlighted f={s.f} char={char} />
-            <p className="text-sm font-bold text-muted"><Mark text={line} part={romajiTarget(s.f, char, line)} /></p>
-            <p className="text-sm text-muted"><Mark text={s.en} part={englishTarget(s.en, terms)} /></p>
+            <ColoredRuby f={s.f} spans={sp.ja} strong={(c) => c === char} />
+            <p className="text-sm font-bold text-muted"><ColoredText text={line} spans={sp.r} /></p>
+            <p className="text-sm text-muted"><ColoredText text={s.en} spans={sp.en} /></p>
           </div>
           <SpeakButton text={s.f.map(([t, r]) => r ?? t).join('')} size="sm" />
         </div>
