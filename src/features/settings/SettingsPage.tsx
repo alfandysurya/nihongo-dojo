@@ -13,7 +13,7 @@ import { downloadBlob } from '../bank/download';
 import { setSoundOn, useSoundOn } from '../../ui/sound';
 import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
-import { checkForUpdate, type UpdateResult } from '../../app/update';
+import { checkForUpdate, hardReload, type UpdateResult } from '../../app/update';
 
 const APP_VERSION = (import.meta.env.VITE_APP_VERSION as string | undefined) ?? '0.1.0';
 const GOALS = [10, 20, 30, 50] as const;
@@ -41,6 +41,7 @@ function AppUpdate() {
       <p className="mb-2 text-sm text-muted">Version {APP_VERSION} · build {__BUILD_ID__}</p>
       <Button variant="outline" disabled={checking} onClick={check}>{checking ? 'Checking…' : 'Check for update'}</Button>
       {msg && <p role="status" className="mt-2 text-sm font-bold">{msg}</p>}
+      <button type="button" onClick={() => void hardReload()} className="mt-2 block text-sm font-extrabold text-blue">Still on an old version? Force reload</button>
     </Card>
   );
 }
