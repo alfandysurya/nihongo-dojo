@@ -1,6 +1,7 @@
 // npm run sentence-align: adds word colours to public/content/sentences.json. For each sentence, `a` lists which
 // Japanese word matches which romaji word and English word (see alignLib.ts), so the app can colour them alike.
-// Run after `npm run sentences`.
+// Run after `npm run sentences`. Hand-checked pairs in curated/sentence-align/*.json (made with a language model and
+// checked word by word) win; the dictionary matcher below only fills in sentences that have none.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,15 +27,43 @@ for (const f of readdirSync(P('public/content/lookup')).filter((f) => f.startsWi
   }
 }
 
+// Curated pairs: [japanese, romaji, english] substrings, in Japanese order.
+const curated = new Map<string, [string, string, string][]>()
+for (const f of readdirSync(P('curated/sentence-align')).filter((f) => f.endsWith('.json')))
+  for (const { t, p } of JSON.parse(readFileSync(P(`curated/sentence-align/${f}`), 'utf8')) as { t: string; p: [string, string, string][] }[]) curated.set(t, p)
+
+/** Turns curated substrings into offsets; drops any pair that is no longer in the sentence. */
+function fromCurated(text: string, romaji: string, en: string, p: [string, string, string][]): Align[] {
+  const out: Align[] = []
+  const lower = romaji.toLowerCase()
+  const used: [number, number][] = []
+  let jc = 0, rc = 0
+  for (const [ja, r, e] of p) {
+    const ji = text.indexOf(ja, jc), ri = lower.indexOf(r.toLowerCase(), rc)
+    const re = new RegExp(`(^|[^A-Za-z'])${e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z])`, 'g')
+    let ei = -1
+    for (let m; (m = re.exec(en)); ) {
+      const st = m.index + m[1]!.length
+      if (!used.some(([a, b]) => st < b && st + e.length > a)) { ei = st; break }
+    }
+    if (!ja || !r || !e || ji < 0 || ri < 0 || ei < 0) continue
+    out.push([ji, ji + ja.length, ri, ri + r.length, ei, ei + e.length])
+    used.push([ei, ei + e.length]); jc = ji + ja.length; rc = ri + r.length
+  }
+  return out
+}
+
 const tokenizer = await new Promise<kuromoji.Tokenizer<kuromoji.IpadicFeatures>>((ok, fail) =>
   kuromoji.builder({ dicPath: P('node_modules/kuromoji/dict') }).build((e, t) => (e ? fail(e) : ok(t))))
-let n = 0, pairs = 0
+let n = 0, pairs = 0, fromList = 0
 for (const list of Object.values(all)) for (const s of list) {
   const text = s.f.map(([t]) => t).join('')
+  const cur = curated.get(text)
+  if (cur) fromList++
   const toks = tokenizer.tokenize(text) as FullTok[]
-  const a = alignSentence(text, s.r ?? '', s.en, toks, furiReadings(toks, s.f), (base, surface) => gloss.get(base) ?? gloss.get(surface))
+  const a = cur ? fromCurated(text, s.r ?? '', s.en, cur) : alignSentence(text, s.r ?? '', s.en, toks, furiReadings(toks, s.f), (base, surface) => gloss.get(base) ?? gloss.get(surface))
   if (a.length) { s.a = a; pairs += a.length } else delete s.a
   n++
 }
 writeFileSync(P('public/content/sentences.json'), JSON.stringify(all))
-console.log(`sentences.json: ${pairs} coloured word pairs in ${n} sentences`)
+console.log(`sentences.json: ${pairs} coloured word pairs in ${n} sentences (${fromList} from curated lists)`)

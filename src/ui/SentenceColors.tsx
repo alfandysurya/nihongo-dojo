@@ -40,22 +40,37 @@ export function ColoredText({ text, spans }: { text: string; spans: Span[] }) {
   return <>{out}</>;
 }
 
-/** Furigana sentence with coloured words. `strong(ch)` marks single characters with the main highlight (the kanji). */
+/** Furigana sentence with coloured words. The main word gets one box across its characters (even when its furigana is
+ *  split over several kanji), and `strong(ch)` underlines the characters you're studying inside it. */
 export function ColoredRuby({ f, spans, strong }: { f: ExampleSentence['f']; spans: Span[]; strong?: (ch: string) => boolean }) {
-  const colorAt = (i: number) => spans.find(([a, b]) => i >= a && i < b)?.[2];
-  let pos = 0;
+  const spanAt = (i: number) => spans.find(([a, b]) => i >= a && i < b)
+  let pos = 0
   return (
     <span lang="ja" className="text-lg leading-[2]">
       {f.map(([t, r], si) => {
-        const start = pos;
-        pos += t.length;
-        const pieces = [...t].map((ch, j) => {
-          if (strong?.(ch)) return <mark key={j} className={`${MAIN} underline decoration-blue decoration-2 underline-offset-4`}>{ch}</mark>;
-          const color = colorAt(start + j);
-          return wrap(j, ch, color === 'main' ? undefined : color);
-        });
-        return r ? <ruby key={si}>{pieces}<rt className="text-[0.45em] font-normal">{r}</rt></ruby> : <span key={si}>{pieces}</span>;
+        const start = pos
+        pos += t.length
+        // Runs of characters that share a colour, so a word inside one furigana block stays one piece.
+        const runs: { from: number; text: string; span?: Span; strong: boolean }[] = []
+        ;[...t].forEach((ch, j) => {
+          const span = spanAt(start + j)
+          const st = !!strong?.(ch) && (!span || span[2] === 'main')
+          const last = runs[runs.length - 1]
+          if (last && last.span === span && last.strong === st) last.text += ch
+          else runs.push({ from: start + j, text: ch, span, strong: st })
+        })
+        const pieces = runs.map(({ from, text, span, strong: st }, j) => {
+          const under = st ? ' underline decoration-blue decoration-2 underline-offset-4' : ''
+          if (span?.[2] === 'main' || (st && !span)) {
+            const [a, b] = span ?? [from, from + text.length]
+            const left = from === a ? 'rounded-l pl-0.5' : ''
+            const right = from + text.length === b ? 'rounded-r pr-0.5' : ''
+            return <mark key={j} className={`bg-blue/20 font-extrabold text-blue-dark ${left} ${right}${under}`}>{text}</mark>
+          }
+          return wrap(j, text, span?.[2])
+        })
+        return r ? <ruby key={si}>{pieces}<rt className="text-[0.45em] font-normal">{r}</rt></ruby> : <span key={si}>{pieces}</span>
       })}
     </span>
-  );
+  )
 }
