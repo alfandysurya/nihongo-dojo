@@ -1,26 +1,53 @@
 import { rate, useRating } from '../app/rating';
 
 const LEVELS = [
-  { r: 1, label: 'Forgot', emoji: '😵', color: '#ff4b4b' },
-  { r: 2, label: 'Hard', emoji: '😕', color: '#ff9600' },
-  { r: 3, label: 'Okay', emoji: '🙂', color: '#ffc800' },
-  { r: 4, label: 'Good', emoji: '😄', color: '#58cc02' },
-  { r: 5, label: 'Mastered', emoji: '🏆', color: '#ce82ff' },
+  { r: 1, label: 'Forgot', color: '#ff4b4b' },
+  { r: 2, label: 'Hard', color: '#ff9600' },
+  { r: 3, label: 'Okay', color: '#ffc800' },
+  { r: 4, label: 'Good', color: '#58cc02' },
+  { r: 5, label: 'Mastered', color: '#ce82ff' },
 ] as const;
 
-/** Self rating, 1 (Forgot) to 5 (Mastered), in one row. 3+ counts as "got it" for the weakest-items list. */
-export function RatingButtons({ itemId, className = '' }: { itemId: string; className?: string }) {
-  const current = useRating()[itemId]?.r;
+/**
+ * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list.
+ * `floating` adds the frosted glass look for hovering above the Continue button.
+ */
+export function RatingButtons({ itemId, className = '', floating = false }: { itemId: string; className?: string; floating?: boolean }) {
+  const current = useRating()[itemId]?.r ?? 0;
+  const pick = (r: number) => rate(itemId, r);
+  const onKey = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = Math.min(5, Math.max(1, (current || (d > 0 ? 0 : 6)) + d));
+    pick(next);
+    (e.currentTarget.querySelector(`[data-r="${next}"]`) as HTMLElement | null)?.focus();
+  };
   return (
-    <div role="group" aria-label="How well do you know it?" className={`grid w-full grid-cols-5 gap-1.5 ${className}`}>
+    <div
+      role="radiogroup"
+      aria-label="How well do you know it?"
+      onKeyDown={onKey}
+      style={floating ? { background: 'color-mix(in srgb, var(--color-surface) 86%, transparent)' } : undefined}
+      className={`flex h-11 w-full items-stretch gap-0.5 rounded-full border border-border p-0.5 ${floating ? 'glass shadow-lg' : 'bg-surface-2'} ${className}`}
+    >
       {LEVELS.map((l) => {
         const on = current === l.r;
+        const lit = current >= l.r;
         return (
-          <button key={l.r} type="button" aria-pressed={on} onClick={() => rate(itemId, l.r)}
-            style={on ? { borderColor: l.color, backgroundColor: `${l.color}33` } : { borderBottomColor: l.color }}
-            className={`flex min-h-14 min-w-0 flex-col items-center justify-center rounded-xl border-2 border-b-4 px-0.5 py-1 text-[11px] font-extrabold leading-tight transition active:translate-y-[2px] active:border-b-2 ${on ? 'text-text' : 'border-border bg-surface text-muted hover:bg-surface-2'}`}>
-            <span aria-hidden className="text-lg leading-none">{l.emoji}</span>
-            <span className="mt-0.5 max-w-full truncate">{l.label}</span>
+          <button
+            key={l.r}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            data-r={l.r}
+            tabIndex={on || (!current && l.r === 1) ? 0 : -1}
+            onClick={() => pick(l.r)}
+            style={on ? { backgroundColor: `${l.color}33`, color: `color-mix(in srgb, ${l.color} 70%, var(--color-text))` } : undefined}
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0 text-[12px] font-extrabold leading-none tracking-tight transition-colors focus-visible:outline-3 focus-visible:outline-blue ${on ? '' : 'text-muted hover:text-text'}`}
+          >
+            <span>{l.label}</span>
+            <span aria-hidden className="h-1 w-6 rounded-full transition-colors" style={{ backgroundColor: lit ? l.color : `${l.color}59` }} />
           </button>
         );
       })}

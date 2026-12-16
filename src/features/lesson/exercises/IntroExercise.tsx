@@ -6,7 +6,6 @@ import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import { SpeakButton } from '../../../ui/SpeakButton';
 import { autoSpeak, spokenReading } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
-import { RatingButtons } from '../../../ui/RatingButtons';
 import { KanjiSentences } from '../../../ui/KanjiSentences';
 import { StoryText, useKanjiStudy } from '../../../ui/KanjiStory';
 
@@ -105,7 +104,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     body = (
       <>
         {/* Stays pinned while the details scroll underneath. */}
-        <div className="sticky top-0 md:top-[var(--float-top,0px)] z-10 -mx-4 -mt-4 flex w-[calc(100%+2rem)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-4 py-3 backdrop-blur-md md:-mt-6">
+        <div className="sticky top-[-0.5rem] md:top-[var(--float-top,0px)] z-10 -mx-[18px] -mt-4 flex w-[calc(100%+36px)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-[18px] py-3 backdrop-blur-md md:-mt-6">
           <div lang="ja" className="text-[72px] font-bold leading-none">{k.char}</div>
           <div className="min-w-0 flex-1 text-left">
             <div className="text-2xl font-extrabold leading-tight">{k.primaryMeaning}</div>
@@ -154,12 +153,10 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     );
   }
   return (
-    <div className="space-y-3 pt-2">
+    <div className="space-y-3">
       <div>
         <p className="text-lg font-extrabold">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
       </div>
-      {/* Up top so it is visible without scrolling, even when the card is tall. */}
-      {exercise.gotIt ? <RatingButtons itemId={item.id} /> : null}
       <div className={`relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 text-center ${item.kind === 'kanji' ? 'pt-4 pb-4 md:pt-6' : 'py-6 md:py-10'}`}>
         {body}
         {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
