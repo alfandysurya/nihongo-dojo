@@ -14,7 +14,8 @@
     "content": "tsx scripts/content/build.ts",
     "fetch-sources": "tsx scripts/content/fetch-sources.ts",
     "kanji-parts": "tsx scripts/content/kanji-parts.ts",
-    "sentences": "tsx scripts/content/sentences.ts"
+    "sentences": "tsx scripts/content/sentences.ts",
+    "kanji-study": "tsx scripts/content/kanji-study.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
