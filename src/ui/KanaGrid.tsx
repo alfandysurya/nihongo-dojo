@@ -1,5 +1,5 @@
 import type { Kana } from '../content/types';
-import { STAGE_NAMES, stageColor } from './StageChip';
+import { STAGE_NAMES, stageColor, stageText } from './StageChip';
 
 /** Gojuon-style grid: rows by kana.row, columns by kana.col. Cells coloured by SRS stage (stage 4 = gold). */
 export function KanaGrid({ kana, stageOf, onSelect }: { kana: Kana[]; stageOf: (id: string) => number | undefined; onSelect?: (k: Kana) => void }) {
@@ -27,9 +27,10 @@ export function KanaGrid({ kana, stageOf, onSelect }: { kana: Kana[]; stageOf: (
               type="button"
               onClick={() => onSelect?.(k)}
               aria-label={`${k.char}, ${k.romaji}, ${STAGE_NAMES[stage]}`}
-              style={{ background: stageColor(stage) }}
-              className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-black/10 text-text focus-visible:outline-3 focus-visible:outline-blue ${stage === 4 ? 'ring-2 ring-warning-dark' : ''}`}
+              style={{ background: stageColor(stage), color: stageText(stage) }}
+              className={`flex aspect-square flex-col items-center justify-center rounded-xl border-2 border-black/10 relative focus-visible:outline-3 focus-visible:outline-blue `}
             >
+              {stage === 4 ? <span aria-hidden className="absolute right-1 top-0.5 text-[10px] text-warning">★</span> : null}
               <span lang="ja" className="text-2xl font-bold leading-none md:text-3xl lg:text-4xl">{k.char}</span>
               <span className="mt-0.5 text-[11px] font-bold opacity-70 lg:text-sm">{k.romaji}</span>
             </button>

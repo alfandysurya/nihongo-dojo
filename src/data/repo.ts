@@ -7,7 +7,7 @@ import type {
 } from '../domain/model';
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
-import { ladder, cardId } from '../domain/srs';
+import { applyRating, ladder, cardId } from '../domain/srs';
 import { facetsFor } from '../domain/session';
 import { isoWeek, localTz, studyDate } from '../domain/time';
 import { XP, lessonXp } from '../domain/xp';
@@ -134,6 +134,18 @@ export async function recordReview(card: Card, a: AnswerInput, now: number): Pro
       reviews: 1, reviewsCorrect: a.correct ? 1 : 0, answered: 1, correct: a.correct ? 1 : 0,
     });
     return next;
+  });
+}
+
+/** Self rating (1..5) for an item: applies applyRating to every non-orphaned card of the item (all facets). */
+export async function rateCard(itemId: string, r: number, now: number): Promise<void> {
+  await writeTx(async (ctx) => {
+    const cards = await db.cards.where('itemId').equals(itemId).toArray();
+    for (const c of cards) {
+      if (c.orphaned) continue;
+      const next = applyRating(c, r, now);
+      if (next !== c) await ctx.put('cards', next);
+    }
   });
 }
 

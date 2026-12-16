@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Card, Stage } from './model';
 import { makeRng } from './rng';
 import { SRS } from './srs.config';
-import { cardId, isDue, ladder, orderDue, overdueRatio, skillStrength } from './srs';
+import { applyRating, cardId, isDue, ladder, orderDue, overdueRatio, skillStrength } from './srs';
 import { DAY_MS, startOfNextStudyDay, startOfStudyDay } from './time';
 
 const now = new Date(2026, 11, 8, 15, 0).getTime();
@@ -87,4 +87,36 @@ describe('srs', () => {
     expect(skillStrength(overdue, 2, now)).toBe(4); // 1 of 2 overdue is more than a third
   });
   it('config sanity', () => { expect(SRS.intervalDays[4]).toBe(30) });
+});
+
+describe('applyRating', () => {
+  it('1 Forgot: stage 1, due now (shows in today\'s due list), lapses+1', () => {
+    const c = applyRating(card(3, { dueAt: now + 9 * DAY_MS }), 1, now);
+    expect(c.stage).toBe(1);
+    expect(c.dueAt).toBe(now);
+    expect(c.lapses).toBe(1);
+    expect(isDue(c, now)).toBe(true);
+    expect(c.updatedAt).toBe(now);
+  });
+  it('2 Hard: stage-1 (min 1), due tomorrow', () => {
+    const c = applyRating(card(3), 2, now);
+    expect(c.stage).toBe(2);
+    expect(c.dueAt).toBe(startOfNextStudyDay(now));
+    expect(applyRating(card(1), 2, now).stage).toBe(1);
+  });
+  it('3 Okay: unchanged', () => {
+    const c = card(2);
+    expect(applyRating(c, 3, now)).toBe(c);
+  });
+  it('4 Good: same stage, interval x1.5 from start of today, min 1 day', () => {
+    expect(applyRating(card(3), 4, now)).toMatchObject({ stage: 3, dueAt: startOfStudyDay(now) + 11 * DAY_MS, updatedAt: now });
+    expect(applyRating(card(4), 4, now).dueAt).toBe(startOfStudyDay(now) + 45 * DAY_MS);
+    expect(applyRating(card(1), 4, now).dueAt).toBe(startOfStudyDay(now) + 2 * DAY_MS);
+  });
+  it('5 Mastered: stage 4, due in 30 days', () => {
+    const c = applyRating(card(1), 5, now);
+    expect(c.stage).toBe(4);
+    expect(c.dueAt).toBe(startOfStudyDay(now) + 30 * DAY_MS);
+    expect(c.updatedAt).toBe(now);
+  });
 });

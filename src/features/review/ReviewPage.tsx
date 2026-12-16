@@ -65,6 +65,8 @@ export default function ReviewPage() {
     [round, picked],
   );
 
+  const rateAfterAnswer = useCallback((ex: Exercise) => (ex.cardId && ex.itemId.startsWith('kanji:') ? ex.itemId : null), []);
+
   const onFinish = useCallback(async () => ({ newAchievements: await checkAchievements(Date.now()).catch(() => []), title: 'Review complete!' }), []);
 
   if (!ready) return <LoadingScreen />;
@@ -114,6 +116,7 @@ export default function ReviewPage() {
       exercises={round.exercises}
       env={env}
       onAnswer={onAnswer}
+      rateAfterAnswer={rateAfterAnswer}
       onFinish={onFinish}
       onQuit={() => navigate('/review')}
       headerRight={`${remaining} due`}

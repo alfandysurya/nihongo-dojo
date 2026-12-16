@@ -53,6 +53,20 @@ export const ladder: Scheduler = {
   },
 };
 
+/** Apply a self rating (1 Forgot .. 5 Mastered) on top of an already-recorded answer. 3 (Okay) changes nothing. */
+export function applyRating(card: Card, r: number, now: number): Card {
+  switch (r) {
+    case 1: return { ...card, stage: 1, dueAt: now, lapses: card.lapses + 1, updatedAt: now };
+    case 2: return { ...card, stage: Math.max(1, card.stage - 1) as Stage, dueAt: startOfNextStudyDay(now), updatedAt: now };
+    case 4: {
+      const days = Math.max(1, Math.round(SRS.intervalDays[card.stage] * 1.5));
+      return { ...card, dueAt: startOfStudyDay(now) + days * DAY_MS, updatedAt: now };
+    }
+    case 5: return { ...card, stage: 4, dueAt: startOfStudyDay(now) + SRS.intervalDays[4] * DAY_MS, updatedAt: now };
+    default: return card;
+  }
+}
+
 export function isDue(card: Card, now: number): boolean { return !card.orphaned && card.dueAt <= dueCutoff(now) }
 /** Overdue time divided by the card's current interval (higher = more urgent). */
 export function overdueRatio(card: Card, now: number): number {

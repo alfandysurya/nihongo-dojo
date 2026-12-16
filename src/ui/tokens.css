@@ -23,10 +23,12 @@
 
   /* SRS stage colours */
   --stage-0: #e5e5e5;
-  --stage-1: #ce82ff;
-  --stage-2: #ffc800;
-  --stage-3: #89e219;
-  --stage-4: #f5b700;
+  /* Mastery scale, one direction from cold to ripe: grey new, orange learning, yellow familiar, light green strong,
+     deep green mastered (with a star). No two steps share a hue. */
+  --stage-1: #ff9b54;
+  --stage-2: #ffd43b;
+  --stage-3: #9be15d;
+  --stage-4: #1f9d55;
 
   --font-ui: 'Nunito', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;

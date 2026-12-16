@@ -7,6 +7,22 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- (#58) Study card rating moved into the kanji header: a small meter icon next to the speaker shows your level and
+  opens the Forgot to Mastered picker right under the kanji. The kanji header shrinks as you scroll so more content
+  fits (kanji 72px to 40px).
+- (#58) Rate kanji in reviews: after each kanji review answer, the Forgot · Hard · Okay · Good · Mastered bar floats
+  above Continue and changes when the kanji comes back. Forgot = back in today's reviews (stage 1), Hard = tomorrow
+  (one stage down), Okay = as the app decided, Good = 1.5× the usual wait, Mastered = top stage, 30 days. Rating in
+  Practice these or on a kanji page now reschedules it the same way.
+- (#58) Kanji example sentences highlight the word in the romaji line and in the English translation too
+  (明日 -> Ashita -> tomorrow), not only the kanji.
+
+### Changed
+- (#58) Mastery colours read as one scale from cold to ripe: grey New, orange Learning, yellow Familiar, light green
+  Strong, deep green ★ Mastered (was gold, too close to Familiar's yellow). Same on the kana chart, kanji chart and
+  progress chips; text on each colour stays readable in light and dark mode.
+
+### Added
 - (#57) Scroll-to-top button: a small frosted round arrow appears above the tab bar once you scroll down a long
   page (Learn path, kanji page, charts, lists); tap it to jump back to the top.
 

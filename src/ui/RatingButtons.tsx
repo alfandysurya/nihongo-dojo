@@ -1,6 +1,7 @@
 import { rate, useRating } from '../app/rating';
+import { rateCard } from '../data/repo';
 
-const LEVELS = [
+export const LEVELS = [
   { r: 1, label: 'Forgot', color: '#ff4b4b' },
   { r: 2, label: 'Hard', color: '#ff9600' },
   { r: 3, label: 'Okay', color: '#ffc800' },
@@ -9,12 +10,16 @@ const LEVELS = [
 ] as const;
 
 /**
- * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list.
+ * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list, and the rating reschedules the item's cards.
  * `floating` adds the frosted glass look for hovering above the Continue button.
  */
-export function RatingButtons({ itemId, className = '', floating = false }: { itemId: string; className?: string; floating?: boolean }) {
+export function RatingButtons({ itemId, className = '', floating = false, onPick }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void }) {
   const current = useRating()[itemId]?.r ?? 0;
-  const pick = (r: number) => rate(itemId, r);
+  const pick = (r: number) => {
+    rate(itemId, r);
+    onPick?.(r);
+    void rateCard(itemId, r, Date.now()); // the rating also drives the review schedule
+  };
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;

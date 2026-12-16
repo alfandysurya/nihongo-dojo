@@ -58,6 +58,8 @@ export interface SessionPlayerProps {
   summaryActions?: ReactNode;
   /** Seconds to answer each question; running out counts as wrong. Off when unset. */
   timeLimit?: number;
+  /** Reviews only: itemId to offer a self rating for once this exercise has been answered (null = none). */
+  rateAfterAnswer?: (ex: Exercise) => string | null;
 }
 
 type Phase = 'question' | 'feedback' | 'soft' | 'retype' | 'summary';
@@ -68,7 +70,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -248,7 +250,8 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
   const isIntro = ex.type === 'intro';
   const isMatch = ex.type === 'match';
-  const ratingItem = ex.type === 'intro' && ex.gotIt ? ex.itemId : null;
+  // The intro card carries its own rating dropdown in the kanji header; only answered questions get the floating bar.
+  const ratingItem = phase === 'feedback' && ex.type !== 'intro' ? rateAfterAnswer?.(ex) ?? null : null;
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
@@ -276,7 +279,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         </div>
       ) : null}
 
-      <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6 ${ratingItem ? 'pb-16' : ''}`}>
+      <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6`}>
         <div className="mx-auto h-full max-w-2xl">
           <div key={ex.key} className="anim-ex-in h-full">
           <QuizModeContext.Provider value={!isIntro}>
