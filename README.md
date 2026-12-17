@@ -6,6 +6,10 @@
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
 <p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Demo: typing kanji readings in romaji, which turn into hiragana as you type, then the answer is checked" width="260">
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home.png" alt="Nihongo Dojo home screen with daily goal, streak and word of the day" width="200">
   <img src="docs/screenshots/review.png" alt="Spaced repetition review tab with reviews due today and memory strength" width="200">
   <img src="docs/screenshots/learn.png" alt="Guided JLPT learning path from hiragana and katakana to N5 and N4 kanji" width="200">
