@@ -13,6 +13,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Words and kana in "Weakest items" can be rated again, so they leave the list. Since 0.2.2 only kanji showed the
   rating in weak-item practice, so practising a word or kana never cleared it. Its study card now has the rating under
   it, and every answered question in that practice shows the rating bar.
+- The rating bar after each answer in "Practice these" now really shows (the practice screen never passed it on).
+- Finishing "Practice these" takes every item you answered right on the first try off "Weakest items", without
+  having to rate it. A miss keeps it on the list.
 
 ## [0.2.2] - 2026-12-16
 
