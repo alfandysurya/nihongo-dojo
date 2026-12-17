@@ -4,6 +4,12 @@
 <h1 align="center">Nihongo Dojo: JLPT Japanese study app</h1>
 <p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 1,386 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
+<p align="center">
+  <a href="https://github.com/alfandysurya/nihongo-dojo/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alfandysurya/nihongo-dojo/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Node 22" src="https://img.shields.io/badge/node-22-339933">
+</p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#setup">Setup</a> · <a href="#features">Features</a> · <a href="#deploy">Deploy</a></p>
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Demo: typing kanji readings in romaji, which turn into hiragana as you type, then the answer is checked" width="260">
@@ -48,13 +54,46 @@
 
 See [CHANGELOG.md](CHANGELOG.md) for every change.
 
-## Run it
+## Quick start
 ```bash
-npm install
+git clone https://github.com/alfandysurya/nihongo-dojo.git
+cd nihongo-dojo
+npm ci
 npm run dev        # http://localhost:5173
-npm test           # unit, content and data tests
-npm run build      # static output in dist/
 ```
+That is all you need to study on one device: progress is saved in the browser, and nothing has to be configured.
+
+## Setup
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) 22 (what CI uses) and npm.
+- Optional: a free [Supabase](https://supabase.com) project, only for sign-in and sync between devices.
+
+### Configure (optional)
+Copy [`.env.example`](.env.example) to `.env.local` (git-ignored) to turn on sync in `npm run dev`:
+
+| Variable | What it is | Without it |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Project URL from Supabase Project Settings > API | app runs on this device only, no sign-in |
+| `VITE_SUPABASE_ANON_KEY` | the anon (publishable) key; public by design, row level security and the allowlist protect the data | same |
+| `VITE_GOOGLE_AUTH` | `true` shows the Google sign-in button | email sign-in only |
+
+The Supabase tables, allowlist and sign-in settings: [supabase/README.md](supabase/README.md).
+
+`npm run build` reads `.env.production`, which points at the maintainer's Supabase project. In your own fork, put your
+project's values there, or empty it to build an app that stays on one device.
+
+### Run and check
+| Command | What it does |
+|---|---|
+| `npm run dev` | dev server at http://localhost:5173 |
+| `npm test` | unit, content and data tests (Vitest) |
+| `npm run lint` | oxlint |
+| `npm run typecheck` | TypeScript, no output |
+| `npm run build` | static output in `dist/` (PWA included) |
+| `npm run preview` | serve the built `dist/` |
+
+CI runs typecheck, test and build on every pull request.
 
 ## Content
 `public/content/` is generated and committed. To rebuild it: `npm run fetch-sources` (downloads the pinned 98 MB kanjiapi file) then `npm run content`.
