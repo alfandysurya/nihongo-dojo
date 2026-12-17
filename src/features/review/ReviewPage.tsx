@@ -65,7 +65,12 @@ export default function ReviewPage() {
     [round, picked],
   );
 
-  const rateAfterAnswer = useCallback((ex: Exercise) => (ex.cardId && ex.itemId.startsWith('kanji:') ? ex.itemId : null), []);
+  // Weak-item practice rates every item (word, kana or kanji): Okay or better takes it off "Weakest items".
+  // Regular reviews only rate kanji.
+  const rateAfterAnswer = useCallback(
+    (ex: Exercise) => (ex.type === 'match' ? null : picked ? ex.itemId : ex.cardId && ex.itemId.startsWith('kanji:') ? ex.itemId : null),
+    [picked],
+  );
 
   const onFinish = useCallback(async () => ({ newAchievements: await checkAchievements(Date.now()).catch(() => []), title: 'Review complete!' }), []);
 

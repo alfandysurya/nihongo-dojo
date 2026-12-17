@@ -9,6 +9,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### Added
 - Animated demo GIF at the top of the README.
 
+### Fixed
+- Words and kana in "Weakest items" can be rated again, so they leave the list. Since 0.2.2 only kanji showed the
+  rating in weak-item practice, so practising a word or kana never cleared it. Its study card now has the rating under
+  it, and every answered question in that practice shows the rating bar.
+
 ## [0.2.2] - 2026-12-16
 
 ### Changed

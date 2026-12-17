@@ -225,6 +225,13 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
         {body}
         {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
       </div>
+      {/* Kanji carry the rating in their header; words and kana get it under the card. */}
+      {exercise.gotIt && item.kind !== 'kanji' ? (
+        <div className="space-y-1.5">
+          <p className="text-sm font-extrabold text-muted">How well do you know it? Okay or better takes it off your weakest items.</p>
+          <RatingButtons itemId={exercise.itemId} />
+        </div>
+      ) : null}
     </div>
   );
 }
