@@ -24,7 +24,7 @@ export function WeakItemsCard({ className = '' }: { className?: string }) {
   return (
     <Card className={className}>
         <Title>Weakest items</Title>
-        <p className="-mt-1 mb-2 text-xs font-semibold text-muted">What you've missed lately. Practise them and rate each one (Okay or better) once it sticks.</p>
+        <p className="-mt-1 mb-2 text-xs font-semibold text-muted">What you've missed lately. Get one right every time in a practice round, or rate it Okay or better, and it leaves the list.</p>
           <>
             <ol className="space-y-1">
               {weak.map((w) => {

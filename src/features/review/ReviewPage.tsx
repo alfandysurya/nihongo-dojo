@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise, ExerciseResult } from '../../domain/exercise';
 import type { Card } from '../../domain/model';
@@ -7,6 +7,7 @@ import { buildReviewExercise, buildWeakPractice } from '../../domain/session';
 import { orderDue } from '../../domain/srs';
 import { SRS } from '../../domain/srs.config';
 import { checkAchievements, recordReview } from '../../data/repo';
+import { markGotIt } from '../../app/gotIt';
 import { useBank, useCardMap, useDueCards } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { SessionPlayer } from '../lesson/SessionPlayer';
@@ -57,13 +58,26 @@ export default function ReviewPage() {
     if (exercises.length) setRound({ exercises, cards });
   }, [ready, round, filtered, now, env]);
 
+  // Weak-item practice: first-try result per item this round. Items you got right every time leave "Weakest items"
+  // when the round finishes, as if you rated them Okay.
+  const practised = useRef(new Map<string, boolean>());
   const onAnswer = useCallback(
     (ex: Exercise, r: ExerciseResult, ms: number) => {
+      if (picked) {
+        practised.current.set(ex.itemId, (practised.current.get(ex.itemId) ?? true) && r.correct);
+        return;
+      }
       const card = ex.cardId ? round?.cards.get(ex.cardId) : undefined;
-      if (card && !picked) void recordReview(card, { cardId: card.id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now());
+      if (card) void recordReview(card, { cardId: card.id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now());
     },
     [round, picked],
   );
+  const onPracticeFinish = useCallback(() => {
+    const now = Date.now();
+    for (const [itemId, allRight] of practised.current) if (allRight) markGotIt(itemId, now);
+    practised.current.clear();
+    return { title: 'Practice complete!' };
+  }, []);
 
   // Weak-item practice rates every item (word, kana or kanji): Okay or better takes it off "Weakest items".
   // Regular reviews only rate kanji.
@@ -100,13 +114,15 @@ export default function ReviewPage() {
         exercises={round.exercises}
         env={env}
         onAnswer={onAnswer}
-        onFinish={async () => ({ title: 'Practice complete!' })}
-        onQuit={() => navigate('/')}
+        rateAfterAnswer={rateAfterAnswer}
+        onFinish={onPracticeFinish}
+        onQuit={() => { practised.current.clear(); navigate('/'); }}
         headerRight="Weak items"
         retypeWrong
-        summaryNote="Practice doesn't change your review schedule."
+        summaryNote="Items you got right every time leave Weakest items. Practice doesn't change your review schedule."
         continueLabel="Practise again"
         onContinue={() => {
+          practised.current.clear();
           setRound(null);
           setRoundNo((n) => n + 1);
         }}
