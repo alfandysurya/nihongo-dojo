@@ -1,19 +1,19 @@
 <p align="center">
-  <img src="public/icon-192.png" alt="Nihongo Dojo logo" width="96" height="96">
+  <img src="public/icon-192.png" alt="Nihongo Dojo Japanese learning app logo" width="96" height="96">
 </p>
-<h1 align="center">Nihongo Dojo</h1>
-<p align="center">A personal JLPT N5 and N4 study app: kana, 365 kanji and 1,386 words, with spaced repetition, games and romaji everywhere.<br>
+<h1 align="center">Nihongo Dojo: JLPT Japanese study app</h1>
+<p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 1,386 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="Home" width="200">
-  <img src="docs/screenshots/review.png" alt="Review tab" width="200">
-  <img src="docs/screenshots/learn.png" alt="Learn path" width="200">
+  <img src="docs/screenshots/home.png" alt="Nihongo Dojo home screen with daily goal, streak and word of the day" width="200">
+  <img src="docs/screenshots/review.png" alt="Spaced repetition review tab with reviews due today and memory strength" width="200">
+  <img src="docs/screenshots/learn.png" alt="Guided JLPT learning path from hiragana and katakana to N5 and N4 kanji" width="200">
 </p>
 <p align="center">
-  <img src="docs/screenshots/kanji.png" alt="Kanji page" width="200">
-  <img src="docs/screenshots/flashcards.png" alt="Kanji flashcards" width="200">
-  <img src="docs/screenshots/lesson.png" alt="Review question" width="200">
+  <img src="docs/screenshots/kanji.png" alt="Kanji study card with meaning, kun and on readings and romaji" width="200">
+  <img src="docs/screenshots/flashcards.png" alt="Swipeable Japanese kanji flashcards game" width="200">
+  <img src="docs/screenshots/lesson.png" alt="Japanese vocabulary quiz question typed in romaji" width="200">
 </p>
 
 ## Features
@@ -70,6 +70,15 @@ Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` the app runs on this devi
 
 ## Credits
 Kanji data: KANJIDIC via kanjiapi.dev / jlpt_kanji_json_msgpack (EDRDG, CC BY-SA 4.0). Vocabulary: open-anki-jlpt-decks (MIT). WanaKana (MIT).
+
+## More projects
+
+Other open-source projects by [@alfandysurya](https://github.com/alfandysurya):
+
+- [clam](https://github.com/alfandysurya/clam): run two Claude Code accounts on one computer and move chats between them.
+- [finaci-trading-bot](https://github.com/alfandysurya/finaci-trading-bot): paper-first US stock screener and trading assistant in Python.
+- [Inside the Digit Machine](https://github.com/alfandysurya/digit-machine-explainer): interactive CNN explainer: draw a digit and watch a neural network read it ([live](https://alfandysurya.github.io/digit-machine-explainer/)).
+- [Pockéd](https://github.com/alfandysurya/pocked): payday budgeting PWA for households, built with React and Supabase ([live](https://alfandysurya.github.io/pocked/)).
 
 ## License
 Code is under the [MIT License](LICENSE). Bundled third-party data keeps its own license (see Credits): the KANJIDIC kanji data stays CC BY-SA 4.0.
