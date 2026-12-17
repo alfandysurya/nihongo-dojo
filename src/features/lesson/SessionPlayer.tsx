@@ -250,7 +250,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
   const isIntro = ex.type === 'intro';
   const isMatch = ex.type === 'match';
-  // The intro card carries its own rating dropdown in the kanji header; only answered questions get the floating bar.
+  // The intro card carries its own rating dropdown in the kanji header; answered questions get the rating bar in the footer, above the result (in the flow, so it never covers the answer).
   const ratingItem = phase === 'feedback' && ex.type !== 'intro' ? rateAfterAnswer?.(ex) ?? null : null;
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
@@ -293,7 +293,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
           <div className="mx-auto max-w-2xl space-y-3">
           {ratingItem ? (
-            <div className="absolute inset-x-0 bottom-full mb-2 px-4 md:px-6"><div className="mx-auto max-w-2xl"><RatingButtons itemId={ratingItem} floating /></div></div>
+            <RatingButtons itemId={ratingItem} />
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
