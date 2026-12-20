@@ -143,6 +143,7 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
 export async function recordReview(card: Card, a: AnswerInput, now: number): Promise<Card> {
   return writeTx(async (ctx) => {
     const next = await ctx.put('cards', ladder.answer(card, a.correct, now));
+    ratingBase.set(card.id, { card: next, at: now, missedFrom: a.correct ? undefined : card.stage });
     await logAnswers(ctx, [a], now);
     await bumpActivity(ctx, now, {
       reviews: 1, reviewsCorrect: a.correct ? 1 : 0, answered: 1, correct: a.correct ? 1 : 0,
@@ -151,15 +152,27 @@ export async function recordReview(card: Card, a: AnswerInput, now: number): Pro
   });
 }
 
-/** Self rating (1..5) for an item: applies applyRating to every non-orphaned card of the item. Scope 'quiz' (default)
- *  rates its meaning / reading / recognize cards; 'write' rates only its write card (the rating after a writing question). */
-export async function rateCard(itemId: string, r: number, now: number, scope: 'quiz' | 'write' = 'quiz'): Promise<void> {
+/** The card as it was before the first self rating of a visit (or right after a review answer), so changing your mind
+ *  (Good, then Hard) replaces the rating instead of stacking it, and a rating right after a miss knows the stage before
+ *  the miss. Kept for a few minutes, in memory only. */
+const ratingBase = new Map<string, { card: Card; at: number; missedFrom?: Card['stage'] }>();
+const RATING_WINDOW_MS = 10 * 60_000;
+
+/** Self rating (1..5) for an item: applies applyRating to its non-orphaned cards. Scope 'quiz' (default) rates its
+ *  meaning / reading / recognize cards; 'write' rates only its write card. `facet` narrows it to the one card just asked. */
+export async function rateCard(itemId: string, r: number, now: number, scope: 'quiz' | 'write' = 'quiz', facet?: Card['facet']): Promise<void> {
   await writeTx(async (ctx) => {
     const cards = await db.cards.where('itemId').equals(itemId).toArray();
     for (const c of cards) {
       if (c.orphaned || (c.facet === 'write') !== (scope === 'write')) continue;
-      const next = applyRating(c, r, now);
-      if (next !== c) await ctx.put('cards', next);
+      if (facet && c.facet !== facet) continue;
+      let base = ratingBase.get(c.id);
+      if (!base || now - base.at > RATING_WINDOW_MS || base.card.lastSeenAt !== c.lastSeenAt) {
+        base = { card: c, at: now };
+        ratingBase.set(c.id, base);
+      }
+      const next = applyRating(base.card, r, now, base.missedFrom);
+      if (next !== c) await ctx.put('cards', { ...next, updatedAt: now });
     }
   });
 }

@@ -67,8 +67,8 @@ export default function KanaDetail() {
         <h2 className="text-center text-sm font-extrabold">Your progress</h2>
         <FacetProgress
           facets={[
-            { label: 'Reading', stage: cards.get(`${sel.id}#recognize`)?.stage },
-            ...(chars.length === 1 ? [{ label: 'Writing', stage: cards.get(`${sel.id}#write`)?.stage, off: !writing }] : []),
+            { label: 'Reading', card: cards.get(`${sel.id}#recognize`), tests: 'see the kana, give its sound', notStarted: 'Not started yet. It starts when you learn this kana in a lesson.' },
+            ...(chars.length === 1 ? [{ label: 'Writing', card: cards.get(`${sel.id}#write`), tests: 'draw it from memory, stroke by stroke', off: !writing, notStarted: 'Not started yet. Writing joins your reviews a few at a time, after you learn the kana.' }] : []),
           ]}
           overall={kanaMastery((cid) => cards.get(cid), sel.id, writing && canWrite)}
         />
