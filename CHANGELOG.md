@@ -6,6 +6,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
 ### Added
 - Writing questions. Draw a kana or kanji stroke by stroke with your finger or mouse, and each stroke is checked for
   order, direction and shape against KanjiVG. A good stroke snaps into the neat version, a bad one fades out, and after
@@ -361,7 +363,9 @@ Before versioning, changes were logged by the date their pull request merged:
 - Desktop and tablet layout (#3).
 - Hosted on GitHub Pages (#4, 2026-12-09).
 
-[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.2...v0.3.0
+[0.2.2]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alfandysurya/nihongo-dojo/releases/tag/v0.1.0
