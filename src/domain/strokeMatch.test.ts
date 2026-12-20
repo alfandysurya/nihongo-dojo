@@ -102,3 +102,25 @@ describe('matchStroke', () => {
     expect(pass / total).toBeLessThan(0.02);
   });
 });
+
+describe('stroke order follows the Japanese school standard (KanjiVG)', () => {
+  const first = (c: string) => flattenPath(strokesOf(c)[0]!, 4);
+  const isHorizontal = (p: Pt[]) => Math.abs(p.at(-1)![0] - p[0]![0]) > Math.abs(p.at(-1)![1] - p[0]![1]);
+  it('右 starts with the slanted stroke, 左 with the horizontal one', () => {
+    expect(isHorizontal(first('右'))).toBe(false);
+    expect(isHorizontal(first('左'))).toBe(true);
+  });
+  it('九 starts with the left-falling stroke, 力 with the hooked フ (its left-falling stroke comes second)', () => {
+    expect(isHorizontal(first('九'))).toBe(false);
+    expect(first('力')[0]![0]).toBeLessThan(35); // フ starts at the left; the ノ would start near the top middle
+  });
+  it('stroke counts match the standard', () => {
+    const counts: Record<string, number> = { あ: 3, せ: 3, を: 3, ゆ: 2, シ: 3, ツ: 3, ン: 2, ソ: 2, 右: 5, 左: 5, 田: 5, 九: 2, 万: 3, 飛: 9 };
+    for (const [c, n] of Object.entries(counts)) expect(strokesOf(c).length, c).toBe(n);
+  });
+  it('シ ends with an upward stroke and ツ ends with a downward one', () => {
+    const last = (c: string) => flattenPath(strokesOf(c).at(-1)!, 4);
+    expect(last('シ').at(-1)![1]).toBeLessThan(last('シ')[0]![1]);
+    expect(last('ツ').at(-1)![1]).toBeGreaterThan(last('ツ')[0]![1]);
+  });
+});
