@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useItemAnswers } from '../data/queries';
 import type { AnswerRow, Card, Stage } from '../domain/model';
 import { DAY_MS, startOfStudyDay } from '../domain/time';
@@ -30,15 +31,38 @@ function dayWord(t: number, now: number): string {
 const HISTORY = 10;
 const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
-/** The last answers for one skill as small dots, oldest on the left: green = right, red = missed. */
+/** The last answers for one skill as small dots, oldest on the left: green = right, red = missed.
+ *  Hover (desktop) or tap (phone) a dot to see that answer: right or missed, the date, and what you answered. */
 function AnswerDots({ list }: { list: AnswerRow[] }) {
+  const [sel, setSel] = useState<string | null>(null);
   if (!list.length) return null;
   const right = list.filter((a) => a.correct).length;
+  const a = list.find((x) => x.id === sel);
   return (
-    <span role="img" aria-label={`Last ${list.length} answers: ${right} right, ${list.length - right} missed`} className="flex items-center justify-center gap-[3px]">
-      {list.map((a) => (
-        <span key={a.id} title={`${a.correct ? 'Right' : 'Missed'} · ${shortDate(a.at)}`} className={`h-2 w-2 rounded-full ${a.correct ? 'bg-primary' : 'bg-danger'}`} />
-      ))}
+    <span className="flex flex-col items-center" onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
+      <span role="group" aria-label={`Last ${list.length} answers: ${right} right, ${list.length - right} missed`} className="flex items-center justify-center">
+        {list.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            aria-label={`${x.correct ? 'Right' : 'Missed'}, ${shortDate(x.at)}`}
+            aria-pressed={sel === x.id}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setSel(x.id); }}
+            onFocus={() => setSel(x.id)}
+            onClick={() => setSel(x.id)}
+            className="grid h-5 w-[14px] place-items-center rounded focus-visible:outline-2 focus-visible:outline-blue"
+          >
+            <span className={`h-2 w-2 rounded-full ${x.correct ? 'bg-primary' : 'bg-danger'} ${sel === x.id ? 'scale-150' : ''} transition-transform`} />
+          </button>
+        ))}
+      </span>
+      {a ? (
+        <span role="status" className="mt-0.5 max-w-[14rem] text-center text-[11px] leading-tight">
+          <b className={a.correct ? 'text-primary-dark' : 'text-danger-dark'}>{a.correct ? 'Right' : 'Missed'}</b>
+          <span className="text-muted"> · {shortDate(a.at)}</span>
+          {!a.correct && a.given ? <span className="block text-muted">You: <span lang="ja">{a.given}</span> · Answer: <span lang="ja">{a.expected}</span></span> : null}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -112,7 +136,7 @@ export function FacetProgress({ itemId, facets, overall, rule = 'average', now =
           <p className="mt-1 text-muted">
             Each right answer in a review moves a skill one step up and waits longer before the next check
             ({GAP.slice(1).map((g, i) => `${STAGE_NAMES[i + 1]} ${g}`).join(', ')}). A miss moves it only one step down and brings it back tomorrow. The dots are your last answers (oldest on the left,
-            green right, red missed), from reviews, lessons, practice and games.
+            green right, red missed), from reviews, lessons, practice and games. Hover or tap a dot for details.
           </p>
         </div>
       </details>
