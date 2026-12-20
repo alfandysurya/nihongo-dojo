@@ -40,9 +40,9 @@ describe('srs', () => {
     expect(d7).toBeGreaterThanOrEqual(7 * 0.9 - 1e-6);
     expect(d7).toBeLessThanOrEqual(7 * 1.1 + 1e-6);
   });
-  it('wrong at Mastered drops to Familiar; Strong drops to Learning; never below 1', () => {
-    expect(ladder.answer(card(4), false, now).stage).toBe(2);
-    expect(ladder.answer(card(3), false, now).stage).toBe(1);
+  it('wrong drops one step (Mastered -> Strong, Strong -> Familiar); never below 1', () => {
+    expect(ladder.answer(card(4), false, now).stage).toBe(3);
+    expect(ladder.answer(card(3), false, now).stage).toBe(2);
     expect(ladder.answer(card(2), false, now).stage).toBe(1);
     expect(ladder.answer(card(1), false, now).stage).toBe(1);
     expect(ladder.answer(card(0), false, now).stage).toBe(1);
@@ -90,19 +90,28 @@ describe('srs', () => {
 });
 
 describe('applyRating', () => {
-  it('1 Forgot: stage 1, due now (shows in today\'s due list), lapses+1', () => {
+  it('1 Forgot: one step down (min 1), due now (shows in today\'s due list), lapses+1', () => {
+    expect(applyRating(card(1), 1, now).stage).toBe(1);
     const c = applyRating(card(3, { dueAt: now + 9 * DAY_MS }), 1, now);
-    expect(c.stage).toBe(1);
+    expect(c.stage).toBe(2);
     expect(c.dueAt).toBe(now);
     expect(c.lapses).toBe(1);
     expect(isDue(c, now)).toBe(true);
     expect(c.updatedAt).toBe(now);
   });
-  it('2 Hard: stage-1 (min 1), due tomorrow', () => {
-    const c = applyRating(card(3), 2, now);
-    expect(c.stage).toBe(2);
+  it('2 Hard: keeps the level, due tomorrow (never later than planned)', () => {
+    const c = applyRating(card(3, { dueAt: now + 9 * DAY_MS }), 2, now);
+    expect(c.stage).toBe(3);
     expect(c.dueAt).toBe(startOfNextStudyDay(now));
-    expect(applyRating(card(1), 2, now).stage).toBe(1);
+    expect(applyRating(card(1, { dueAt: now }), 2, now).dueAt).toBe(now);
+  });
+  it('after a miss: Forgot/Hard/Okay add nothing, Good/Mastered restore the level before the miss, due tomorrow', () => {
+    const missed = ladder.answer(card(4), false, now);
+    expect(applyRating(missed, 1, now, 4)).toBe(missed);
+    expect(applyRating(missed, 2, now, 4)).toBe(missed);
+    expect(applyRating(missed, 4, now, 4)).toMatchObject({ stage: 4, dueAt: startOfNextStudyDay(now) });
+    expect(applyRating(missed, 5, now, 4)).toMatchObject({ stage: 4, dueAt: startOfNextStudyDay(now) });
+    expect(applyRating(ladder.answer(card(1), false, now), 4, now, 1).stage).toBe(1);
   });
   it('3 Okay: unchanged', () => {
     const c = card(2);

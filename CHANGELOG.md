@@ -6,6 +6,21 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- Progress is gentler on mistakes: a miss in a review moves a skill one step down (Mastered becomes Strong, not Familiar) and brings it
+  back tomorrow. Rating Forgot right after a miss no longer drops it again. Rating Good or Mastered right after a miss counts it as a slip:
+  the level comes back, and it is still checked tomorrow.
+- The rating: Forgot moves one step down (was: back to Learning), Hard keeps the level and brings it back tomorrow (was: one step down).
+  Changing your mind (Good, then Hard) replaces the rating instead of adding to it. After a question, the rating only changes the skill
+  you were just asked (Meaning or Reading), and it starts empty instead of showing last time's choice.
+
+### Added
+- "Your progress" on kanji, kana and word pages explains itself: why the overall is what it is (and which skill holds it back), plus a
+  "Why these levels?" fold with what each skill tests, how many times you got it right or missed it, when it was last tested, when the next
+  review is and what that review moves it to, and how levels move. The kanji page also says what each rating does.
+- History dots under each skill on kanji, kana and word pages: your last 6 answers to it, oldest on the left (green right, red
+  missed), from the answers the app already keeps for 90 days. Hover or tap a dot for a small popup below it with the date and, for a miss, what you answered.
+
 ### Fixed
 - Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
   first real tap (iOS ignores the touch-down we listened for), and come back after the app was in the background.

@@ -53,11 +53,19 @@ export const ladder: Scheduler = {
   },
 };
 
-/** Apply a self rating (1 Forgot .. 5 Mastered) on top of an already-recorded answer. 3 (Okay) changes nothing. */
-export function applyRating(card: Card, r: number, now: number): Card {
+/** Apply a self rating (1 Forgot .. 5 Mastered) on top of an already-recorded answer. 3 (Okay) changes nothing.
+ *  Gentle by design: Forgot moves one step down (due now), Hard keeps the level and brings it back tomorrow.
+ *  `missedFrom` = the stage the card had before a miss just recorded in this review (the card passed in is after the miss):
+ *  then Forgot/Hard/Okay add nothing on top of the miss, and Good/Mastered mean "it was a slip": the level before the miss
+ *  comes back, but the card is still checked again tomorrow. */
+export function applyRating(card: Card, r: number, now: number, missedFrom?: Stage): Card {
+  if (missedFrom !== undefined) {
+    if (r < 4) return card;
+    return { ...card, stage: Math.max(card.stage, missedFrom) as Stage, dueAt: startOfNextStudyDay(now), updatedAt: now };
+  }
   switch (r) {
-    case 1: return { ...card, stage: 1, dueAt: now, lapses: card.lapses + 1, updatedAt: now };
-    case 2: return { ...card, stage: Math.max(1, card.stage - 1) as Stage, dueAt: startOfNextStudyDay(now), updatedAt: now };
+    case 1: return { ...card, stage: Math.max(1, card.stage - 1) as Stage, dueAt: now, lapses: card.lapses + 1, updatedAt: now };
+    case 2: return { ...card, dueAt: Math.min(card.dueAt, startOfNextStudyDay(now)), updatedAt: now };
     case 4: {
       const days = Math.max(1, Math.round(SRS.intervalDays[card.stage] * 1.5));
       return { ...card, dueAt: startOfStudyDay(now) + days * DAY_MS, updatedAt: now };

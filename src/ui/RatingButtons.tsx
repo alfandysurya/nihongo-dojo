@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { rate, useRating } from '../app/rating';
+import type { Facet } from '../domain/model';
 import { rateCard } from '../data/repo';
 
 export const LEVELS = [
@@ -12,14 +14,19 @@ export const LEVELS = [
 /**
  * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list, and the rating reschedules the item's cards.
  * `scope`: 'quiz' (default) reschedules the item's meaning / reading cards; 'write' only its write card (after a writing question).
+ * `facet` narrows it to the one card just asked (after a question). `fresh` starts with nothing picked (after a question,
+ * so last time's rating does not look like an answer already given).
  * `floating` adds the frosted glass look for hovering above the Continue button.
  */
-export function RatingButtons({ itemId, className = '', floating = false, onPick, scope = 'quiz' }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void; scope?: 'quiz' | 'write' }) {
-  const current = useRating()[itemId]?.r ?? 0;
+export function RatingButtons({ itemId, className = '', floating = false, onPick, scope = 'quiz', facet, fresh = false }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void; scope?: 'quiz' | 'write'; facet?: Facet; fresh?: boolean }) {
+  const saved = useRating()[itemId]?.r ?? 0;
+  const [local, setLocal] = useState(0);
+  const current = fresh ? local : saved;
   const pick = (r: number) => {
     rate(itemId, r);
+    setLocal(r);
     onPick?.(r);
-    void rateCard(itemId, r, Date.now(), scope); // the rating also drives the review schedule
+    void rateCard(itemId, r, Date.now(), scope, facet); // the rating also drives the review schedule
   };
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
