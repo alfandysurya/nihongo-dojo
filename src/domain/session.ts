@@ -483,13 +483,15 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
 }
 
 /** Writing game: `count` random kana and kanji, each drawn stroke by stroke. Never touches SRS; ignores the Settings toggle. */
-export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 10): Exercise[] {
+export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 10, repeat = 1): Exercise[] {
   const b = new Builder(ctx, rng);
   const out: Exercise[] = [];
   for (const item of shuffle(items, rng)) {
     if (out.length >= count) break;
-    const ex = b.writeExercise(item);
-    if (ex) out.push(ex);
+    for (let i = 0; i < repeat; i++) {
+      const ex = b.writeExercise(item);
+      if (ex) out.push(ex);
+    }
   }
   return out;
 }

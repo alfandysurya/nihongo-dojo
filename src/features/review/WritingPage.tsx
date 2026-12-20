@@ -10,13 +10,17 @@ import { SessionPlayer } from '../lesson/SessionPlayer';
 import { LoadingScreen } from '../lesson/StudyScreen';
 import { useSessionEnv } from '../lesson/useSessionEnv';
 
-type DeckId = 'kana' | 'kanji' | 'n5k' | 'n4k';
+type DeckId = 'kana' | 'kanji' | 'n5k' | 'n4k' | 'hira' | 'kata';
 const DECKS: { id: DeckId; label: string; note: string }[] = [
   { id: 'kana', label: 'My kana', note: "Kana you've learned" },
   { id: 'kanji', label: 'My kanji', note: "Kanji you've learned" },
   { id: 'n5k', label: 'All N5 kanji', note: 'Including ones not learned yet' },
   { id: 'n4k', label: 'All N4 kanji', note: 'Including ones not learned yet' },
+  { id: 'hira', label: 'All hiragana', note: 'Every single hiragana character' },
+  { id: 'kata', label: 'All katakana', note: 'Every single katakana character' },
 ];
+/** One character from a link (?c=右): written three times. */
+const SINGLE_REPEAT = 3;
 const COUNT = 10;
 
 /** Writing game: 10 kana or kanji from a range you pick, drawn stroke by stroke. Never changes SRS stages and awards no XP. */
@@ -25,6 +29,7 @@ export default function WritingPage() {
   const [params, setParams] = useSearchParams();
   const env = useSessionEnv();
   const cards = useCards();
+  const single = params.get('c') ? [...params.get('c')!][0] ?? null : null;
   const deck = (DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : null) as DeckId | null;
   const [round, setRound] = useState<Exercise[] | null>(null);
   const [roundNo, setRoundNo] = useState(0);
@@ -39,22 +44,28 @@ export default function WritingPage() {
       kanji: items(learned.filter((id) => id.startsWith('kanji:'))),
       n5k: items(n5.kanji.map((k) => k.id)),
       n4k: items(n4.kanji.map((k) => k.id)),
+      hira: items(env.content.kana.kana.filter((k) => k.script === 'h' && [...k.char].length === 1).map((k) => k.id)),
+      kata: items(env.content.kana.kana.filter((k) => k.script === 'k' && [...k.char].length === 1).map((k) => k.id)),
     } satisfies Record<DeckId, Item[]>;
   }, [env, cards]);
 
   useEffect(() => {
-    if (!env || !decks || !deck || round) return;
-    setRound(buildWritingChallenge(decks[deck], env.ctx, makeRng(Date.now()), COUNT));
-  }, [env, decks, deck, round]);
+    if (!env || !decks || round) return;
+    if (single) {
+      const item = env.content.kana.kana.find((k) => k.char === single)?.id ?? `kanji:${single}`;
+      const it = env.getItem(item);
+      setRound(it && it.kind !== 'word' ? buildWritingChallenge([it], env.ctx, makeRng(Date.now()), SINGLE_REPEAT, SINGLE_REPEAT) : []);
+    } else if (deck) setRound(buildWritingChallenge(decks[deck], env.ctx, makeRng(Date.now()), COUNT));
+  }, [env, decks, deck, single, round]);
 
   const pick = (d: DeckId | null) => {
     setRound(null);
-    setParams(d ? { deck: d } : {}, { replace: true });
+    setParams(d ? { deck: d } : {}, { replace: true }); // also drops ?c
   };
 
   if (!env || !decks) return <LoadingScreen />;
 
-  if (!deck || (round && round.length === 0)) {
+  if ((!deck && !single) || (round && round.length === 0)) {
     return (
       <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] md:max-w-lg">
         <div className="flex items-center gap-3">
@@ -62,7 +73,7 @@ export default function WritingPage() {
           <h1 className="text-2xl font-extrabold">Writing</h1>
         </div>
         <p className="font-semibold text-muted">Write {COUNT} characters stroke by stroke. We check the order, direction and shape of each stroke. Doesn't change your reviews.</p>
-        {deck && round?.length === 0 ? <p role="alert" className="font-bold text-danger">Nothing to write there yet. Try another range.</p> : null}
+        {(deck || single) && round?.length === 0 ? <p role="alert" className="font-bold text-danger">Nothing to write there yet. Try another range.</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           {DECKS.map((d, i) => {
             const n = decks[d.id].length;
@@ -90,7 +101,7 @@ export default function WritingPage() {
       env={env}
       onFinish={() => ({ title: 'Writing done!' })}
       onQuit={() => goBack(navigate)}
-      headerRight={<span className="max-md:hidden">{DECKS.find((d) => d.id === deck)!.label}</span>}
+      headerRight={<span className="max-md:hidden">{single ? single : DECKS.find((d) => d.id === deck)!.label}</span>}
       summaryNote="Writing practice does not change your review schedule."
       continueLabel="Write more"
       onContinue={() => {

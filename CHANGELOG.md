@@ -6,6 +6,15 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
+  check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a
+  later stroke early now says which stroke it was. Allowed mistakes: 2 for kana, 3 for kanji.
+
+### Added
+- "Practice writing" button on every kanji page and in the kana chart, and "All hiragana" and "All katakana" in the Writing
+  game.
+
 ## [0.3.0] - 2026-12-20
 
 Key changes: draw kana and kanji in stroke order (#70), every session ends with a clear next step (#71, #72), and

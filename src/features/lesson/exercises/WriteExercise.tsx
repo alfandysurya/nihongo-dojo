@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
-import { GRID, matchStroke, sampleStroke, type Pt } from '../../../domain/strokeMatch';
+import { acceptStroke, createFit, GRID, KANA_MAX_MISSES, KANJI_MAX_MISSES, matchOrder, sampleStroke, type Fit, type Pt } from '../../../domain/strokeMatch';
 import { flattenPath } from '../../../domain/svgPath';
 import type { ExerciseViewProps } from './types';
 
@@ -9,9 +9,6 @@ import type { ExerciseViewProps } from './types';
 const HINT_AFTER = 2;
 /** Wrong tries on one stroke after which it is accepted anyway, so nobody gets stuck. */
 const GIVE_UP_AFTER = 5;
-/** Mistakes allowed for a correct result. */
-const KANA_MAX_MISSES = 1;
-const KANJI_MAX_MISSES = 2;
 
 const toPath = (pts: Pt[]) => (pts.length ? `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}${pts.length === 1 ? 'l0.1,0' : ''}` : '');
 
@@ -29,6 +26,8 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
   const [faded, setFaded] = useState<{ id: number; d: string } | null>(null); // wrong stroke on its way out
   const [flash, setFlash] = useState(false);
   const [shown, setShown] = useState(-1); // stroke index "Show me" was used on
+  const [fit, setFit] = useState<Fit>(createFit); // where the user's drawing sits on the box, learned from accepted strokes
+  const [note, setNote] = useState(''); // why the last stroke was refused, when it was the order
   const drawing = useRef<Pt[] | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const timers = useRef<number[]>([]);
@@ -71,9 +70,10 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
     drawing.current = null;
     setInk([]);
     if (!pts || locked || finished) return;
-    const verdict = matchStroke(pts, expected[done]!);
+    const { verdict, at } = matchOrder(pts, expected[done]!, fit, expected.slice(done + 1));
     if (verdict === 'tap') return;
-    if (verdict === 'ok') { setDone(done + 1); return; }
+    if (verdict === 'ok') { setFit(acceptStroke(fit, pts, expected[done]!)); setNote(''); setDone(done + 1); return; }
+    setNote(verdict === 'order' && at !== undefined ? `That's stroke ${done + at + 2}. Draw stroke ${done + 1} first.` : '');
     const m = misses[done]! + 1;
     setMisses(misses.map((v, i) => (i === done ? m : v)));
     setFaded({ id: ++fadeId.current, d: toPath(pts) });
@@ -137,6 +137,7 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
           Show me
         </button>
       </div>
+      <p aria-live="polite" className="min-h-5 text-sm font-bold text-danger">{full ? '' : note}</p>
     </div>
   );
 }

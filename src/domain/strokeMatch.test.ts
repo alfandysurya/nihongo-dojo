@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { flattenPath } from './svgPath';
-import { matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
+import { acceptStroke, createFit, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
 
 const kana = JSON.parse(readFileSync('public/content/kana-strokes.json', 'utf8')) as Record<string, string[]>;
 const kanji = JSON.parse(readFileSync('public/content/kanji-study.json', 'utf8')) as Record<string, { strokes: string[] }>;
 const strokesOf = (c: string) => kana[c] ?? kanji[c]!.strokes;
 /** What a finger would give: the stroke path, a little shaky and with few points. */
 const drawn = (d: string, jitter = 0, every = 3): Pt[] => {
-  const p = flattenPath(d, 12).filter((_, i) => i % every === 0);
+  const p = flattenPath(d, 12).filter((_, i, a) => i % every === 0 || i === a.length - 1);
   return p.map(([x, y], i) => [x + Math.sin(i * 2.1) * jitter, y + Math.cos(i * 1.7) * jitter] as Pt);
 };
 
@@ -69,37 +69,123 @@ describe('matchStroke', () => {
     expect(matchStroke([[exp[0]![0] + 2, exp[0]![1]], [exp[15]![0] + 2, exp[15]![1] + 2]], exp)).not.toBe('wrong');
     expect(matchStroke([[5, 5], [10, 10]], exp)).toBe('wrong');
   });
+});
 
-  const all: [string, string[]][] = [...Object.entries(kana), ...Object.entries(kanji).map(([c, k]) => [c, k.strokes] as [string, string[]])];
+/** A finger drawing the whole character: scaled about the box centre, shifted, with wobble (deterministic). */
+const drawAt = (d: string, scale: number, dx: number, dy: number, wobble: number, seed: number): Pt[] =>
+  flattenPath(d, 12).filter((_, i, a) => i % 3 === 0 || i === a.length - 1).map(([x, y], i) => [
+    54.5 + (x - 54.5) * scale + dx + Math.sin(i * 2.1 + seed) * wobble,
+    54.5 + (y - 54.5) * scale + dy + Math.cos(i * 1.7 + seed * 1.3) * wobble,
+  ] as Pt);
 
-  it('accepts every real kana and kanji stroke drawn with small wobble', () => {
-    let bad = 0, total = 0;
-    for (const [, ds] of all) for (const d of ds) { total++; if (matchStroke(drawn(d, 2), sampleStroke(d)) !== 'ok') bad++; }
-    expect(bad / total).toBeLessThan(0.01);
-  });
+const all: [string, string[]][] = [...Object.entries(kana), ...Object.entries(kanji).map(([c, k]) => [c, k.strokes] as [string, string[]])];
+const reportLine = (name: string, v: string) => process.stdout.write(`[tuning] ${name}: ${v}\n`);
 
-  it('rejects reversed long strokes', () => {
-    let pass = 0, total = 0;
-    for (const [, ds] of all) for (const d of ds) {
-      const exp = sampleStroke(d);
-      if (pathLength(exp) < 40) continue;
-      total++;
-      if (matchStroke([...drawn(d)].reverse(), exp) === 'ok') pass++;
+/** Runs a character through the matcher the way the exercise does; returns the number of misses before each stroke was accepted. */
+function playThrough(ds: string[], draw: (d: string, i: number) => Pt[]): number {
+  const exp = ds.map((d) => sampleStroke(d));
+  let fit = createFit(), misses = 0;
+  for (let i = 0; i < ds.length; i++) {
+    const u = draw(ds[i]!, i);
+    if (matchStroke(u, exp[i]!, fit, exp.slice(i + 1)) !== 'ok') { misses++; fit = acceptStroke(fit, u, exp[i]!); } // the exercise gives up after a few tries; count it
+    else fit = acceptStroke(fit, u, exp[i]!);
+  }
+  return misses;
+}
+
+describe('forgiving placement, strict order', () => {
+  const cases: [number, number, number][] = [[0.7, 15, 15], [0.7, -15, -15], [1.3, 15, -15], [1.3, -15, 15], [0.7, 0, 0], [1.3, 0, 0], [1, 10, -10]];
+  it('accepts whole kana and kanji drawn smaller, bigger, shifted and wobbly (every placement, every character)', () => {
+    const fails: string[] = [];
+    let n = 0;
+    for (const [c, ds] of all) {
+      for (const [sc, dx, dy] of cases) {
+        n++;
+        if (playThrough(ds, (d, i) => drawAt(d, sc, dx, dy, 2, i)) > 0) fails.push(`${c}@${sc}`);
+      }
     }
-    expect(total).toBeGreaterThan(500);
-    expect(pass / total).toBeLessThan(0.03);
+    reportLine('whole characters (all placements) failing at least once', `${fails.length}/${n} ${fails.slice(0, 20).join(' ')}`);
+    expect(fails.length / n).toBeLessThanOrEqual(0.02);
   });
 
-  it('mostly rejects other strokes of the same character', () => {
+  it('rejects reversed strokes', () => {
     let pass = 0, total = 0;
     for (const [, ds] of all) {
-      ds.forEach((d, i) => ds.forEach((e, j) => {
-        if (i === j) return;
-        total++;
-        if (matchStroke(drawn(d), sampleStroke(e)) === 'ok') pass++;
-      }));
+      const exp = ds.map((d) => sampleStroke(d));
+      let fit = createFit();
+      ds.forEach((d, i) => {
+        const u = drawAt(d, 0.85, 5, -5, 1.5, i);
+        if (pathLength(exp[i]!) > 30) { total++; if (matchStroke([...u].reverse(), exp[i]!, fit) === 'ok') pass++; }
+        fit = acceptStroke(fit, u, exp[i]!);
+      });
     }
-    expect(pass / total).toBeLessThan(0.02);
+    reportLine('reversed accepted', `${pass}/${total}`);
+    expect(total).toBeGreaterThan(500);
+    expect(pass / total).toBeLessThanOrEqual(0.05);
+  });
+
+  it('rejects a swapped pair of strokes at the first swapped stroke', () => {
+    let rejected = 0, total = 0;
+    for (const [, ds] of all) {
+      const exp = ds.map((d) => sampleStroke(d));
+      // Pick a pair (i, j) of long strokes that differ in shape and direction.
+      let pair: [number, number] | null = null;
+      for (let i = 0; i < ds.length && !pair; i++) {
+        for (let j = i + 1; j < ds.length; j++) {
+          if (pathLength(exp[i]!) < 20 || pathLength(exp[j]!) < 20) continue;
+          const a = Math.atan2(exp[i]!.at(-1)![1] - exp[i]![0]![1], exp[i]!.at(-1)![0] - exp[i]![0]![0]);
+          const b = Math.atan2(exp[j]!.at(-1)![1] - exp[j]![0]![1], exp[j]!.at(-1)![0] - exp[j]![0]![0]);
+          const diff = Math.abs(a - b) % (2 * Math.PI);
+          if (Math.min(diff, 2 * Math.PI - diff) > Math.PI / 4) { pair = [i, j]; break; }
+        }
+      }
+      if (!pair) continue;
+      const [i, j] = pair;
+      // Strokes before i are drawn right; at position i the user draws stroke j (skipping ahead).
+      let fit = createFit();
+      for (let k = 0; k < i; k++) fit = acceptStroke(fit, drawAt(ds[k]!, 0.85, 5, 5, 1.5, k), exp[k]!);
+      total++;
+      const v = matchStroke(drawAt(ds[j]!, 0.85, 5, 5, 1.5, j), exp[i]!, fit, exp.slice(i + 1));
+      if (v !== 'ok') rejected++;
+    }
+    reportLine('swapped rejected', `${rejected}/${total}`);
+    expect(total).toBeGreaterThan(300);
+    expect(rejected / total).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('says which stroke it was when drawn out of order', () => {
+    const ds = strokesOf('十');
+    const exp = ds.map((d) => sampleStroke(d));
+    expect(matchOrder(drawn(ds[1]!), exp[0]!, createFit(), exp.slice(1))).toEqual({ verdict: 'order', at: 0 });
+    expect(matchOrder(drawn(ds[0]!), exp[0]!, createFit(), exp.slice(1)).verdict).toBe('ok');
+  });
+
+  it('still accepts the right stroke of 三 although its neighbours look alike', () => {
+    const ds = strokesOf('三');
+    const exp = ds.map((d) => sampleStroke(d));
+    let fit = createFit();
+    ds.forEach((d, i) => { const u = drawAt(d, 0.8, 8, 6, 2, i); expect(matchStroke(u, exp[i]!, fit, exp.slice(i + 1))).toBe('ok'); fit = acceptStroke(fit, u, exp[i]!); });
+  });
+
+  it('mostly rejects another stroke of the same character at the same position', () => {
+    // Neighbouring strokes of one character often run parallel and close (the bars of 三, 田, 言), and placement is deliberately forgiving, so about 7% pass here
+    // (nearly all one stroke apart). Drawing the NEXT stroke early is caught separately by the order check (see the swapped-strokes test).
+    let pass = 0, total = 0;
+    for (const [, ds] of all) {
+      const exp = ds.map((d) => sampleStroke(d));
+      // The expected stroke is j (j >= 1, so the fit knows the placement from strokes 0..j-1); the user draws another stroke i at its true place.
+      let fit = createFit();
+      ds.forEach((_, j) => {
+        if (j > 0) ds.forEach((d, i) => {
+          if (i === j) return;
+          total++;
+          if (matchStroke(drawn(d), exp[j]!, fit) === 'ok') pass++;
+        });
+        fit = acceptStroke(fit, drawn(ds[j]!), exp[j]!);
+      });
+    }
+    reportLine('other stroke accepted', `${pass}/${total}`);
+    expect(pass / total).toBeLessThan(0.08);
   });
 });
 

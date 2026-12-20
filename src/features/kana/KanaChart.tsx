@@ -67,6 +67,7 @@ export default function KanaChart() {
             <div lang="ja" className="text-7xl font-bold text-text">{sel.char}</div>
             <StageChip stage={(stageOf(sel.id) ?? 0) as Stage} />
             {twin ? <p>{sel.script === 'h' ? 'Katakana' : 'Hiragana'}: <span lang="ja" className="text-xl font-bold text-text">{twin.char}</span></p> : null}
+            <Link to={`/writing?c=${encodeURIComponent(sel.char)}`} className="mx-auto flex min-h-11 w-fit items-center rounded-xl border-2 border-b-4 border-border px-4 py-2 text-sm font-extrabold text-text hover:bg-surface-2">Practice writing</Link>
             {sel.lookAlikes.length ? <p>Looks like: <span lang="ja" className="text-xl font-bold text-text">{sel.lookAlikes.map((id) => content.kanaById.get(id)?.char).filter(Boolean).join(' ')}</span></p> : null}
           </div>
         ) : null}
