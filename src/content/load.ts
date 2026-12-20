@@ -46,6 +46,11 @@ export function loadKanjiStudy(): Promise<Record<string, KanjiStudy>> {
   return getJson<Record<string, KanjiStudy>>('kanji-study');
 }
 
+/** KanjiVG stroke paths (viewBox 0 0 109 109, in stroke order) of every single kana character (scripts/content/kana-strokes.ts). */
+export function loadKanaStrokes(): Promise<Record<string, string[]>> {
+  return getJson<Record<string, string[]>>('kana-strokes');
+}
+
 /** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts). */
 export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][] }
 /** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */

@@ -73,7 +73,7 @@ Without `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` the app runs on this devi
 - `docs/TSD.md` technical spec, `docs/ARCHITECTURE.md` module contract.
 
 ## Credits
-Kanji data: KANJIDIC via kanjiapi.dev / jlpt_kanji_json_msgpack (EDRDG, CC BY-SA 4.0). Vocabulary: open-anki-jlpt-decks (MIT). WanaKana (MIT).
+Kanji data: KANJIDIC via kanjiapi.dev / jlpt_kanji_json_msgpack (EDRDG, CC BY-SA 4.0). Stroke order: KanjiVG (© Ulrich Apel, CC BY-SA 3.0). Vocabulary: open-anki-jlpt-decks (MIT). WanaKana (MIT).
 
 ## More projects
 

@@ -16,6 +16,7 @@
     "kanji-parts": "tsx scripts/content/kanji-parts.ts",
     "sentences": "tsx scripts/content/sentences.ts",
     "kanji-study": "tsx scripts/content/kanji-study.ts",
+    "kana-strokes": "tsx scripts/content/kana-strokes.ts",
     "sentence-align": "tsx scripts/content/sentence-align.ts"
   },
   "dependencies": {

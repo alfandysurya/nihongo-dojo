@@ -112,3 +112,11 @@ input[type='file'] { max-width: 100%; }
 /* Timed typing challenge: the bar under the header empties over the question's time limit. */
 @keyframes timer-shrink { from { width: 100%; } to { width: 0%; } }
 .timer-bar { animation-name: timer-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+/* Writing exercise: ink that fades after a miss, a hint stroke that draws itself then pulses, a snapped stroke that draws in. */
+@keyframes write-fade { from { opacity: 0.9; } to { opacity: 0; } }
+@keyframes write-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes write-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.6; } }
+.write-fade { animation: write-fade 0.45s ease-out forwards; }
+.write-snap { stroke-dasharray: 1; animation: write-draw 0.22s ease-out both; }
+.write-hint { stroke-dasharray: 1; animation: write-draw 0.6s ease-out both, write-pulse 1.4s ease-in-out 0.6s infinite; }
