@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Fixed
+- Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
+  first real tap (iOS ignores the touch-down we listened for), and come back after the app was in the background.
+  Spoken words no longer get dropped when Safari was left paused.
 - Writing: the small ° circle (ぱ, ぺ, パ…) is accepted wherever you start it and whichever way round you draw it, as long as it is a small circle in about the right place.
 - Writing: short strokes (like the last tick of か) are judged by direction, rough size and roughly where they sit, so a shorter or slightly higher tick is fine. Stroke order and direction stay strict.
 
