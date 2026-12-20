@@ -90,6 +90,7 @@ export interface Track {
 export interface KanaContent extends Track {
   id: 'kana';
   kana: Kana[];
+  tips: Record<string, string>; // how to tell look-alike pairs apart, keyed by the two chars sorted and joined
 }
 
 export interface LevelContent extends Track {

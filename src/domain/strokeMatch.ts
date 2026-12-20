@@ -48,23 +48,239 @@ export function resample(p: Pt[], n = SAMPLES): Pt[] {
 /** Expected points of a KanjiVG path d. */
 export const sampleStroke = (d: string, n = SAMPLES): Pt[] => resample(flattenPath(d), n);
 
-export type StrokeVerdict = 'ok' | 'tap' | 'wrong';
+/** 'tap': too short to be a stroke (ignore). 'ok': accepted. 'wrong': bad shape, direction or place. 'order': it is a later stroke. */
+export type StrokeVerdict = 'ok' | 'tap' | 'wrong' | 'order';
 
-/** Allowed distance (units of 109) for a stroke of this length: generous, a little more for long strokes. */
-export function tolerance(expectedLength: number): number {
-  return Math.min(17, Math.max(11, 9 + expectedLength * 0.12));
+/** Mistakes allowed for a correct writing result. */
+export const KANA_MAX_MISSES = 2;
+export const KANJI_MAX_MISSES = 3;
+
+/** Expected strokes shorter than this (dots, ticks) are judged by direction and rough place only. */
+const SHORT = 20;
+const MAX_ANGLE = (65 * Math.PI) / 180;
+const MAX_ANGLE_SHORT = (120 * Math.PI) / 180;
+/** First stroke: how far its centre may be from the expected centre (the user's placement is still unknown). */
+const FIRST_CENTER = 46;
+/** Later strokes: start and end distance after the fit. */
+const PLACE_END = 26;
+const PLACE_MEAN = 21;
+const PLACE_SHORT = 24;
+const SCALE_MIN = 0.5;
+const SCALE_MAX = 1.6;
+/** Pulls the fitted scale toward 1 while little has been drawn (in squared units over all points). */
+const SCALE_PRIOR = 250;
+/** A later stroke must fit this much better (cost ratio) than the expected one to call the stroke out of order. */
+const ORDER_RATIO = 0.6;
+
+/** How the user's drawing maps onto the KanjiVG box: p -> s*p + t, fitted from the strokes accepted so far. */
+export interface Fit {
+  s: number;
+  tx: number;
+  ty: number;
+  /** Accepted (user point, expected point) pairs the fit is made from. */
+  pairs: [Pt, Pt][];
 }
 
-/** 'tap': too short to be a stroke (ignore). 'ok': right place, shape and direction. 'wrong' otherwise. */
-export function matchStroke(user: Pt[], expected: Pt[]): StrokeVerdict {
-  if (pathLength(user) < MIN_USER_LENGTH) return 'tap';
-  const exp = expected.length === SAMPLES ? expected : resample(expected);
+export const createFit = (): Fit => ({ s: 1, tx: 0, ty: 0, pairs: [] });
+const mapPt = (f: Fit, p: Pt): Pt => [p[0] * f.s + f.tx, p[1] * f.s + f.ty];
+const centroid = (p: Pt[]): Pt => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
+const angleDiff = (a: number, b: number) => { const d = Math.abs(a - b) % (2 * Math.PI); return d > Math.PI ? 2 * Math.PI - d : d; };
+
+/** Fits scale and offset (least squares, scale clamped and pulled toward 1 by little data). */
+function fitOf(pairs: [Pt, Pt][]): Fit {
+  if (!pairs.length) return createFit();
+  const uc = centroid(pairs.map((q) => q[0]));
+  const ec = centroid(pairs.map((q) => q[1]));
+  let num = 0, den = 0;
+  for (const [u, e] of pairs) {
+    num += (u[0] - uc[0]) * (e[0] - ec[0]) + (u[1] - uc[1]) * (e[1] - ec[1]);
+    den += (u[0] - uc[0]) ** 2 + (u[1] - uc[1]) ** 2;
+  }
+  const s = Math.min(SCALE_MAX, Math.max(SCALE_MIN, (num + SCALE_PRIOR) / (den + SCALE_PRIOR)));
+  return { s, tx: ec[0] - s * uc[0], ty: ec[1] - s * uc[1], pairs };
+}
+
+/** The fit after the user's stroke was accepted for this expected stroke. */
+export function acceptStroke(fit: Fit, user: Pt[], expected: Pt[]): Fit {
   const u = resample(user);
-  const tol = tolerance(pathLength(exp));
-  // Direction and placement: the pen must start and end near where the real stroke does (a reversed stroke fails here).
-  if (dist(u[0]!, exp[0]!) > tol * 1.25 || dist(u[SAMPLES - 1]!, exp[SAMPLES - 1]!) > tol * 1.25) return 'wrong';
-  // Shape: mean distance between matching points.
+  const e = expected.length === SAMPLES ? expected : resample(expected);
+  return fitOf([...fit.pairs, ...u.map((p, i) => [p, e[i]!] as [Pt, Pt])]);
+}
+
+function headingAt(p: Pt[], f: number): number {
+  const q = p[Math.round((p.length - 1) * f)]!;
+  return Math.atan2(q[1] - p[0]![1], q[0] - p[0]![0]);
+}
+
+/** Direction of a stroke: start to end, or start to a third of the way when it comes back on itself (a loop). */
+function heading(p: Pt[]): number {
+  const len = pathLength(p);
+  const chord = dist(p[0]!, p[p.length - 1]!);
+  // Ignores the last third of a hooked stroke's end (a flick or hook), which wobbles most.
+  const end = chord < len * 0.35 ? p[Math.round((p.length - 1) / 3)]! : p[Math.round((p.length - 1) * 0.75)]!;
+  return Math.atan2(end[1] - p[0]![1], end[0] - p[0]![0]);
+}
+
+/** Smallest direction difference over a few readings of the strokes (chord, 3/4 and 1/3 of the way): hooks and curves bend only some of them. */
+function headingError(a: Pt[], b: Pt[]): number {
+  return Math.min(angleDiff(heading(a), heading(b)), angleDiff(headingAt(a, 0.34), headingAt(b, 0.34)), angleDiff(headingAt(a, 1), headingAt(b, 1)));
+}
+
+interface Judged { ok: boolean; cost: number }
+
+/** How well a (resampled) user stroke fits one expected stroke after the fit. cost < 1 passes on the numeric parts. */
+function judge(u: Pt[], exp: Pt[], fit: Fit): Judged {
+  const first = fit.pairs.length === 0;
+  const m = u.map((p) => mapPt(fit, p));
+  const expLen = pathLength(exp);
+  const userLen = pathLength(m);
+  const short = expLen < SHORT;
+  // Direction.
+  const dirErr = short && expLen < 15 ? 0 : headingError(m, exp);
+  const maxAngle = short ? MAX_ANGLE_SHORT : MAX_ANGLE;
+  if (dirErr > maxAngle) return { ok: false, cost: 9 };
+  // Placement.
+  let place: number;
+  let placeMax: number;
+  if (first) {
+    place = dist(centroid(m), centroid(exp));
+    placeMax = FIRST_CENTER;
+    if (place > placeMax) return { ok: false, cost: 9 };
+  } else {
+    const ds = dist(m[0]!, exp[0]!), de = dist(m[SAMPLES - 1]!, exp[SAMPLES - 1]!);
+    place = (ds + de) / 2;
+    placeMax = short ? PLACE_SHORT : PLACE_MEAN;
+    if (place > placeMax || Math.max(ds, de) > (short ? PLACE_SHORT + 6 : PLACE_END)) return { ok: false, cost: 9 };
+  }
+  const placeCost = place / placeMax;
+  const dirCost = dirErr / maxAngle;
+  if (short) return { ok: true, cost: placeCost + dirCost };
+  // Size: compared with the expected stroke, once the fit knows the placement.
+  const ratio = userLen / expLen;
+  if (expLen >= 30 && (ratio < (first ? 0.45 : 0.6) || ratio > (first ? 2.3 : 2))) return { ok: false, cost: 9 };
+  // Shape, on its own: both centred, the user's scaled to the expected length.
+  const k = expLen / Math.max(userLen, 1e-6);
+  const mc = centroid(m), ec = centroid(exp);
   let sum = 0;
-  for (let i = 0; i < SAMPLES; i++) sum += dist(u[i]!, exp[i]!);
-  return sum / SAMPLES <= tol ? 'ok' : 'wrong';
+  for (let i = 0; i < SAMPLES; i++) sum += Math.hypot((m[i]![0] - mc[0]) * k - (exp[i]![0] - ec[0]), (m[i]![1] - mc[1]) * k - (exp[i]![1] - ec[1]));
+  const shapeTol = Math.min(17, Math.max(8, 5 + expLen * 0.16));
+  const shapeCost = sum / SAMPLES / shapeTol;
+  return { ok: shapeCost <= 1, cost: shapeCost + placeCost + dirCost };
+}
+
+/** 'tap' (ignore), 'ok' or 'wrong' for the stroke expected next. `later`: the strokes still to come; one that fits clearly better means 'order'. */
+export function matchStroke(user: Pt[], expected: Pt[], fit: Fit = createFit(), later: Pt[][] = []): StrokeVerdict {
+  return matchOrder(user, expected, fit, later).verdict;
+}
+
+/** Like matchStroke, and `at`: which of `later` (0 = the one after expected) it is, when the verdict is 'order'. */
+export function matchOrder(user: Pt[], expected: Pt[], fit: Fit, later: Pt[][] = []): { verdict: StrokeVerdict; at?: number } {
+  if (pathLength(user) < MIN_USER_LENGTH) return { verdict: 'tap' };
+  const u = resample(user);
+  const exp = expected.length === SAMPLES ? expected : resample(expected);
+  const mine = judge(u, exp, fit);
+  let best = -1, bestCost = Infinity;
+  later.forEach((l, i) => {
+    const lr = l.length === SAMPLES ? l : resample(l);
+    // Nothing is known about the placement before the first stroke: a short later stroke could be anything, so don't call it out of order.
+    if (fit.pairs.length === 0 && pathLength(lr) < SHORT) return;
+    const j = judge(u, lr, fit);
+    if (j.ok && j.cost < bestCost) { best = i; bestCost = j.cost; }
+  });
+  // With nothing accepted yet, placement is unknown, so only a stroke that does not fit the expected one at all can be called out of order.
+  if (best >= 0 && (!mine.ok || (fit.pairs.length > 0 && bestCost < mine.cost * ORDER_RATIO))) return { verdict: 'order', at: best };
+  return { verdict: mine.ok ? 'ok' : 'wrong' };
+}
+
+// ---------------------------------------------------------------- whole character ("check at the end")
+
+/** Shape slips (strokes that match none of the expected ones) allowed in a correct whole-character result. Order is never forgiven. */
+export const WHOLE_KANA_MAX_SLIPS = 0;
+export const WHOLE_KANJI_MAX_SLIPS = 1;
+
+export type WholeStatus = 'ok' | 'wrong' | 'order' | 'backwards';
+
+export interface WholeGrade {
+  correct: boolean;
+  /** Per expected stroke. drawnAs: 1-based position the user drew it at (when it was drawn). */
+  expected: { status: WholeStatus | 'missing'; drawnAs?: number }[];
+  /** Per drawn stroke (taps dropped), in drawing order. at: the expected stroke (0-based) it was matched to. */
+  user: { status: WholeStatus | 'extra'; at?: number }[];
+  /** Number of strokes beyond the expected count. */
+  extra: number;
+  /** Strokes drawn that matched none of the expected ones in shape or place. */
+  slips: number;
+}
+
+/** Grades a whole drawing against the expected strokes (point lists in the 109 box). Finds which expected stroke each drawn stroke is,
+ *  flags order (a stroke drawn at the wrong time), backwards strokes, missing and extra strokes. */
+export function gradeWhole(userStrokes: Pt[][], expectedStrokes: Pt[][], maxSlips = WHOLE_KANA_MAX_SLIPS): WholeGrade {
+  const user = userStrokes.filter((s) => pathLength(s) >= MIN_USER_LENGTH);
+  const n = expectedStrokes.length;
+  const exp = expectedStrokes.map((e) => (e.length === SAMPLES ? e : resample(e)));
+  const claimed: boolean[] = Array(n).fill(false);
+  const match: ({ at: number; backwards: boolean } | null)[] = [];
+  // The whole drawing is known: start from its bounding box instead of guessing the placement from the first stroke.
+  let fit = createFit();
+  if (user.length && n) {
+    const box = (ss: Pt[][]): [Pt, Pt] => {
+      const all = ss.flat();
+      return [[Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1]))], [Math.max(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1]))]];
+    };
+    const [ub0, ub1] = box(user), [eb0, eb1] = box(exp);
+    fit = fitOf([[ub0, eb0], [ub1, eb1]]);
+  }
+  for (const u of user) {
+    const open = exp.map((_, i) => i).filter((i) => !claimed[i]);
+    if (!open.length) { match.push(null); continue; }
+    const [first, ...rest] = open as [number, ...number[]];
+    const tryOne = (pts: Pt[]): number | null => {
+      const r = matchOrder(pts, exp[first]!, fit, rest.map((i) => exp[i]!));
+      if (r.verdict === 'ok') return first;
+      if (r.verdict === 'order' && r.at !== undefined) return rest[r.at]!;
+      return null;
+    };
+    let at = tryOne(u);
+    let backwards = false;
+    if (at === null) { at = tryOne([...u].reverse()); backwards = at !== null; }
+    if (at === null) { match.push(null); continue; }
+    claimed[at] = true;
+    fit = acceptStroke(fit, backwards ? [...u].reverse() : u, exp[at]!);
+    match.push({ at, backwards });
+  }
+  // Order: of the matched strokes, the longest run that is in increasing expected order is fine; the others were drawn at the wrong time.
+  const idx = match.map((m, k) => (m ? k : -1)).filter((k) => k >= 0);
+  const len: number[] = [];
+  const prev: number[] = [];
+  let best = -1;
+  idx.forEach((k, a) => {
+    len[a] = 1; prev[a] = -1;
+    for (let b = 0; b < a; b++) if (match[idx[b]!]!.at < match[k]!.at && len[b]! + 1 > len[a]!) { len[a] = len[b]! + 1; prev[a] = b; }
+    if (best < 0 || len[a]! >= len[best]!) best = a;
+  });
+  const inOrder = new Set<number>();
+  for (let a = best; a >= 0; a = prev[a]!) inOrder.add(idx[a]!);
+  // Strokes that matched nothing take the expected strokes nobody matched, in order (a shape slip); the rest are extra or missing.
+  const freeExp = exp.map((_, i) => i).filter((i) => !claimed[i]);
+  const gradeUser: WholeGrade['user'] = [];
+  const gradeExp: WholeGrade['expected'] = exp.map(() => ({ status: 'missing' as const }));
+  let slips = 0, extra = 0;
+  user.forEach((_, k) => {
+    const m = match[k];
+    if (m) {
+      const status: WholeStatus = !inOrder.has(k) ? 'order' : m.backwards ? 'backwards' : 'ok';
+      gradeUser.push({ status, at: m.at });
+      gradeExp[m.at] = { status, drawnAs: k + 1 };
+    } else if (freeExp.length) {
+      const at = freeExp.shift()!;
+      slips++;
+      gradeUser.push({ status: 'wrong', at });
+      gradeExp[at] = { status: 'wrong', drawnAs: k + 1 };
+    } else {
+      extra++;
+      gradeUser.push({ status: 'extra' });
+    }
+  });
+  const correct = user.length === n && slips <= maxSlips && gradeExp.every((g) => g.status === 'ok' || g.status === 'wrong');
+  return { correct, expected: gradeExp, user: gradeUser, extra, slips };
 }

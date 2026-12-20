@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
-import { GRID, matchStroke, sampleStroke, type Pt } from '../../../domain/strokeMatch';
+import { acceptStroke, createFit, GRID, KANA_MAX_MISSES, KANJI_MAX_MISSES, matchOrder, sampleStroke, type Fit, type Pt } from '../../../domain/strokeMatch';
 import { flattenPath } from '../../../domain/svgPath';
 import type { ExerciseViewProps } from './types';
+import { WriteAtEnd } from './WriteAtEnd';
 
 /** Wrong tries on one stroke after which the traced hint appears. */
 const HINT_AFTER = 2;
 /** Wrong tries on one stroke after which it is accepted anyway, so nobody gets stuck. */
 const GIVE_UP_AFTER = 5;
-/** Mistakes allowed for a correct result. */
-const KANA_MAX_MISSES = 1;
-const KANJI_MAX_MISSES = 2;
 
 const toPath = (pts: Pt[]) => (pts.length ? `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L')}${pts.length === 1 ? 'l0.1,0' : ''}` : '');
 
@@ -19,7 +17,14 @@ function startOf(d: string): Pt {
   return flattenPath(d, 1)[0] ?? [0, 0];
 }
 
-export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, handle }: ExerciseViewProps<Extract<Exercise, { type: 'write' }>>) {
+type Props = ExerciseViewProps<Extract<Exercise, { type: 'write' }>>;
+
+/** Stroke by stroke (default) or draw it all and Check at the end. */
+export function WriteExercise(props: Props) {
+  return props.exercise.mode === 'end' ? <WriteAtEnd {...props} /> : <WriteByStroke {...props} />;
+}
+
+function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: Props) {
   const n = ex.strokes.length;
   const kanji = ex.itemId.startsWith('kanji:');
   const expected = useMemo(() => ex.strokes.map((d) => sampleStroke(d)), [ex.strokes]);
@@ -29,6 +34,8 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
   const [faded, setFaded] = useState<{ id: number; d: string } | null>(null); // wrong stroke on its way out
   const [flash, setFlash] = useState(false);
   const [shown, setShown] = useState(-1); // stroke index "Show me" was used on
+  const [fit, setFit] = useState<Fit>(createFit); // where the user's drawing sits on the box, learned from accepted strokes
+  const [note, setNote] = useState(''); // why the last stroke was refused, when it was the order
   const drawing = useRef<Pt[] | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const timers = useRef<number[]>([]);
@@ -38,18 +45,17 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
   const finished = done >= n;
   const showHint = !finished && !locked && (misses[done]! >= HINT_AFTER || shown === done);
 
-  useEffect(() => onCanCheck(false), [onCanCheck]);
-  // No Check button here: the answer is the drawing itself, so Enter does nothing.
-  useImperativeHandle(handle, () => ({ check: () => {} }));
+  // Nothing grades by itself: once every stroke is drawn, Check (or Enter) grades it.
+  useEffect(() => onCanCheck(finished && !locked), [finished, locked, onCanCheck]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); }, []);
-
-  // All strokes drawn: grade, after a beat so the last stroke is seen.
-  useEffect(() => {
-    if (!finished || reported.current) return;
-    reported.current = true;
-    later(() => onResult({ correct: total <= (kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES), given: ex.char, expected: ex.char }), 500);
-  }, [finished, total, kanji, ex.char, onResult, later]);
+  useImperativeHandle(handle, () => ({
+    check: () => {
+      if (!finished || reported.current) return;
+      reported.current = true;
+      onResult({ correct: total <= (kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES), given: ex.char, expected: ex.char });
+    },
+  }), [finished, total, kanji, ex.char, onResult]);
 
   const point = (e: PointerEvent<SVGSVGElement>): Pt => {
     const r = svg.current!.getBoundingClientRect();
@@ -71,9 +77,10 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
     drawing.current = null;
     setInk([]);
     if (!pts || locked || finished) return;
-    const verdict = matchStroke(pts, expected[done]!);
+    const { verdict, at } = matchOrder(pts, expected[done]!, fit, expected.slice(done + 1));
     if (verdict === 'tap') return;
-    if (verdict === 'ok') { setDone(done + 1); return; }
+    if (verdict === 'ok') { setFit(acceptStroke(fit, pts, expected[done]!)); setNote(''); setDone(done + 1); return; }
+    setNote(verdict === 'order' && at !== undefined ? `That's stroke ${done + at + 2}. Draw stroke ${done + 1} first.` : '');
     const m = misses[done]! + 1;
     setMisses(misses.map((v, i) => (i === done ? m : v)));
     setFaded({ id: ++fadeId.current, d: toPath(pts) });
@@ -137,6 +144,7 @@ export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, hand
           Show me
         </button>
       </div>
+      <p aria-live="polite" className="min-h-5 text-sm font-bold text-danger">{full ? '' : note}</p>
     </div>
   );
 }

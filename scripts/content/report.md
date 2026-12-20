@@ -1,6 +1,6 @@
 # Content pipeline report
 
-Content version 702d7c677b. Counts: {"kana.hiragana":104,"kana.katakana":104,"kanji.n5":149,"kanji.n4":216,"words.n5":718,"words.n4":668,"lessons.kana":98,"lessons.n5":306,"lessons.n4":325,"lookup.kanji":13108,"lookup.words":18736,"lookup.shards":685}
+Content version 49a90580b0. Counts: {"kana.hiragana":104,"kana.katakana":104,"kanji.n5":149,"kanji.n4":216,"words.n5":718,"words.n4":668,"lessons.kana":98,"lessons.n5":306,"lessons.n4":325,"lookup.kanji":13108,"lookup.words":18736,"lookup.shards":685}
 
 ## Rewritten rows (110)
 - n5 several forms: "足; 脚" / "あし" -> main 足 / あし

@@ -50,6 +50,14 @@ describe('ids and references', () => {
     for (const k of [...n5.kanji, ...n4.kanji]) for (const id of k.wordIds) expect(idx.wordById.has(id), `${k.id} -> ${id}`).toBe(true)
     for (const k of kana.kana) for (const id of [k.twinId, ...k.lookAlikes]) expect(idx.kanaById.has(id), `${k.id} -> ${id}`).toBe(true)
   })
+  it('every look-alike pair has a short tip', () => {
+    for (const k of kana.kana) for (const id of k.lookAlikes) {
+      const o = idx.kanaById.get(id)!
+      const tip = kana.tips[[k.char, o.char].sort().join('')]
+      expect(tip, `${k.char}/${o.char}`).toBeTruthy()
+      expect(tip!.length, `${k.char}/${o.char}`).toBeLessThanOrEqual(90)
+    }
+  })
   it('every lesson item exists, and each item is introduced once', () => {
     for (const t of [kana, n5, n4]) {
       const seen = new Map<string, number>()

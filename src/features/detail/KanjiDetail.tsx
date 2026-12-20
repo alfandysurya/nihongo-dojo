@@ -120,7 +120,13 @@ export default function KanjiDetail() {
 
       {study?.def ? <Card><h2 className="mb-1 text-base font-extrabold">Meaning</h2><p className="text-base">{study.def}</p></Card> : null}
 
-      {study ? <Card><h2 className="mb-2 text-base font-extrabold">Structure</h2><KanjiStructure char={k.char} study={study} /></Card> : null}
+      {study ? (
+        <Card>
+          <h2 className="mb-2 text-base font-extrabold">Structure</h2>
+          <KanjiStructure char={k.char} study={study} />
+          <Link to={`/writing?c=${encodeURIComponent(k.char)}`} className="mx-auto mt-3 flex min-h-11 w-fit items-center gap-2 rounded-xl border-2 border-b-4 border-border px-4 py-2 text-sm font-extrabold hover:bg-surface-2 active:translate-y-[2px] active:border-b-2">Practice writing</Link>
+        </Card>
+      ) : null}
 
       <KanjiPartsCard char={k.char} />
 

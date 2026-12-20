@@ -6,6 +6,23 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- The kana chart popup now shows the stroke order (animated, with numbers) and an "Easy to mix up" section: tap a look-alike to jump
+  to it, with a one-line tip on how to tell the two apart.
+
+### Changed
+- Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
+  check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a
+  later stroke early now says which stroke it was. Allowed mistakes: 2 for kana, 3 for kanji.
+
+### Added
+- Writing in reviews is now "check at the end": draw the whole character with no feedback, press Check, then see your strokes
+  in green or red over the right character, with a short list of what was wrong (order, backwards, missing, extra) and a
+  "Watch the order" replay. Order is never forgiven. Lessons and practice still check stroke by stroke.
+- The Writing game lets you choose "Stroke by stroke" or "Check at the end" (remembered).
+- "Practice writing" button on every kanji page and in the kana chart, and "All hiragana" and "All katakana" in the Writing
+  game.
+
 ## [0.3.0] - 2026-12-20
 
 Key changes: draw kana and kanji in stroke order (#70), every session ends with a clear next step (#71, #72), and

@@ -33,9 +33,12 @@ export type Exercise =
   /** Hear a word (audio only), type its reading in romaji (turns into kana). */
   | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
   /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning. */
-  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string })
+  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode })
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
+
+/** 'stroke': each stroke is checked as it is drawn (learning, practice). 'end': draw it all, then Check (reviews, the game's choice). */
+export type WriteMode = 'stroke' | 'end';
 
 export type ExerciseType = Exercise['type'];
 
