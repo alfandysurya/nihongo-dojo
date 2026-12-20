@@ -7,6 +7,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- Review has a Kana chart card next to the Kanji chart. Both charts now use a grid icon, so they no longer look like Kanji flashcards.
+- Games cards pop in, and each icon acts out its game now and then (flip, type, write, duel, zap), one at a time. Off under Reduce Motion.
+
+### Changed
+- Writing is more forgiving: strokes may land further from the model (start, end and middle), be a bit shorter or longer, and wobble
+  more in shape. Direction and stroke order stay as strict as before.
 - Skill points: each skill of an item (Meaning, Reading, Writing) has a 0-400 points bar, 100 per level. A right review answer adds 100
   (one level, same pace as before), a miss takes 30 (Forgot: 50). The level shield stops a miss at the bottom of the level, so only a
   second miss in a row drops it. Right answers in lessons, practice and games add 10, up to 30 a day per skill, without moving the level.

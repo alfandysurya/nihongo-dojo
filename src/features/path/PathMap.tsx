@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { ChartIcon } from '../../ui/ChartIcon';
 import { useContent, type ContentIndex } from '../../content/load';
 import type { Lesson, Skill, Track } from '../../content/types';
 import type { Card } from '../../domain/model';
@@ -201,8 +202,8 @@ export default function PathMap() {
 
       {tab === 'kana' && (
         <div className="mb-4 grid grid-cols-2 gap-2 text-center text-sm font-extrabold">
-          <Link to="/kana" className="rounded-xl border-2 border-border p-2">Kana chart</Link>
-          <Link to="/kanji-chart" className="rounded-xl border-2 border-border p-2">字 Kanji chart</Link>
+          <Link to="/kana" className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-border p-2"><ChartIcon className="h-4 w-4" />Kana chart</Link>
+          <Link to="/kanji-chart" className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-border p-2"><ChartIcon className="h-4 w-4" />Kanji chart</Link>
           <Link to="/kana/speed" className="rounded-xl border-2 border-border p-2">⚡ Speed tap</Link>
           <Link to="/kana/duel" className="rounded-xl border-2 border-border p-2">シツ Duel</Link>
         </div>
@@ -210,7 +211,7 @@ export default function PathMap() {
 
       {tab !== 'kana' && (
         <div className="mb-4 text-center text-sm font-extrabold">
-          <Link to="/kanji-chart" className="inline-block rounded-xl border-2 border-border px-4 py-2">字 Kanji chart</Link>
+          <Link to="/kanji-chart" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-4 py-2"><ChartIcon className="h-4 w-4" />Kanji chart</Link>
         </div>
       )}
 

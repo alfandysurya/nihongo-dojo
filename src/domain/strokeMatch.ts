@@ -60,15 +60,15 @@ const SHORT = 20;
 /** Expected strokes shorter than this are ticks: judged by direction, rough size and the place of their middle. */
 const TICK = 36;
 /** Ticks: how far the middle of the drawn stroke may be from the expected one, after the fit. */
-const PLACE_TICK = 22;
+const PLACE_TICK = 26;
 const MAX_ANGLE = (65 * Math.PI) / 180;
 const MAX_ANGLE_SHORT = (120 * Math.PI) / 180;
 /** First stroke: how far its centre may be from the expected centre (the user's placement is still unknown). */
-const FIRST_CENTER = 46;
+const FIRST_CENTER = 50;
 /** Later strokes: start and end distance after the fit. */
-const PLACE_END = 26;
-const PLACE_MEAN = 21;
-const PLACE_SHORT = 24;
+const PLACE_END = 32;
+const PLACE_MEAN = 25;
+const PLACE_SHORT = 28;
 const SCALE_MIN = 0.5;
 const SCALE_MAX = 1.6;
 /** Pulls the fitted scale toward 1 while little has been drawn (in squared units over all points). */
@@ -186,13 +186,13 @@ function judge(u: Pt[], exp: Pt[], fit: Fit, loose = false): Judged {
   if (short) return { ok: true, cost: placeCost + dirCost };
   // Size: compared with the expected stroke, once the fit knows the placement.
   const ratio = userLen / expLen;
-  if (expLen >= 30 && (ratio < (first ? 0.45 : 0.6) || ratio > (first ? 2.3 : 2))) return { ok: false, cost: 9 };
+  if (expLen >= 30 && (ratio < (first ? 0.4 : 0.5) || ratio > (first ? 2.5 : 2.3))) return { ok: false, cost: 9 };
   // Shape, on its own: both centred, the user's scaled to the expected length.
   const k = expLen / Math.max(userLen, 1e-6);
   const mc = centroid(m), ec = centroid(exp);
   let sum = 0;
   for (let i = 0; i < SAMPLES; i++) sum += Math.hypot((m[i]![0] - mc[0]) * k - (exp[i]![0] - ec[0]), (m[i]![1] - mc[1]) * k - (exp[i]![1] - ec[1]));
-  const shapeTol = Math.min(17, Math.max(8, 5 + expLen * 0.16));
+  const shapeTol = Math.min(19, Math.max(9, 5 + expLen * 0.18));
   const shapeCost = sum / SAMPLES / shapeTol;
   return { ok: shapeCost <= 1, cost: shapeCost + placeCost + dirCost };
 }
