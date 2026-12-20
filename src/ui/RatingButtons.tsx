@@ -13,19 +13,21 @@ export const LEVELS = [
  * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list, and the rating reschedules the item's cards.
  * `floating` adds the frosted glass look for hovering above the Continue button.
  */
-export function RatingButtons({ itemId, className = '', floating = false, onPick }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void }) {
+export function RatingButtons({ itemId, className = '', floating = false, onPick, onRated }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void; onRated?: (r: number) => void }) {
   const current = useRating()[itemId]?.r ?? 0;
-  const pick = (r: number) => {
+  // `done`: a tap or click settles the rating (onRated); arrow keys only move it, so they never skip ahead.
+  const pick = (r: number, done = true) => {
     rate(itemId, r);
     onPick?.(r);
     void rateCard(itemId, r, Date.now()); // the rating also drives the review schedule
+    if (done) onRated?.(r);
   };
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
     const next = Math.min(5, Math.max(1, (current || (d > 0 ? 0 : 6)) + d));
-    pick(next);
+    pick(next, false);
     (e.currentTarget.querySelector(`[data-r="${next}"]`) as HTMLElement | null)?.focus();
   };
   return (

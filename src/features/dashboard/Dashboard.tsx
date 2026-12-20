@@ -115,13 +115,14 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
-          <Button block disabled={due === 0} onClick={() => navigate('/review/session')}>{due ? `Review ${due}` : 'Nothing due'}</Button>
+          {due ? <Button block onClick={() => navigate('/review/session')}>{`Review ${due}`}</Button> : null}
           {next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
           ) : (
             <Button block variant="blue" onClick={() => navigate('/learn')}>Open the path</Button>
           )}
         </div>
+        {due === 0 ? <p className="mt-2 text-center text-sm font-bold text-muted">Nothing due · all caught up</p> : null}
         {due > 100 && <p className="mt-2 text-center text-sm font-bold text-danger">Lots of reviews waiting. Clear some before new lessons.</p>}
       </Card>
     ),

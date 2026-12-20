@@ -60,6 +60,8 @@ export interface SessionPlayerProps {
   timeLimit?: number;
   /** Reviews only: itemId to offer a self rating for once this exercise has been answered (null = none). */
   rateAfterAnswer?: (ex: Exercise) => string | null;
+  /** The summary's "Back to Learn" link is redundant when the main button already goes there. */
+  hideBackToLearn?: boolean;
 }
 
 type Phase = 'question' | 'feedback' | 'soft' | 'retype' | 'summary';
@@ -70,7 +72,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -93,6 +95,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const answers = useRef<AnswerInput[]>([]);
   const softUsed = useRef(false);
   const startedAt = useRef(Date.now());
+  const rateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const phaseRef = useRef<Phase>('question');
   phaseRef.current = phase;
 
@@ -115,6 +118,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
   const next = useCallback(() => {
     stopSpeaking();
+    clearTimeout(rateTimer.current);
     if (index + 1 < queue.length) {
       setIndex(index + 1);
       setPhase('question');
@@ -241,10 +245,13 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timed, ex?.key, attempt]);
 
+  // Picking a rating continues too, after a beat so the choice is visible.
+  useEffect(() => () => clearTimeout(rateTimer.current), [ex?.key]);
+
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
   if (phase === 'summary') {
-    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} actions={summaryActions} />;
+    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} actions={summaryActions} hideBack={hideBackToLearn} />;
   }
   if (!ex || !View) return null;
 
@@ -255,6 +262,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
+  const tapToAnswer = phase === 'question' && (ex.type === 'choice' || ex.type === 'listen-choice');
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -293,7 +301,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
           <div className="mx-auto max-w-2xl space-y-3">
           {ratingItem ? (
-            <RatingButtons itemId={ratingItem} />
+            <RatingButtons itemId={ratingItem} onRated={() => { clearTimeout(rateTimer.current); rateTimer.current = setTimeout(next, 350); }} />
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
@@ -314,9 +322,13 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             </Banner></div>
           ) : null}
           {phase === 'question' && softHint ? <div className="anim-slide-up"><Banner kind="hint" title="So close! Fix it and press Enter.">{SOFT_TEXT[softHint]}</Banner></div> : null}
+          {tapToAnswer ? (
+            <p className="flex min-h-12 items-center justify-center text-sm font-bold text-muted">Tap an answer</p>
+          ) : (
           <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={(phase === 'question' || phase === 'retype') && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
+          )}
           {phase === 'retype' ? <button type="button" onClick={next} className="mx-auto block text-sm font-extrabold text-muted hover:text-text md:mr-0">Skip</button> : null}
           </div>
         </footer>
@@ -387,7 +399,7 @@ function blurAnswer() {
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur();
 }
 
-function Summary({ stats, info, error, title, note, continueLabel, onContinue, actions }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void; actions?: ReactNode }) {
+function Summary({ stats, info, error, title, note, continueLabel, onContinue, actions, hideBack }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void; actions?: ReactNode; hideBack?: boolean }) {
   const navigate = useNavigate();
   const pct = stats ? Math.round(stats.accuracy * 100) : 0;
   const heading = info?.title ?? title ?? 'Session complete!';
@@ -428,7 +440,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue, a
       <div className="flex w-full flex-col gap-2 md:mx-auto md:max-w-xl">
         <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
         {actions}
-        <Button block variant="outline" disabled={!info} onClick={() => navigate('/learn')}>Back to Learn</Button>
+        {hideBack ? null : <button type="button" disabled={!info} onClick={() => navigate('/learn')} className="mx-auto block py-1 text-sm font-extrabold text-muted hover:text-text disabled:opacity-50">Back to Learn</button>}
       </div>
     </div>
   );
