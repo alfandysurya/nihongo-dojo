@@ -12,6 +12,7 @@ import { useBank, useCardMap, useDueCards } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { SessionPlayer } from '../lesson/SessionPlayer';
 import { LoadingScreen, StudyScreen } from '../lesson/StudyScreen';
+import { useNextStep } from '../../app/useNextStep';
 import { useSessionEnv } from '../lesson/useSessionEnv';
 
 interface Round { exercises: Exercise[]; cards: Map<string, Card> }
@@ -24,6 +25,8 @@ export default function ReviewPage() {
   const picked = useMemo(() => params.get('cards')?.split(',').filter(Boolean) ?? null, [params]);
   const cardMap = useCardMap();
   const env = useSessionEnv();
+  const nextStep = useNextStep();
+  const nextLessonStep = nextStep?.kind === 'lesson' ? nextStep : null;
   const bank = useBank();
   const [now, setNow] = useState(() => Date.now());
   const due = useDueCards(now);
@@ -101,7 +104,7 @@ export default function ReviewPage() {
 
   if (!round) {
     return (
-      <StudyScreen emoji="✅" title="All caught up" actions={<><Button block onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
+      <StudyScreen emoji="✅" title="All caught up" actions={<>{nextLessonStep ? <Button block onClick={() => navigate(nextLessonStep.to)}>{nextLessonStep.label}</Button> : null}<Button block variant={nextLessonStep ? 'outline' : 'primary'} onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
         {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
     );
@@ -142,13 +145,13 @@ export default function ReviewPage() {
       onQuit={() => navigate('/review')}
       headerRight={`${remaining} due`}
       summaryNote={more ? `${remaining} more due` : 'All caught up'}
-      continueLabel={more ? 'Another round' : 'Done'}
+      continueLabel={more ? 'Another round' : nextLessonStep?.label ?? 'Done'}
       onContinue={() => {
         if (more) {
           setRound(null);
           setNow(Date.now());
           setRoundNo((n) => n + 1);
-        } else navigate('/review');
+        } else navigate(nextLessonStep?.to ?? '/review');
       }}
     />
   );

@@ -40,6 +40,11 @@ function ListenPrompt({ audio, instruction }: { audio: string; instruction: stri
 export function ListenChoiceExercise({ exercise: ex, locked, onResult, onCanCheck, handle }: ExerciseViewProps<Extract<Exercise, { type: 'listen-choice' }>>) {
   const [sel, setSel] = useState<number | null>(null);
   useEffect(() => onCanCheck(sel !== null), [sel, onCanCheck]);
+  // Tapping a tile grades it at once; Enter on a selection still works.
+  const grade = (i: number) => {
+    if (locked) return;
+    onResult({ correct: i === ex.answer, given: ex.options[i]!, expected: ex.options[ex.answer]! });
+  };
   useImperativeHandle(handle, () => ({
     check: () => {
       if (sel === null || locked) return;
@@ -50,18 +55,19 @@ export function ListenChoiceExercise({ exercise: ex, locked, onResult, onCanChec
     if (locked) return;
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
-      if (n >= 1 && n <= ex.options.length && !(e.target instanceof HTMLInputElement)) setSel(n - 1);
+      if (n >= 1 && n <= ex.options.length && !(e.target instanceof HTMLInputElement)) { setSel(n - 1); grade(n - 1); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [locked, ex.options.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locked, ex.options.length, onResult]);
   const state = (i: number): ChoiceState => (locked ? (i === ex.answer ? 'correct' : i === sel ? 'wrong' : 'idle') : i === sel ? 'selected' : 'idle');
   return (
     <div className="flex min-h-full flex-col gap-6">
       <ListenPrompt audio={ex.audio} instruction="Which word did you hear?" />
       <div className="mt-auto grid gap-3 md:grid-cols-2" role="group" aria-label="Answers">
         {ex.options.map((o, i) => (
-          <ChoiceTile key={i} index={i + 1} lang="ja" state={state(i)} disabled={locked} onClick={() => setSel(i)}>
+          <ChoiceTile key={i} index={i + 1} lang="ja" state={state(i)} disabled={locked} onClick={() => { setSel(i); grade(i); }}>
             {o}
             {ex.optionRomaji?.[i] ? <span className="block text-sm font-semibold text-muted">{ex.optionRomaji[i]}</span> : null}
           </ChoiceTile>

@@ -8,12 +8,14 @@ import { useSettings, useToday } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { SessionPlayer, type SessionStats } from './SessionPlayer';
 import { BackButton, LoadingScreen, StudyScreen } from './StudyScreen';
+import { useNextStep } from '../../app/useNextStep';
 import { useSessionEnv } from './useSessionEnv';
 
 export default function LessonPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const env = useSessionEnv();
+  const nextStep = useNextStep();
   const settings = useSettings();
   const [now] = useState(() => Date.now());
   const today = useToday(now);
@@ -62,5 +64,5 @@ export default function LessonPage() {
     );
   }
   if (!exercises) return <LoadingScreen />;
-  return <SessionPlayer exercises={exercises} env={env} onFinish={onFinish} onQuit={() => navigate('/learn')} onContinue={() => navigate('/learn')} />;
+  return <SessionPlayer exercises={exercises} env={env} onFinish={onFinish} onQuit={() => navigate('/learn')} onContinue={() => navigate(nextStep?.to ?? '/learn')} continueLabel={nextStep?.label ?? 'Back to Learn'} hideBackToLearn={!nextStep} />;
 }

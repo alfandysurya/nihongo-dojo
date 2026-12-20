@@ -6,6 +6,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { GamesSection } from '../../ui/GamesSection';
 import { WeakItemsCard } from './WeakItems';
+import { useNextStep } from '../../app/useNextStep';
 import { useStudyNow } from '../../ui/useStudyNow';
 
 const KINDS: { prefix: string; label: string; emoji: string }[] = [
@@ -20,6 +21,7 @@ export default function ReviewHub() {
   const navigate = useNavigate();
   const now = useStudyNow();
   const cards = useCards();
+  const nextStep = useNextStep();
 
   const info = useMemo(() => {
     if (!cards) return null;
@@ -51,7 +53,14 @@ export default function ReviewHub() {
             ))}
           </ul>
         ) : null}
-        <Button block disabled={!due} onClick={() => navigate('/review/session')}>{due ? `Start review (${due})` : 'All caught up'}</Button>
+        {due ? (
+          <Button block onClick={() => navigate('/review/session')}>{`Start review (${due})`}</Button>
+        ) : info ? (
+          <>
+            <p className="font-extrabold text-muted">All caught up</p>
+            {nextStep ? <Button block variant="blue" onClick={() => navigate(nextStep.to)}>{nextStep.label}</Button> : null}
+          </>
+        ) : null}
         <p className="text-sm font-semibold text-muted">
           {info?.tomorrow ? `${info.tomorrow} more open at midnight.` : due ? 'New reviews open every day at midnight.' : 'Nothing due. New reviews open at midnight.'}
         </p>

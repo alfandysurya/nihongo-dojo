@@ -23,7 +23,7 @@ describe('SessionPlayer', () => {
   it('right answer shows success banner then summary', async () => {
     const { onFinish, onAnswer } = setup([choice('a')]);
     fireEvent.click(screen.getByText('sun'));
-    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.queryByRole('button', { name: 'Check' })).toBeNull(); // tapping an answer grades it
     expect(screen.getByRole('status').textContent).toContain('!');
     expect(onAnswer).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -34,12 +34,10 @@ describe('SessionPlayer', () => {
   it('wrong answer shows correct answer, re-queues once, and only the first answer counts', async () => {
     const { onFinish, onAnswer } = setup([choice('a')]);
     fireEvent.click(screen.getByText('moon'));
-    fireEvent.keyDown(window, { key: 'Enter' }); // check
     expect(screen.getByRole('alert').textContent).toContain('sun');
     fireEvent.keyDown(window, { key: 'Enter' }); // continue -> requeued copy
-    fireEvent.keyDown(window, { key: '2' });
-    fireEvent.keyDown(window, { key: 'Enter' });
-    fireEvent.keyDown(window, { key: 'Enter' });
+    fireEvent.keyDown(window, { key: '2' }); // grades at once
+    fireEvent.keyDown(window, { key: 'Enter' }); // continue -> summary
     await waitFor(() => expect(onFinish).toHaveBeenCalled());
     expect(onAnswer).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0]![0]).toMatchObject({ total: 1, right: 0, perfect: false });
