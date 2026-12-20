@@ -7,6 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- Writing questions. Draw a kana or kanji stroke by stroke with your finger or mouse, and each stroke is checked for
+  order, direction and shape against KanjiVG. A good stroke snaps into the neat version, a bad one fades out, and after
+  two misses the stroke is shown as a hint to trace. "Show me" reveals the next stroke. They appear once per new kana
+  or kanji in lessons, now and then in reviews (kana and kanji meaning cards from stage 2), and in weak-item practice.
+- Writing game under Games: ten kana or kanji from your learned items, or all N5 or N4 kanji. It never changes your
+  reviews.
+- Settings: "Writing questions" switches the writing questions in lessons and reviews off (the game still works).
+- Stroke data for every hiragana and katakana from KanjiVG (CC BY-SA 3.0, credited in Settings and the README).
 - Animated demo GIF at the top of the README.
 
 ### Changed

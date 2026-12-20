@@ -32,6 +32,8 @@ export type Exercise =
   | (Base & { type: 'listen-choice'; audio: string; options: string[]; optionRomaji?: string[]; answer: number; note?: AnswerNote })
   /** Hear a word (audio only), type its reading in romaji (turns into kana). */
   | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
+  /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning. */
+  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string })
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
 

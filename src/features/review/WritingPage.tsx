@@ -1,0 +1,102 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import type { Exercise } from '../../domain/exercise';
+import type { Item } from '../../domain/model';
+import { makeRng } from '../../domain/rng';
+import { buildWritingChallenge } from '../../domain/session';
+import { useCards } from '../../data/queries';
+import { goBack } from '../../ui/goBack';
+import { SessionPlayer } from '../lesson/SessionPlayer';
+import { LoadingScreen } from '../lesson/StudyScreen';
+import { useSessionEnv } from '../lesson/useSessionEnv';
+
+type DeckId = 'kana' | 'kanji' | 'n5k' | 'n4k';
+const DECKS: { id: DeckId; label: string; note: string }[] = [
+  { id: 'kana', label: 'My kana', note: "Kana you've learned" },
+  { id: 'kanji', label: 'My kanji', note: "Kanji you've learned" },
+  { id: 'n5k', label: 'All N5 kanji', note: 'Including ones not learned yet' },
+  { id: 'n4k', label: 'All N4 kanji', note: 'Including ones not learned yet' },
+];
+const COUNT = 10;
+
+/** Writing game: 10 kana or kanji from a range you pick, drawn stroke by stroke. Never changes SRS stages and awards no XP. */
+export default function WritingPage() {
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const env = useSessionEnv();
+  const cards = useCards();
+  const deck = (DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : null) as DeckId | null;
+  const [round, setRound] = useState<Exercise[] | null>(null);
+  const [roundNo, setRoundNo] = useState(0);
+
+  const decks = useMemo(() => {
+    if (!env || !cards) return null;
+    const items = (ids: Iterable<string>) => [...new Set(ids)].map((id) => env.getItem(id)).filter((i): i is Item => !!i && i.kind !== 'word');
+    const learned = cards.filter((c) => !c.orphaned).map((c) => c.itemId);
+    const { n5, n4 } = env.content;
+    return {
+      kana: items(learned.filter((id) => id.startsWith('kana:'))),
+      kanji: items(learned.filter((id) => id.startsWith('kanji:'))),
+      n5k: items(n5.kanji.map((k) => k.id)),
+      n4k: items(n4.kanji.map((k) => k.id)),
+    } satisfies Record<DeckId, Item[]>;
+  }, [env, cards]);
+
+  useEffect(() => {
+    if (!env || !decks || !deck || round) return;
+    setRound(buildWritingChallenge(decks[deck], env.ctx, makeRng(Date.now()), COUNT));
+  }, [env, decks, deck, round]);
+
+  const pick = (d: DeckId | null) => {
+    setRound(null);
+    setParams(d ? { deck: d } : {}, { replace: true });
+  };
+
+  if (!env || !decks) return <LoadingScreen />;
+
+  if (!deck || (round && round.length === 0)) {
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] md:max-w-lg">
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label="Close" onClick={() => goBack(navigate)} className="grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-muted hover:bg-surface-2">✕</button>
+          <h1 className="text-2xl font-extrabold">Writing</h1>
+        </div>
+        <p className="font-semibold text-muted">Write {COUNT} characters stroke by stroke. We check the order, direction and shape of each stroke. Doesn't change your reviews.</p>
+        {deck && round?.length === 0 ? <p role="alert" className="font-bold text-danger">Nothing to write there yet. Try another range.</p> : null}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {DECKS.map((d, i) => {
+            const n = decks[d.id].length;
+            return (
+              <button key={d.id} type="button" disabled={!n} onClick={() => pick(d.id)} style={{ animationDelay: `${i * 40}ms` }}
+                className="anim-fade-up flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border p-4 text-left transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 disabled:opacity-50">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-extrabold">{d.label}</span>
+                  <span className="block text-sm text-muted">{n ? d.note : 'Learn some first'}</span>
+                </span>
+                <span className="rounded-full bg-blue/10 px-3 py-1 text-sm font-extrabold text-blue-dark">{n}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+  if (!round) return <LoadingScreen />;
+
+  return (
+    <SessionPlayer
+      key={roundNo}
+      exercises={round}
+      env={env}
+      onFinish={() => ({ title: 'Writing done!' })}
+      onQuit={() => goBack(navigate)}
+      headerRight={<span className="max-md:hidden">{DECKS.find((d) => d.id === deck)!.label}</span>}
+      summaryNote="Writing practice does not change your review schedule."
+      continueLabel="Write more"
+      onContinue={() => {
+        setRound(null);
+        setRoundNo((x) => x + 1);
+      }}
+    />
+  );
+}

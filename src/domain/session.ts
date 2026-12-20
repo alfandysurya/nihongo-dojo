@@ -23,6 +23,10 @@ export interface SessionContext {
   /** Merged overrides already applied by getItem. */
   /** Listening questions (audio only) are built only when the device can speak Japanese. Off when unset. */
   readonly listening?: boolean;
+  /** KanjiVG stroke paths (109x109, in order) for a kana or kanji item; undefined when unknown. Without it no write exercises are built. */
+  strokes?(item: Item): string[] | undefined;
+  /** Writing questions in lessons and reviews (Settings). On when unset. The writing game ignores it. */
+  readonly writing?: boolean;
 }
 
 /** Stage given to cards created by completing a lesson. */
@@ -105,6 +109,11 @@ function mixListening(exs: Exercise[], b: Builder): Exercise[] {
     return (ex.type === 'choice' ? b.listenChoice(item, ref) : b.listenType(item, ref)) ?? ex;
   });
 }
+
+/** How often an eligible review question becomes a writing question (about 1 in 4). */
+export const WRITE_RATE = 1 / 4;
+/** SRS stage from which a review question can turn into a writing question. */
+export const WRITE_MIN_STAGE = 2;
 
 class Builder {
   private n = 0;
@@ -257,6 +266,24 @@ class Builder {
       audio: spokenText(item), script: readingScript(item), accepted: acceptedReadings(item), other: [],
     };
   }
+  /** Can this item be written? Single kana characters and kanji, when stroke data is available. */
+  canWrite(item: Item): boolean {
+    if (item.kind === 'word') return false;
+    if (item.kind === 'kana' && [...item.data.char].length !== 1) return false;
+    return !!this.ctx.strokes?.(item)?.length;
+  }
+  /** Draw the character from its sound / meaning, stroke by stroke. cardRef: the question it replaces (reviews), else practice (no card). */
+  writeExercise(item: Item, cardRef: { cardId: string | null; facet: Facet | null } = { cardId: null, facet: null }): Exercise | null {
+    if (!this.canWrite(item)) return null;
+    const strokes = this.ctx.strokes!(item)!;
+    const base = { type: 'write' as const, key: this.key('write', item.id), cardId: cardRef.cardId, itemId: item.id, facet: cardRef.facet, strokes };
+    if (item.kind === 'kana') {
+      return { ...base, char: item.data.char, prompt: { text: item.data.romaji, lang: 'romaji', hint: scriptHint(item) } };
+    }
+    if (item.kind !== 'kanji') return null;
+    const reading = displayReading(item);
+    return { ...base, char: item.data.char, prompt: { text: primaryMeaning(item), lang: 'en', hint: 'meaning' }, ...(reading ? { reading } : {}) };
+  }
   intro(item: Item): Exercise {
     return { type: 'intro', key: this.key('intro', item.id), cardId: null, itemId: item.id, facet: null };
   }
@@ -349,7 +376,11 @@ export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exer
   const extraTyping = choices.length < LESSON_SIZE - matches.length - typing.length
     ? takeRoundRobin(typingLists, LESSON_SIZE - matches.length - typing.length - choices.length)
     : [];
-  out.push(...mixListening([...choices], b), ...matches, ...mixListening([...typing, ...extraTyping], b));
+  // One writing exercise per new kana or kanji, after the choices and before typing (practice only: no card).
+  const writes = ctx.strokes && ctx.writing !== false
+    ? lesson.newItemIds.map((id) => ctx.getItem(id)).filter((i): i is Item => !!i).map((i) => b.writeExercise(i)).filter((e): e is Exercise => !!e)
+    : [];
+  out.push(...mixListening([...choices], b), ...matches, ...writes, ...mixListening([...typing, ...extraTyping], b));
   return out;
 }
 
@@ -357,7 +388,15 @@ export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exer
  *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const ex = buildPlainReview(card, ctx, rng);
-  return ex ? mixListening([ex], new Builder(ctx, rng))[0]! : null;
+  if (!ex) return null;
+  const b = new Builder(ctx, rng);
+  // Kana cards and kanji meaning cards from stage 2: now and then ask to write it. Keeps the card, so it counts like the question it replaces.
+  const item = ctx.getItem(card.itemId);
+  if (item && ctx.strokes && ctx.writing !== false && card.stage >= WRITE_MIN_STAGE && (item.kind === 'kana' || (item.kind === 'kanji' && card.facet === 'meaning')) && b.canWrite(item) && rng() < WRITE_RATE) {
+    const w = b.writeExercise(item, { cardId: card.id, facet: card.facet });
+    if (w) return w;
+  }
+  return mixListening([ex], b)[0]!;
 }
 
 function buildPlainReview(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
@@ -395,6 +434,11 @@ export function buildMiniLesson(item: Item, ctx: SessionContext, rng: Rng): Exer
   // keep three questions when a choice could not be built (small pool)
   const typing = b.typingVariants(item)[0]();
   if (out.length < 4 && typing && !out.some((e) => e.type === typing.type)) out.push(typing);
+  if (ctx.writing !== false) {
+    const w = b.writeExercise(item);
+    const last = out[out.length - 1];
+    if (w) out.splice(last && (last.type === 'reading' || last.type === 'meaning' || last.type === 'romaji') ? out.length - 1 : out.length, 0, w);
+  }
   return out;
 }
 
@@ -438,8 +482,20 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
   return out;
 }
 
+/** Writing game: `count` random kana and kanji, each drawn stroke by stroke. Never touches SRS; ignores the Settings toggle. */
+export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 10): Exercise[] {
+  const b = new Builder(ctx, rng);
+  const out: Exercise[] = [];
+  for (const item of shuffle(items, rng)) {
+    if (out.length >= count) break;
+    const ex = b.writeExercise(item);
+    if (ex) out.push(ex);
+  }
+  return out;
+}
+
 /** Harder practice for weak items: each item asked up to 3 ways, typing-heavy, in rounds (all items once, then again).
- *  Round 1: meaning -> written choice. Round 2: type the reading. Round 3: type the meaning. A match round sits
+ *  Round 1: meaning -> written choice. Round 2: type the reading. Round 3: write it (kana, kanji). Round 4: type the meaning. A match round sits
  *  between rounds 1 and 2. Kana: romaji -> kana choice, then romaji typing. Never touches SRS. */
 export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
   const b = new Builder(ctx, rng);
@@ -448,6 +504,7 @@ export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng):
   const rounds: (((it: Item) => Exercise | null))[] = [
     (it) => (it.kind === 'kana' ? b.romajiToKanaChoice(it) : b.reverseChoice(it) ?? b.meaningChoice(it)),
     (it) => (it.kind === 'kana' ? b.romajiTyping(it) : b.readingTyping(it) ?? b.meaningTyping(it)),
+    (it) => (ctx.writing === false ? null : b.writeExercise(it)),
     (it) => (it.kind === 'kana' ? null : facetsFor(it).includes('reading') ? b.meaningTyping(it) : null),
     // Harder kanji questions: where it shows up, its Chinese reading, and what its words mean.
     (it) => kanjiWordUse(b, ctx, it),

@@ -5,7 +5,7 @@ import { gradeMeaning, normMeaning, normReading } from './grading';
 import type { Item } from './model';
 import { makeRng } from './rng';
 import { ladder } from './srs';
-import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, buildTypingChallenge, buildWeakPractice, facetsFor, type SessionContext } from './session';
+import { buildLesson, buildLevelTest, buildMiniLesson, buildReviewExercise, buildTypingChallenge, buildWeakPractice, buildWritingChallenge, facetsFor, WRITE_RATE, type SessionContext } from './session';
 
 const kanaRows: [string, string, string[], string[]][] = [
   ['あ', 'a', [], []], ['い', 'i', [], []], ['う', 'u', [], []], ['え', 'e', [], []], ['お', 'o', [], []],
@@ -366,5 +366,58 @@ describe('listening questions', () => {
     let n = 0;
     for (let seed = 1; seed <= 30; seed++) n += listens(buildWeakPractice(words.slice(0, 6).map((w) => byId.get(w.id)!), on, makeRng(seed))).length;
     expect(n).toBeGreaterThan(0);
+  });
+});
+
+describe('writing questions', () => {
+  const withStrokes: SessionContext = { ...ctx, strokes: (it) => (it.kind === 'word' ? undefined : ['M10,10 L90,10']) };
+  const writes = (exs: Exercise[]) => exs.filter((e): e is Extract<Exercise, { type: 'write' }> => e.type === 'write');
+
+  it('are not built without stroke data, or when switched off', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(writes(buildLesson(lesson('kana', ['kana:h:a', 'kana:h:i']), ctx, makeRng(seed)))).toHaveLength(0);
+      expect(writes(buildLesson(lesson('kana', ['kana:h:a', 'kana:h:i']), { ...withStrokes, writing: false }, makeRng(seed)))).toHaveLength(0);
+      expect(buildReviewExercise(ladder.introduce('kana:h:a', 'recognize', 0, 2), { ...withStrokes, writing: false }, makeRng(seed))?.type).toBe('romaji');
+    }
+  });
+
+  it('lesson: one per new kana or kanji, practice only, before typing, never showing the character', () => {
+    const exs = buildLesson(lesson('kanji', ['kanji:日', 'kanji:月', 'kanji:火']), withStrokes, makeRng(5));
+    const w = writes(exs);
+    expect(w.map((e) => e.char).sort()).toEqual(['日', '月', '火'].sort());
+    expect(w.every((e) => e.cardId === null && e.facet === null && !e.prompt.text.includes(e.char))).toBe(true);
+    const lastWrite = exs.lastIndexOf(w[w.length - 1]!);
+    expect(exs.slice(0, lastWrite).some((e) => e.type === 'reading' || e.type === 'meaning')).toBe(false);
+    expect(w[0]!.reading).toBeTruthy();
+    const k = writes(buildLesson(lesson('kana', ['kana:h:shi']), withStrokes, makeRng(5)))[0]!;
+    expect(k.prompt).toMatchObject({ text: 'shi', lang: 'romaji', hint: 'hiragana' });
+  });
+
+  it('review: kana and kanji meaning cards from stage 2 swap in at about WRITE_RATE, keeping the card', () => {
+    const count = (id: string, facet: 'recognize' | 'meaning' | 'reading', stage: 0 | 1 | 2 | 3 | 4) => {
+      let n = 0;
+      for (let seed = 1; seed <= 400; seed++) {
+        const c = ladder.introduce(id, facet, 0, stage);
+        const ex = buildReviewExercise(c, withStrokes, makeRng(seed));
+        if (ex?.type === 'write') { n++; expect(ex.cardId).toBe(c.id); expect(ex.facet).toBe(facet); }
+      }
+      return n / 400;
+    };
+    expect(count('kana:h:a', 'recognize', 2)).toBeGreaterThan(WRITE_RATE - 0.08);
+    expect(count('kana:h:a', 'recognize', 2)).toBeLessThan(WRITE_RATE + 0.08);
+    expect(count('kanji:日', 'meaning', 3)).toBeGreaterThan(0.1);
+    expect(count('kana:h:a', 'recognize', 1)).toBe(0);
+    expect(count('kanji:日', 'reading', 3)).toBe(0);
+    expect(count('word:2', 'meaning', 3)).toBe(0);
+  });
+
+  it('weak practice and the game include kana and kanji, never words', () => {
+    const weak = buildWeakPractice([byId.get('kana:h:a')!, byId.get('kanji:日')!, byId.get('word:2')!], withStrokes, makeRng(2));
+    expect(writes(weak).map((e) => e.char).sort()).toEqual(['あ', '日'].sort());
+    const game = buildWritingChallenge(items, withStrokes, makeRng(2), 10);
+    expect(game).toHaveLength(10);
+    expect(game.every((e) => e.type === 'write')).toBe(true);
+    expect(buildWritingChallenge(items, ctx, makeRng(2))).toEqual([]);
+    expect(writes(buildWritingChallenge(items, { ...withStrokes, writing: false }, makeRng(2)))).toHaveLength(10);
   });
 });
