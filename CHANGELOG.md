@@ -8,9 +8,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [0.3.0] - 2026-12-20
 
+Key changes: draw kana and kanji in stroke order (#70), every session ends with a clear next step (#71, #72), and
+words and kana now leave Weakest items once you know them (#67-#69).
+
 ### Added
 - Writing questions. Draw a kana or kanji stroke by stroke with your finger or mouse, and each stroke is checked for
-  order, direction and shape against KanjiVG. A good stroke snaps into the neat version, a bad one fades out, and after
+  order, direction and shape against KanjiVG (#70). A good stroke snaps into the neat version, a bad one fades out, and after
   two misses the stroke is shown as a hint to trace. "Show me" reveals the next stroke. They appear once per new kana
   or kanji in lessons, now and then in reviews (kana and kanji meaning cards from stage 2), and in weak-item practice.
 - Writing game under Games: ten kana or kanji from your learned items, or all N5 or N4 kanji. It never changes your
@@ -24,7 +27,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Every session ends with the real next step: finishing a lesson offers "Review N due" if reviews are due, otherwise
   the next lesson (never the one you just finished). "Back to Learn" is now a quiet link instead of a second button.
   Finished reviews offer the next lesson too, and the Review tab and Home no longer show a disabled "All caught up" or
-  "Nothing due" button; they show a short note and the next lesson instead.
+  "Nothing due" button; they show a short note and the next lesson instead (#71). Choice questions keep the
+  pick-then-Check flow (#72).
 
 ### Fixed
 - Words and kana in "Weakest items" can be rated again, so they leave the list. Since 0.2.2 only kanji showed the
