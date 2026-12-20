@@ -1,6 +1,7 @@
 // Fixed 5-stage ladder behind a Scheduler interface (FSRS can replace it later).
 import type { Card, Facet, Stage } from './model';
 import type { Rng } from './rng';
+import { POINTS, gainReview, levelFloor, losePoints, pointsOf } from './points';
 import { SRS } from './srs.config';
 import { DAY_MS, dueCutoff, startOfNextStudyDay, startOfStudyDay } from './time';
 
@@ -8,7 +9,7 @@ export interface Scheduler {
   /** New card for an item facet, at `stage` (default 1), due at the start of the next study day (stage 0: due now). */
   introduce(itemId: string, facet: Facet, now: number, stage?: Stage): Card;
   /** Apply a first-in-session answer. Right: stage+1 (max 4), due = startOfStudyDay(now) + interval (+jitter).
-   *  Wrong: drop per SRS.drop, min 1, lapses+1, due = start of next study day. Updates counters, lastSeenAt, updatedAt. */
+   *  Wrong: lose skill points (domain/points.ts, level shield), min stage 1, lapses+1, due = start of next study day. Updates counters, lastSeenAt, updatedAt. */
   answer(card: Card, correct: boolean, now: number, rng?: Rng): Card;
   /** Raise a card to at least `stage` (used by placement, "Got it", lesson completion). Never lowers. */
   raiseTo(card: Card, stage: Stage, now: number): Card;
@@ -27,6 +28,7 @@ export const ladder: Scheduler = {
       itemId,
       facet,
       stage,
+      points: levelFloor(stage),
       dueAt: dueFor(stage, now),
       lapses: 0,
       correct: 0,
@@ -38,39 +40,46 @@ export const ladder: Scheduler = {
   },
   answer(card, correct, now, rng) {
     if (correct) {
-      const stage = Math.min(4, card.stage + 1) as Stage;
-      const days = SRS.intervalDays[stage];
+      const g = gainReview(card);
+      const days = SRS.intervalDays[g.stage];
       let interval = days * DAY_MS;
       if (rng && days >= SRS.jitterFromDays) interval = Math.round(interval * (1 + (rng() * 2 - 1) * SRS.jitter));
-      return { ...card, stage, dueAt: startOfStudyDay(now) + interval, correct: card.correct + 1, lastSeenAt: now, updatedAt: now };
+      return { ...card, stage: g.stage, points: g.points, lastDelta: g.delta, lastShield: false, dueAt: startOfStudyDay(now) + interval, correct: card.correct + 1, lastSeenAt: now, updatedAt: now };
     }
-    const stage = Math.max(1, card.stage - SRS.drop[card.stage]) as Stage;
-    return { ...card, stage, dueAt: startOfNextStudyDay(now), lapses: card.lapses + 1, wrong: card.wrong + 1, lastSeenAt: now, updatedAt: now };
+    // A miss costs points, not a whole level: see losePoints (level shield). Back tomorrow either way.
+    const l = losePoints(card, POINTS.miss);
+    return { ...card, stage: Math.max(1, l.stage) as Stage, points: l.points, lastDelta: l.delta, lastShield: l.shield, dueAt: startOfNextStudyDay(now), lapses: card.lapses + 1, wrong: card.wrong + 1, lastSeenAt: now, updatedAt: now };
   },
   raiseTo(card, stage, now) {
     if (card.stage >= stage) return card;
-    return { ...card, stage, dueAt: startOfStudyDay(now) + SRS.intervalDays[stage] * DAY_MS, updatedAt: now };
+    return { ...card, stage, points: Math.max(pointsOf(card), levelFloor(stage)), dueAt: startOfStudyDay(now) + SRS.intervalDays[stage] * DAY_MS, updatedAt: now };
   },
 };
 
 /** Apply a self rating (1 Forgot .. 5 Mastered) on top of an already-recorded answer. 3 (Okay) changes nothing.
- *  Gentle by design: Forgot moves one step down (due now), Hard keeps the level and brings it back tomorrow.
+ *  Gentle by design: Forgot takes 50 skill points (with the level shield, due now), Hard keeps the level and brings it back tomorrow.
  *  `missedFrom` = the stage the card had before a miss just recorded in this review (the card passed in is after the miss):
  *  then Forgot/Hard/Okay add nothing on top of the miss, and Good/Mastered mean "it was a slip": the level before the miss
  *  comes back, but the card is still checked again tomorrow. */
-export function applyRating(card: Card, r: number, now: number, missedFrom?: Stage): Card {
+export function applyRating(card: Card, r: number, now: number, missedFrom?: Stage, missedPoints?: number): Card {
   if (missedFrom !== undefined) {
     if (r < 4) return card;
-    return { ...card, stage: Math.max(card.stage, missedFrom) as Stage, dueAt: startOfNextStudyDay(now), updatedAt: now };
+    const stage = Math.max(card.stage, missedFrom) as Stage;
+    const before = pointsOf(card);
+    const points = Math.max(before, missedPoints ?? levelFloor(stage), levelFloor(stage));
+    return { ...card, stage, points, lastDelta: points - before, lastShield: false, dueAt: startOfNextStudyDay(now), updatedAt: now };
   }
   switch (r) {
-    case 1: return { ...card, stage: Math.max(1, card.stage - 1) as Stage, dueAt: now, lapses: card.lapses + 1, updatedAt: now };
+    case 1: {
+      const l = losePoints(card, POINTS.forgot);
+      return { ...card, stage: Math.max(1, l.stage) as Stage, points: l.points, lastDelta: l.delta, lastShield: l.shield, dueAt: now, lapses: card.lapses + 1, updatedAt: now };
+    }
     case 2: return { ...card, dueAt: Math.min(card.dueAt, startOfNextStudyDay(now)), updatedAt: now };
     case 4: {
       const days = Math.max(1, Math.round(SRS.intervalDays[card.stage] * 1.5));
       return { ...card, dueAt: startOfStudyDay(now) + days * DAY_MS, updatedAt: now };
     }
-    case 5: return { ...card, stage: 4, dueAt: startOfStudyDay(now) + SRS.intervalDays[4] * DAY_MS, updatedAt: now };
+    case 5: return { ...card, stage: 4, points: Math.max(pointsOf(card), levelFloor(4)), dueAt: startOfStudyDay(now) + SRS.intervalDays[4] * DAY_MS, updatedAt: now };
     default: return card;
   }
 }

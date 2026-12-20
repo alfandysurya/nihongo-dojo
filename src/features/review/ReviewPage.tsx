@@ -6,7 +6,7 @@ import { makeRng } from '../../domain/rng';
 import { buildReviewExercise, buildWeakPractice } from '../../domain/session';
 import { orderDue } from '../../domain/srs';
 import { SRS } from '../../domain/srs.config';
-import { checkAchievements, recordReview } from '../../data/repo';
+import { checkAchievements, logPracticeAnswer, recordReview } from '../../data/repo';
 import { markGotIt } from '../../app/gotIt';
 import { useBank, useCardMap, useDueCards } from '../../data/queries';
 import { Button } from '../../ui/Button';
@@ -68,6 +68,7 @@ export default function ReviewPage() {
     (ex: Exercise, r: ExerciseResult, ms: number) => {
       if (picked) {
         practised.current.set(ex.itemId, (practised.current.get(ex.itemId) ?? true) && r.correct);
+        logPracticeAnswer(ex, r, ms);
         return;
       }
       const card = ex.cardId ? round?.cards.get(ex.cardId) : undefined;
@@ -122,7 +123,7 @@ export default function ReviewPage() {
         onQuit={() => { practised.current.clear(); navigate('/'); }}
         headerRight="Weak items"
         retypeWrong
-        summaryNote="Items you got right every time leave Weakest items. Practice doesn't change your review schedule."
+        summaryNote="Items you got right every time leave Weakest items. Right answers add a few skill points; practice doesn't change your review schedule."
         continueLabel="Practise again"
         onContinue={() => {
           practised.current.clear();

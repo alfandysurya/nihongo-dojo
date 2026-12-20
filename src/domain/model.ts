@@ -18,6 +18,14 @@ export interface Card {
   lastSeenAt: number | null;
   orphaned: boolean;
   schedulerState?: unknown; // FSRS later
+  /** Skill points 0..400, 100 per level from Learning (see domain/points.ts). Absent on old cards: derived from stage. */
+  points?: number;
+  /** Net points change of the latest answer or rating, and whether the level shield caught a miss. */
+  lastDelta?: number;
+  lastShield?: boolean;
+  /** Points from answers outside reviews today (capped per day): the study date and the total. */
+  extraDate?: string;
+  extraToday?: number;
   updatedAt: number;
 }
 
@@ -52,6 +60,10 @@ export interface AnswerRow {
   given: string;
   expected: string;
   ms: number;
+  /** Skill points this answer added or took away, where it happened, and whether the level shield caught it. */
+  delta?: number;
+  src?: 'review' | 'lesson' | 'practice';
+  shield?: boolean;
   updatedAt: number;
 }
 

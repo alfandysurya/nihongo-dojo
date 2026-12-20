@@ -30,6 +30,7 @@ const BankForm = lazy(() => import('./features/bank/BankForm'));
 const BankImport = lazy(() => import('./features/bank/BankImport'));
 const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
 const AchievementsPage = lazy(() => import('./features/achievements/AchievementsPage'));
+const GuidePage = lazy(() => import('./features/guide/GuidePage'));
 
 export function App() {
   return (
@@ -67,6 +68,7 @@ export function App() {
             <Route path="/bank/:id" element={<BankForm />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/achievements" element={<AchievementsPage />} />
+            <Route path="/guide" element={<GuidePage />} />
           </Route>
         </Routes>
       </Suspense>

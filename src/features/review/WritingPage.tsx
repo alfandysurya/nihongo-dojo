@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { logPracticeAnswer } from '../../data/repo';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise, WriteMode } from '../../domain/exercise';
 import type { Item } from '../../domain/model';
@@ -122,10 +123,11 @@ export default function WritingPage() {
       key={roundNo}
       exercises={round}
       env={env}
+      onAnswer={logPracticeAnswer}
       onFinish={() => ({ title: 'Writing done!' })}
       onQuit={() => goBack(navigate)}
       headerRight={<span className="max-md:hidden">{single ? single : DECKS.find((d) => d.id === deck)!.label}</span>}
-      summaryNote="Writing practice does not change your review schedule."
+      summaryNote="Right answers add a few skill points. Writing practice does not change your review schedule."
       continueLabel="Write more"
       onContinue={() => {
         setRound(null);

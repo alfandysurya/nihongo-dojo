@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { namePref } from '../../app/profile';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
 import { useState } from 'react';
@@ -186,6 +187,12 @@ export default function SettingsPage() {
             {settings.examDate && <Button variant="outline" onClick={() => saveSettings({ examDate: null })}>Clear</Button>}
           </div>
         </label>
+      </Card>
+
+      <Card>
+        <H>How progress works</H>
+        <p className="mb-2 text-sm text-muted">Skill points, levels, XP, streak and the rank that is coming.</p>
+        <Link to="/guide" className="inline-flex min-h-11 items-center rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Open the guide</Link>
       </Card>
 
       <Appearance />

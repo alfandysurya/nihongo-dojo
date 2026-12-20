@@ -6,6 +6,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- Skill points: each skill of an item (Meaning, Reading, Writing) has a 0-400 points bar, 100 per level. A right review answer adds 100
+  (one level, same pace as before), a miss takes 30 (Forgot: 50). The level shield stops a miss at the bottom of the level, so only a
+  second miss in a row drops it. Right answers in lessons, practice and games add 10, up to 30 a day per skill, without moving the level.
+- The answer dots on kanji, kana and word pages are now a points bar with the latest change (+100, -30 or Shielded). Hover or tap it
+  for the last answers with date, where (review, lesson, practice) and the points each one moved.
+- "How progress works" guide (Settings > Open the guide) for skill points, XP and streak, and the coming belt rank.
+
 ### Changed
 - Progress is gentler on mistakes: a miss in a review moves a skill one step down (Mastered becomes Strong, not Familiar) and brings it
   back tomorrow. Rating Forgot right after a miss no longer drops it again. Rating Good or Mastered right after a miss counts it as a slip:
