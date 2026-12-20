@@ -7,6 +7,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- New kanji in lessons have a "See details" button that opens the full kanji page over the lesson; Back returns to the same card.
 - Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone
   screen. Going Back returns to the chart where you left it; the hiragana/katakana twin is a link too.
 - The kana chart popup now shows the stroke order (animated, with numbers) and an "Easy to mix up" section: tap a look-alike to jump

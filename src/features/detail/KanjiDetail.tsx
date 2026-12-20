@@ -18,6 +18,7 @@ import { KanjiSentences } from '../../ui/KanjiSentences';
 import { RatingButtons } from '../../ui/RatingButtons';
 import { StoryText, useKanjiStudy } from '../../ui/KanjiStory';
 import { setOwnStory, useOwnStories } from '../../app/kanjiStory';
+import { StayHere, StayLink } from '../../ui/StayLink';
 
 const block = 'min-w-0 space-y-2 rounded-2xl border-2 border-border bg-surface p-3';
 const h2 = 'text-center text-sm font-extrabold';
@@ -85,8 +86,12 @@ function Readings({ list, quiz }: { list: string[]; quiz: string[] }) {
   );
 }
 
-export default function KanjiDetail() {
-  const { char = '' } = useParams();
+/** The kanji page. With `char` + `onClose` it is shown as a panel over a lesson: Back closes it, and links that would
+ *  leave the lesson (quiz, writing, other pages) are left out or shown as plain text. */
+export default function KanjiDetail(props: { char?: string; onClose?: () => void } = {}) {
+  const params = useParams();
+  const char = props.char ?? params.char ?? '';
+  const inLesson = !!props.onClose;
   const navigate = useNavigate();
   const content = useContent();
   const cardMap = useCardMap();
@@ -97,7 +102,7 @@ export default function KanjiDetail() {
   const study = useKanjiStudy(char);
 
   const back = (
-    <button type="button" onClick={() => goBack(navigate, '/learn')} className="flex min-h-11 w-fit items-center gap-1 rounded-xl border-2 border-b-4 border-border px-3 py-1 text-sm font-extrabold text-text hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
+    <button type="button" onClick={() => (props.onClose ? props.onClose() : goBack(navigate, '/learn'))} className="flex min-h-11 w-fit items-center gap-1 rounded-xl border-2 border-b-4 border-border px-3 py-1 text-sm font-extrabold text-text hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
       <span aria-hidden>‹</span> Back
     </button>
   );
@@ -116,6 +121,7 @@ export default function KanjiDetail() {
   };
 
   return (
+    <StayHere.Provider value={inLesson}>
     <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-3xl lg:py-8">
       {back}
       <div className="space-y-3 text-center">
@@ -131,8 +137,8 @@ export default function KanjiDetail() {
         <p className="text-sm font-bold text-muted">{k.strokes} strokes</p>
         <p className="text-xs font-bold text-muted">{k.level.toUpperCase()}{k.freq ? ` · frequency rank ${k.freq}` : ''}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="flex min-h-11 items-center rounded-xl border-2 border-b-4 border-blue-dark bg-blue px-4 py-2 text-sm font-extrabold text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">Quiz me on this card</Link>
-          <Link to={`/writing?c=${encodeURIComponent(k.char)}`} className={chip}>Practice writing</Link>
+          {inLesson ? null : <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="flex min-h-11 items-center rounded-xl border-2 border-b-4 border-blue-dark bg-blue px-4 py-2 text-sm font-extrabold text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">Quiz me on this card</Link>}
+          {inLesson ? null : <Link to={`/writing?c=${encodeURIComponent(k.char)}`} className={chip}>Practice writing</Link>}
           <button type="button" disabled={added} onClick={addToBank} className={`${chip} disabled:opacity-60`}>{added ? 'Added to My bank' : 'Add to My bank'}</button>
         </div>
       </div>
@@ -176,14 +182,14 @@ export default function KanjiDetail() {
           <ul className="space-y-2">
             {words.map((w) => (
               <li key={w.id}>
-                <Link to={`/word/${encodeURIComponent(w.id)}`} className="flex items-center gap-3 rounded-xl border-2 border-b-4 border-border px-3 py-2 transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">
+                <StayLink to={`/word/${encodeURIComponent(w.id)}`} plainClassName="flex items-center gap-3 rounded-xl border-2 border-border px-3 py-2" className="flex items-center gap-3 rounded-xl border-2 border-b-4 border-border px-3 py-2 transition hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">
                   <span lang="ja" className="shrink-0 whitespace-nowrap text-2xl font-bold">{w.written}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-muted"><span lang="ja">{w.reading}</span> · {romaji(w.reading)}</span>
                     <span className="block truncate text-sm font-bold">{w.meaning}</span>
                   </span>
-                  <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
-                </Link>
+                  {inLesson ? null : <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>}
+                </StayLink>
               </li>
             ))}
           </ul>
@@ -205,5 +211,6 @@ export default function KanjiDetail() {
 
       <p className="text-center text-[11px] text-muted">Strokes and parts: KanjiVG (CC BY-SA 3.0). Keyword: James W. Heisig, Remembering the Kanji. Stories written for Nihongo Dojo.</p>
     </div>
+    </StayHere.Provider>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { KanjiPartNode, KanjiStudy } from '../content/load';
 import { useContent } from '../content/load';
 import { StrokeOrder } from './StrokeOrder';
+import { useStayHere } from './StayLink';
 
 const PALETTE = ['#e5484d', '#1c8ff0', '#2fa84f', '#f08c00', '#a855f7', '#0ea5a5'];
 
@@ -23,6 +24,7 @@ function layerNodes(root: KanjiPartNode, d: number): KanjiPartNode[] {
 /** "Layer by layer" view of a kanji: each layer colours the parts at that depth; plus stroke-order animation. */
 export function KanjiStructure({ char, study }: { char: string; study: KanjiStudy }) {
   const content = useContent();
+  const stay = useStayHere();
   const maxLayer = useMemo(() => depthOf(study.tree), [study]);
   const [layer, setLayer] = useState(0);
   const n = study.strokes.length;
@@ -67,7 +69,7 @@ export function KanjiStructure({ char, study }: { char: string; study: KanjiStud
             const style = { borderColor: color, backgroundColor: `${color}22` };
             return (
               <li key={i}>
-                {app ? <Link to={`/kanji/${encodeURIComponent(nd.e!)}`} className={`${cls} border-b-4`} style={style}>{body}</Link> : <div className={cls} style={style}>{body}</div>}
+                {app && !stay ? <Link to={`/kanji/${encodeURIComponent(nd.e!)}`} className={`${cls} border-b-4`} style={style}>{body}</Link> : <div className={cls} style={style}>{body}</div>}
               </li>
             );
           })}

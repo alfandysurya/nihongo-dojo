@@ -1,4 +1,28 @@
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
+
+import { createPortal } from 'react-dom';
+
+const KanjiDetail = lazy(() => import('../../detail/KanjiDetail'));
+
+/** The full kanji page as a panel over the lesson, so you can read everything and come back to the same card. */
+function KanjiDetailsPanel({ char, onClose }: { char: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  // Portal: the question slides in with a transform, which would trap a fixed panel inside the card.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={`${char} details`} className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-surface pb-[env(safe-area-inset-bottom)]">
+      <Suspense fallback={<p className="p-4 font-bold text-muted">Loading…</p>}>
+        <KanjiDetail char={char} onClose={onClose} />
+      </Suspense>
+    </div>,
+    document.body,
+  );
+}
 import { useRating } from '../../../app/rating';
 import { LEVELS, RatingButtons } from '../../../ui/RatingButtons';
 import type { Exercise } from '../../../domain/exercise';
@@ -152,6 +176,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   const item = env.getItem(exercise.itemId);
   const say = spokenReading(item);
   const study = useKanjiStudy(item?.kind === 'kanji' ? item.data.char : '');
+  const [details, setDetails] = useState(false);
   useEffect(() => { if (say) autoSpeak(say, 150); }, [say]);
   if (!item) return <p className="p-4 text-muted">Item not found.</p>;
 
@@ -204,6 +229,11 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
           </div>
         ) : null}
         <KanjiSentences char={k.char} wordIds={k.wordIds} max={1} compact />
+        <button type="button" onClick={() => setDetails(true)}
+          className="flex min-h-11 items-center rounded-xl border-2 border-b-4 border-border bg-surface px-4 py-2 text-sm font-extrabold text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">
+          See details
+        </button>
+        {details ? <KanjiDetailsPanel char={k.char} onClose={() => setDetails(false)} /> : null}
       </>
     );
   } else {

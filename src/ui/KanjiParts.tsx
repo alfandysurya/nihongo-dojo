@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { StayLink } from './StayLink';
 import { loadKanjiParts, type KanjiParts as Parts } from '../content/load';
 import { romaji } from '../domain/romaji';
 
@@ -67,7 +67,7 @@ export function KanjiPartsSection({ char }: { char: string }) {
                 const cls = 'flex min-h-11 min-w-16 flex-col items-center rounded-xl border-2 border-border px-3 py-1';
                 return (
                   <li key={f.c}>
-                    {f.app ? <Link to={`/kanji/${encodeURIComponent(f.c)}`} className={`${cls} border-b-4 hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue`}>{body}</Link> : <div className={cls}>{body}</div>}
+                    {f.app ? <StayLink to={`/kanji/${encodeURIComponent(f.c)}`} className={`${cls} border-b-4 hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue`} plainClassName={cls}>{body}</StayLink> : <div className={cls}>{body}</div>}
                   </li>
                 );
               })}
