@@ -28,11 +28,11 @@ function dayWord(t: number, now: number): string {
   return new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-const HISTORY = 10;
+const HISTORY = 6;
 const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 /** The last answers for one skill as small dots, oldest on the left: green = right, red = missed.
- *  Hover (desktop) or tap (phone) a dot for a small popup over it: right or missed, the date, and for a miss what you
+ *  Hover (desktop) or tap (phone) a dot for a small popup below it: right or missed, the date, and for a miss what you
  *  answered. Tapping anywhere else closes it. The popup is nudged sideways to stay on screen. */
 function AnswerDots({ list }: { list: AnswerRow[] }) {
   const [sel, setSel] = useState<string | null>(null);
@@ -72,7 +72,7 @@ function AnswerDots({ list }: { list: AnswerRow[] }) {
             <span className={`h-2 w-2 rounded-full ${x.correct ? 'bg-primary' : 'bg-danger'} ${sel === x.id ? 'scale-150' : ''} transition-transform`} />
           </button>
           {sel === x.id ? (
-            <span ref={tip} role="tooltip" style={{ translate: '-50% 0' }} className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-max max-w-[13rem] rounded-xl border border-border bg-surface px-2.5 py-1.5 text-left text-[11px] leading-snug shadow-lg">
+            <span ref={tip} role="tooltip" style={{ translate: '-50% 0' }} className="pointer-events-none absolute top-full left-1/2 z-30 mt-1 w-max max-w-[13rem] rounded-xl border border-border bg-surface px-2.5 py-1.5 text-left text-[11px] leading-snug shadow-lg">
               <b className={x.correct ? 'text-primary-dark' : 'text-danger-dark'}>{x.correct ? 'Right' : 'Missed'}</b>
               <span className="text-muted"> · {shortDate(x.at)}</span>
               {!x.correct && x.given ? <span className="block">You: <span lang="ja">{x.given}</span><br />Answer: <span lang="ja">{x.expected}</span></span> : null}
