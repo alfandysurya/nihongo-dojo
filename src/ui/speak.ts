@@ -27,7 +27,10 @@ export function canListen(): boolean {
 export function speak(text: string, rate = 0.85): void {
   if (!canSpeak() || !text) return;
   const s = window.speechSynthesis;
-  s.cancel();
+  // Safari can be left paused after the app was in the background, and then says nothing at all.
+  if (s.paused) s.resume();
+  // Only cancel when something is playing: cancel() right before speak() can make Safari drop the new utterance.
+  if (s.speaking || s.pending) s.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[.\-～〜]/g, ''));
   u.lang = 'ja-JP';
   u.rate = rate;
@@ -61,16 +64,18 @@ export function spokenReading(item: Item | undefined): string {
   return r.replace(/[.-]/g, '');
 }
 
-/** iPhone Safari only allows speech after a tap: say nothing, silently, on the first touch. */
+/** iPhone Safari only allows speech after a real tap (touchend or click: pointerdown/touchstart do not count), and
+ *  auto-play (lesson words, said 350 ms after an answer) is outside the tap. Say nothing, silently, on the first tap. */
 export function initSpeech(): void {
   if (!canSpeak()) return;
+  const events = ['touchend', 'click', 'keydown'] as const;
   const unlock = () => {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
     window.speechSynthesis.speak(u);
     jaVoice();
-    window.removeEventListener('pointerdown', unlock);
+    for (const ev of events) window.removeEventListener(ev, unlock, { capture: true });
   };
-  window.addEventListener('pointerdown', unlock, { passive: true });
+  for (const ev of events) window.addEventListener(ev, unlock, { capture: true, passive: true });
   window.speechSynthesis.addEventListener?.('voiceschanged', () => { voice = undefined; });
 }

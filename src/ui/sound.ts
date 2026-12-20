@@ -25,14 +25,38 @@ function audio(): AudioContext | null {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   ctx ??= new AC();
-  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
+  // iPhone also uses "interrupted" (after the app was in the background, a call, Siri): resume from anything but running.
+  if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
   return ctx;
 }
 
-/** iPhone Safari only starts audio from a tap: unlock on the first touch anywhere. */
+/** iPhone: with the ring/silent switch on silent, Web Audio is muted unless the page says it plays media (iOS 17+). */
+function usePlaybackSession(): void {
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  try { if (nav.audioSession) nav.audioSession.type = 'playback'; } catch { /* older Safari */ }
+}
+
+/** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown), and stops it
+ *  again when the app goes to the background. So: on every tap, if audio is not running, start it and play one
+ *  silent sample, which is what makes iOS actually open the output. */
 export function initSound(): void {
-  const unlock = () => { audio(); window.removeEventListener('pointerdown', unlock); };
-  window.addEventListener('pointerdown', unlock, { passive: true });
+  if (typeof window === 'undefined') return;
+  usePlaybackSession();
+  const unlock = () => {
+    if (!soundOn() || ctx?.state === 'running') return;
+    const ac = audio();
+    if (!ac) return;
+    try {
+      const src = ac.createBufferSource();
+      src.buffer = ac.createBuffer(1, 1, 22050);
+      src.connect(ac.destination);
+      src.start(0);
+    } catch { /* ignore */ }
+  };
+  for (const ev of ['touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  });
 }
 
 /** One soft bell-like note: a sine with a quiet octave on top and a fast attack, smooth decay. */

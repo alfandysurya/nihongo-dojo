@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
+  first real tap (iOS ignores the touch-down we listened for), and come back after the app was in the background.
+  Spoken words no longer get dropped when Safari was left paused.
+
 ### Added
 - New kanji in lessons have a "See details" button that opens the full kanji page over the lesson; Back returns to the same card.
 - Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone
