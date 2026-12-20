@@ -8,7 +8,9 @@ import { saveBankItem } from '../../data/repo';
 import { Button } from '../../ui/Button';
 import { goBack } from '../../ui/goBack';
 import { StrokeOrder } from '../../ui/StrokeOrder';
-import { StageChip } from '../../ui/StageChip';
+import { FacetProgress } from '../../ui/FacetProgress';
+import { kanjiMastery } from '../../domain/mastery';
+import { writingPref } from '../../app/writingPref';
 import { ItemEditor } from './ItemEditor';
 import { KanjiPartsSection } from '../../ui/KanjiParts';
 import { useOverride } from './useOverride';
@@ -95,6 +97,7 @@ export default function KanjiDetail(props: { char?: string; onClose?: () => void
   const navigate = useNavigate();
   const content = useContent();
   const cardMap = useCardMap();
+  const writing = writingPref.use();
   const resolve = useItemResolver();
   const id = `kanji:${char}`;
   const override = useOverride(id);
@@ -198,11 +201,14 @@ export default function KanjiDetail(props: { char?: string; onClose?: () => void
 
       <section className={block} aria-label="Your progress">
         <h2 className={h2}>Your progress</h2>
-        <div className="flex justify-center gap-4">
-          {(['meaning', 'reading'] as const).map((f) => (
-            <div key={f} className="flex items-center gap-2"><span className="text-sm font-bold capitalize">{f}</span><StageChip stage={cardMap?.get(`${id}#${f}`)?.stage} /></div>
-          ))}
-        </div>
+        <FacetProgress
+          facets={[
+            { label: 'Meaning', stage: cardMap?.get(`${id}#meaning`)?.stage },
+            { label: 'Reading', stage: cardMap?.get(`${id}#reading`)?.stage },
+            { label: 'Writing', stage: cardMap?.get(`${id}#write`)?.stage, off: !writing },
+          ]}
+          overall={kanjiMastery((cid) => cardMap?.get(cid), id, writing && !!study?.strokes?.length)}
+        />
         <h3 className="pt-1 text-center text-xs font-extrabold text-muted">How well do you know it?</h3>
         <RatingButtons itemId={id} />
       </section>

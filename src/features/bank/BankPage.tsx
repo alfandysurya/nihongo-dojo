@@ -5,6 +5,8 @@ import { useContent } from '../../content/load';
 import { exportBankCsv } from '../../data/bankio';
 import { useBank, useCards } from '../../data/queries';
 import type { BankRow, Card as CardRow } from '../../domain/model';
+import { itemMasteryFromCards } from '../../domain/mastery';
+import { writingPref } from '../../app/writingPref';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { StageChip, STAGE_NAMES } from '../../ui/StageChip';
@@ -18,10 +20,10 @@ interface Learned { id: string; type: 'kana' | 'kanji' | 'word'; written: string
 
 const hasKana = (s: string) => /[\u3041-\u30ff]/.test(s);
 const romaji = (s: string) => (hasKana(s) ? toRomaji(s.replace(/[.-]/g, '')) : '');
-const stageOf = (cs: CardRow[]) => (cs.length ? Math.min(...cs.map((c) => c.stage)) : 0) as Stage;
 
 function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefined {
   const cards = useCards();
+  const writing = writingPref.use();
   return useMemo(() => {
     if (!content || !cards) return undefined;
     const byItem = new Map<string, CardRow[]>();
@@ -33,7 +35,7 @@ function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefin
     for (const [id, cs] of byItem) {
       const item = content.item(id);
       if (!item) continue;
-      const base = { id, stage: stageOf(cs), wrong: cs.reduce((n, c) => n + c.wrong, 0), seenAt: Math.max(0, ...cs.map((c) => c.lastSeenAt ?? 0)) };
+      const base = { id, stage: itemMasteryFromCards(id, cs, writing), wrong: cs.reduce((n, c) => n + c.wrong, 0), seenAt: Math.max(0, ...cs.map((c) => c.lastSeenAt ?? 0)) };
       let e: Omit<Learned, 'search'>;
       if (item.kind === 'kanji') {
         const k = item.data;
@@ -49,7 +51,7 @@ function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefin
       out.push({ ...e, search: [e.written, e.reading, roma, e.meaning].join(' ').toLowerCase() });
     }
     return out;
-  }, [content, cards]);
+  }, [content, cards, writing]);
 }
 
 export default function BankPage() {

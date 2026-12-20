@@ -5,6 +5,8 @@ import { useContent } from '../../content/load';
 import { checkStreakFreeze, saveSettings } from '../../data/repo';
 import { useActivity, useAnswers, useBank, useCards, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
+import { isServed } from '../../domain/srs';
+import { writingPref } from '../../app/writingPref';
 import { GamesSection } from '../../ui/GamesSection';
 import { homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
 import { HomeHeader, HomeLayoutEditor } from './HomeChrome';
@@ -83,7 +85,8 @@ export default function Dashboard() {
   const acc30 = useMemo(() => accuracyByFacet(answers ?? [], now, 30), [answers, now]);
   const layout = homeLayoutPref.use();
   const [editing, setEditing] = useState(false);
-  const upcoming = useMemo(() => upcomingDue(cards ?? [], startOfStudyDay(now)), [cards, now]);
+  const writing = writingPref.use();
+  const upcoming = useMemo(() => upcomingDue((cards ?? []).filter((c) => isServed(c, writing)), startOfStudyDay(now)), [cards, now, writing]);
   const bstats = useMemo(() => bankStats(bank?.length ?? 0, cards ?? [], now), [bank, cards, now]);
   const next = useMemo(() => (content && lessons ? nextLesson(content, lessons) : null), [content, lessons]);
 

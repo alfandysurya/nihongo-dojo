@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { makeRng } from '../../domain/rng';
 import { buildMiniLesson } from '../../domain/session';
 import type { Exercise } from '../../domain/exercise';
-import { ensureCards } from '../../data/repo';
+import { ensureCards, ensureWriteCards } from '../../data/repo';
 import { SessionPlayer } from './SessionPlayer';
 import { BackButton, LoadingScreen, StudyScreen } from './StudyScreen';
 import { useSessionEnv } from './useSessionEnv';
@@ -28,9 +28,12 @@ export default function MiniLessonPage() {
   }, [env, id, exercises]);
 
   const onFinish = useCallback(async () => {
-    await ensureCards([id], 1, Date.now());
+    const now = Date.now();
+    await ensureCards([id], 1, now);
+    // a writing question in the mini lesson (course kana / kanji with strokes) starts the item's write card too
+    if (exercises?.some((e) => e.type === 'write' && e.cardId)) await ensureWriteCards([id], 1, now);
     return { title: 'Added to your reviews!' };
-  }, [id]);
+  }, [id, exercises]);
 
   if (error) return <StudyScreen emoji="🤔" title="Item not found" actions={<BackButton onClick={() => navigate('/')} label="Home" />} />;
   if (!env || !exercises) return <LoadingScreen />;

@@ -4,7 +4,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useContent } from '../content/load';
 import type { ActivityRow, AnswerRow, BankRow, Card, Item, LessonRow, SettingsRow, VocabOfDayRow, AchievementRow } from '../domain/model';
 import { DEFAULT_SETTINGS } from '../domain/model';
+import { writingPref } from '../app/writingPref';
 import { dueCutoff, studyDate } from '../domain/time';
+import { isServed } from '../domain/srs';
 import { computeStreak } from '../domain/streak';
 import { levelProgress } from '../domain/xp';
 import { applyOverride, bankToItem, metDates, xpByDate } from './derive';
@@ -21,7 +23,8 @@ export function useCardMap(): Map<string, Card> | undefined {
   return useMemo(() => (cards ? new Map(cards.map((c) => [c.id, c])) : undefined), [cards]);
 }
 export function useDueCards(now: number): Card[] | undefined {
-  return useLiveQuery(() => db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned).toArray(), [now]);
+  const writing = writingPref.use();
+  return useLiveQuery(() => db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned && isServed(c, writing)).toArray(), [now, writing]);
 }
 export function useLessons(): Map<string, LessonRow> | undefined {
   const rows = useLiveQuery(() => db.lessons.toArray(), []);
@@ -46,12 +49,13 @@ export function useVocabOfDayHistory(): VocabOfDayRow[] | undefined {
 export interface Today { date: string; xp: number; goal: number; goalMet: boolean; streak: number; due: number; newToday: number }
 /** Today's totals, summed over every device's activity rows of the study date. */
 export function useToday(now: number): Today | undefined {
+  const writing = writingPref.use();
   const date = studyDate(now);
   const minute = Math.floor(now / 60_000);
   return useLiveQuery(async () => {
     const [activity, vocab, freezes, settings, due] = await Promise.all([
       db.activity.toArray(), db.vocabOfDay.toArray(), db.freezes.toArray(), db.settings.get('settings'),
-      db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned).count(),
+      db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned && isServed(c, writing)).count(),
     ]);
     const goal = (settings ?? DEFAULT_SETTINGS).goal;
     const xpMap = xpByDate(activity, vocab);
@@ -59,7 +63,7 @@ export function useToday(now: number): Today | undefined {
     const streak = computeStreak(metDates(xpMap, goal), new Set(freezes.map((f) => f.date)), date);
     const newToday = activity.filter((a) => a.date === date).reduce((s, a) => s + a.newItems, 0);
     return { date, xp, goal, goalMet: xp >= goal, streak, due, newToday };
-  }, [date, minute]);
+  }, [date, minute, writing]);
 }
 
 /** Total XP (all days) and level info. */

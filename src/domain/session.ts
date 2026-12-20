@@ -16,6 +16,14 @@ export function facetsFor(item: Item): Facet[] {
   return item.data.kanaOnly || item.data.affix ? ['meaning'] : ['meaning', 'reading'];
 }
 
+/** Can this item have a write card? Course kana (single character: combos are two) and course kanji. Never words or bank items.
+ *  Whether strokes exist is a separate check (SessionContext.strokes). */
+export function hasWriteFacet(item: Item): boolean {
+  if (item.id.startsWith('bank:')) return false;
+  if (item.kind === 'kana') return [...item.data.char].length === 1;
+  return item.kind === 'kanji';
+}
+
 export interface SessionContext {
   getItem(id: string): Item | undefined;
   /** Pool for distractors: same kind and level as the item. */
@@ -109,11 +117,6 @@ function mixListening(exs: Exercise[], b: Builder): Exercise[] {
     return (ex.type === 'choice' ? b.listenChoice(item, ref) : b.listenType(item, ref)) ?? ex;
   });
 }
-
-/** How often an eligible review question becomes a writing question (about 1 in 4). */
-export const WRITE_RATE = 1 / 4;
-/** SRS stage from which a review question can turn into a writing question. */
-export const WRITE_MIN_STAGE = 2;
 
 class Builder {
   private n = 0;
@@ -272,7 +275,7 @@ class Builder {
     if (item.kind === 'kana' && [...item.data.char].length !== 1) return false;
     return !!this.ctx.strokes?.(item)?.length;
   }
-  /** Draw the character from its sound / meaning, stroke by stroke. cardRef: the question it replaces (reviews), else practice (no card). */
+  /** Draw the character from its sound / meaning, stroke by stroke. cardRef: the write card (lessons, reviews), else practice (no card). */
   writeExercise(item: Item, cardRef: { cardId: string | null; facet: Facet | null } = { cardId: null, facet: null }, mode: WriteMode = 'stroke'): Exercise | null {
     if (!this.canWrite(item)) return null;
     const strokes = this.ctx.strokes!(item)!;
@@ -376,26 +379,32 @@ export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exer
   const extraTyping = choices.length < LESSON_SIZE - matches.length - typing.length
     ? takeRoundRobin(typingLists, LESSON_SIZE - matches.length - typing.length - choices.length)
     : [];
-  // One writing exercise per new kana or kanji, after the choices and before typing (practice only: no card).
+  // One writing exercise per new kana or kanji, after the choices and before typing. It carries the item's write card id,
+  // so finishing the lesson creates that card (completeLesson).
   const writes = ctx.strokes && ctx.writing !== false
-    ? lesson.newItemIds.map((id) => ctx.getItem(id)).filter((i): i is Item => !!i).map((i) => b.writeExercise(i)).filter((e): e is Exercise => !!e)
+    ? lesson.newItemIds.map((id) => ctx.getItem(id)).filter((i): i is Item => !!i).map((i) => b.writeExercise(i, writeRef(i))).filter((e): e is Exercise => !!e)
     : [];
   out.push(...mixListening([...choices], b), ...matches, ...writes, ...mixListening([...typing, ...extraTyping], b));
   return out;
 }
 
+/** The write card an item's writing exercise belongs to (null for items that cannot have one). */
+function writeRef(item: Item): { cardId: string | null; facet: Facet | null } {
+  return hasWriteFacet(item) ? { cardId: cardId(item.id, 'write'), facet: 'write' } : { cardId: null, facet: null };
+}
+
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
- *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2. */
+ *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2.
+ *  A write card is always a write exercise (checked at the end); null when writing is off or there are no strokes. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
+  const b = new Builder(ctx, rng);
+  if (card.facet === 'write') {
+    const item = ctx.getItem(card.itemId);
+    if (!item || !hasWriteFacet(item) || ctx.writing === false) return null;
+    return b.writeExercise(item, { cardId: card.id, facet: 'write' }, 'end');
+  }
   const ex = buildPlainReview(card, ctx, rng);
   if (!ex) return null;
-  const b = new Builder(ctx, rng);
-  // Kana cards and kanji meaning cards from stage 2: now and then ask to write it. Keeps the card, so it counts like the question it replaces.
-  const item = ctx.getItem(card.itemId);
-  if (item && ctx.strokes && ctx.writing !== false && card.stage >= WRITE_MIN_STAGE && (item.kind === 'kana' || (item.kind === 'kanji' && card.facet === 'meaning')) && b.canWrite(item) && rng() < WRITE_RATE) {
-    const w = b.writeExercise(item, { cardId: card.id, facet: card.facet }, 'end');
-    if (w) return w;
-  }
   return mixListening([ex], b)[0]!;
 }
 
@@ -435,7 +444,7 @@ export function buildMiniLesson(item: Item, ctx: SessionContext, rng: Rng): Exer
   const typing = b.typingVariants(item)[0]();
   if (out.length < 4 && typing && !out.some((e) => e.type === typing.type)) out.push(typing);
   if (ctx.writing !== false) {
-    const w = b.writeExercise(item);
+    const w = b.writeExercise(item, writeRef(item));
     const last = out[out.length - 1];
     if (w) out.splice(last && (last.type === 'reading' || last.type === 'meaning' || last.type === 'romaji') ? out.length - 1 : out.length, 0, w);
   }
