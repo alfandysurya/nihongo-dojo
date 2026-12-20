@@ -309,4 +309,13 @@ describe('ticks are judged loosely', () => {
     // Still strict on direction: the tick drawn backwards fails.
     expect(gradeWhole([u[0]!, u[1]!, [...u[2]!].reverse()], exp).correct).toBe(false);
   });
+
+  it("accepts Alfandy's と: the second stroke sweeps further right than KanjiVG draws it", () => {
+    const lerp = (pts: Pt[]) => pts.flatMap((p, i) => (i ? Array.from({ length: 6 }, (_, k) => [pts[i - 1]![0] + ((p[0] - pts[i - 1]![0]) * (k + 1)) / 6, pts[i - 1]![1] + ((p[1] - pts[i - 1]![1]) * (k + 1)) / 6] as Pt) : [p]));
+    const exp = strokesOf('と').map((d) => sampleStroke(d));
+    const u = [lerp([[27.6, 29.1], [55.8, 52.3]]), lerp([[70.9, 25.8], [55.8, 49.4], [44.9, 71.2], [42.2, 83.6], [54, 86.3], [79.4, 81.8], [105.7, 72.7]])];
+    let fit = createFit();
+    u.forEach((s, i) => { expect(matchOrder(s, exp[i]!, fit, exp.slice(i + 1)).verdict, `stroke ${i + 1}`).toBe('ok'); fit = acceptStroke(fit, s, exp[i]!); });
+    expect(gradeWhole(u, exp).correct).toBe(true);
+  });
 });

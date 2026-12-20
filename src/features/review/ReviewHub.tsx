@@ -6,10 +6,16 @@ import { DAY_MS, dueCutoff } from '../../domain/time';
 import { writingPref } from '../../app/writingPref';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
+import { ChartIcon } from '../../ui/ChartIcon';
 import { GamesSection } from '../../ui/GamesSection';
 import { WeakItemsCard } from './WeakItems';
 import { useNextStep } from '../../app/useNextStep';
 import { useStudyNow } from '../../ui/useStudyNow';
+
+const CHARTS = [
+  { to: '/kana', title: 'Kana chart', note: 'Hiragana and katakana', tint: 'bg-warning/25 text-warning-dark' },
+  { to: '/kanji-chart', title: 'Kanji chart', note: 'By level and by part', tint: 'bg-blue/15 text-blue-dark' },
+] as const;
 
 const KINDS: { prefix: string; label: string; emoji: string }[] = [
   { prefix: 'kana:', label: 'Kana', emoji: 'あ' },
@@ -70,10 +76,14 @@ export default function ReviewHub() {
       </Card>
 
       <WeakItemsCard className="anim-fade-up" />
-      <Link to="/kanji-chart" className="anim-fade-up flex items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 font-extrabold focus-visible:outline-3 focus-visible:outline-blue hover:bg-surface-2">
-        <span aria-hidden lang="ja" className="grid h-10 w-10 place-items-center rounded-xl bg-secondary/15 text-xl text-secondary-dark">字</span>
-        <span className="flex-1">Kanji chart<span className="block text-sm font-semibold text-muted">Every kanji by level and by part</span></span>
-      </Link>
+      <div className="anim-fade-up grid grid-cols-2 gap-3">
+        {CHARTS.map((c) => (
+          <Link key={c.to} to={c.to} className="flex items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 font-extrabold focus-visible:outline-3 focus-visible:outline-blue hover:bg-surface-2">
+            <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${c.tint}`}><ChartIcon className="h-6 w-6" /></span>
+            <span className="min-w-0 flex-1 leading-tight">{c.title}<span className="block text-xs font-semibold text-muted">{c.note}</span></span>
+          </Link>
+        ))}
+      </div>
       <GamesSection className="anim-fade-up" />
     </div>
   );
