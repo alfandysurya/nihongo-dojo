@@ -15,6 +15,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   you were just asked (Meaning or Reading), and it starts empty instead of showing last time's choice.
 
 ### Added
+- Settings > Credits and licenses starts with a "Made by alfandysurya" link with the GitHub logo, opening the GitHub profile.
 - "Your progress" on kanji, kana and word pages explains itself: why the overall is what it is (and which skill holds it back), plus a
   "Why these levels?" fold with what each skill tests, how many times you got it right or missed it, when it was last tested, when the next
   review is and what that review moves it to, and how levels move. The kanji page also says what each rating does.
