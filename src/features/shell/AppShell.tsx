@@ -8,6 +8,7 @@ import { useSyncStatus, type SyncStatus } from '../../data/sync';
 import { toggleTheme, useTheme } from '../../app/theme';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
 import { localPref } from '../../app/localPref';
+import { useWriteBackfill } from '../../app/useWriteBackfill';
 
 /** Wide screens: the floating menu sits on the left ('side') or is folded into a bar at the top ('top'). Per device. */
 export const navModePref = localPref<'side' | 'top'>('nd-nav', 'side', (r) => (r === 'top' ? 'top' : 'side'), (v) => v);
@@ -65,6 +66,7 @@ const SYNC: Record<SyncStatus, { color: string; label: string }> = {
 
 export function AppShell() {
   const now = useStudyNow();
+  useWriteBackfill();
   const today = useToday(now);
   const total = useTotalXp();
   const { status } = useSyncStatus();

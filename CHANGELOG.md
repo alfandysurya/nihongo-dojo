@@ -11,6 +11,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Writing: short strokes (like the last tick of か) are judged by direction, rough size and roughly where they sit, so a shorter or slightly higher tick is fine. Stroke order and direction stay strict.
 
 ### Added
+- Writing has its own progress: every kana and kanji now has a Writing card with its own stage and review schedule. Writing questions in
+  reviews come from those cards (always "check at the end"); the random swap for Reading and Meaning questions is gone. Lessons create the
+  Writing card for each new kana or kanji. Kana and kanji you already learned get a Writing card too (New, 10 a day starting today, in the
+  order you learned them) once Writing questions are on. Turning them off hides Writing cards from reviews and due counts, and keeps them.
+- "Your progress" on the kanji page shows Meaning, Reading and Writing plus an Overall level; kana pages get the same card (Reading and Writing).
+- After a Writing question the rating bar (Forgot to Mastered) rates the Writing card only; the rating on the kanji page and after other questions leaves it alone.
 - New kanji in lessons have a "See details" button that opens the full kanji page over the lesson; Back returns to the same card.
 - Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone
   screen. Going Back returns to the chart where you left it; the hiragana/katakana twin is a link too.
@@ -18,6 +24,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   to it, with a one-line tip on how to tell the two apart.
 
 ### Changed
+- The kanji and kana charts, and the Bank Learned list, colour each item by the average of its Meaning, Reading and Writing stages (kana: Reading
+  and Writing), rounded to the nearest level with halves going down, so Mastered needs all of them high. A missing Writing card counts as New. With Writing
+  questions off, only Meaning and Reading count. "Learned" counts, the dashboard coverage and the path are unchanged.
 - The lesson study cards (kanji, kana, word) now use the same look as the detail pages: centered "日 (day)" title with speaker, stroke-order box with the play button, and content in cards (Story, Readings, Words, In a sentence; kana: look-alikes and tips). The kanji title row stays pinned and carries the rating meter.
 - The kanji page has the same look as the kana page: a Back button, the kanji drawn as the big animated stroke-order box, chips for Quiz / Practice writing / Add to My bank, and each section (story, meaning, readings, built from, sound family, structure, sentences, words, progress) as its own centered card. The layer view is a smaller coloured box that only shows the layers; the emoji are gone.
 - Popups scroll inside the screen height and keep their buttons visible, even on a small phone.

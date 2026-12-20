@@ -5,7 +5,10 @@ import { useContent } from '../../content/load';
 import { useCardMap } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { KanaGrid } from '../../ui/KanaGrid';
+import { kanaMastery } from '../../domain/mastery';
+import { writingPref } from '../../app/writingPref';
 import { STAGE_NAMES, stageColor } from '../../ui/StageChip';
+import { useKanaStrokes } from './useKanaStrokes';
 
 const GROUPS: { key: KanaGroup; title: string }[] = [
   { key: 'basic', title: 'Basic' },
@@ -18,8 +21,13 @@ export default function KanaChart() {
   const cards = useCardMap();
   const [script, setScript] = useState<Script>('h');
   const navigate = useNavigate();
+  const writing = writingPref.use();
+  const strokes = useKanaStrokes();
   if (!content || !cards) return <p className="p-4 font-bold text-muted">Loading…</p>;
-  const stageOf = (id: string) => cards.get(`${id}#recognize`)?.stage;
+  // A tile's colour is the average of the kana's recognize and write stages (writing left out when it is off or the kana
+  // cannot be written: combinations, or no stroke data).
+  const writableIds = new Set(content.kana.kana.filter((k) => [...k.char].length === 1 && (!strokes || !!strokes[k.char]?.length)).map((k) => k.id));
+  const stageOf = (id: string) => kanaMastery((cid) => cards.get(cid), id, writing && writableIds.has(id));
   const all = content.kana.kana.filter((k) => k.script === script);
 
   return (

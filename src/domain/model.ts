@@ -2,7 +2,8 @@
 // Every synced row has updatedAt (ms). Soft deletes use deletedAt.
 import type { Kana, Kanji, Word } from '../content/types';
 
-export type Facet = 'recognize' | 'meaning' | 'reading';
+/** write: draw a kana or kanji from memory (its own card, so its own stage and schedule). Not a quiz facet: see facetsFor. */
+export type Facet = 'recognize' | 'meaning' | 'reading' | 'write';
 export type Stage = 0 | 1 | 2 | 3 | 4;
 
 export interface Card {

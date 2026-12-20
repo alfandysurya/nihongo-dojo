@@ -4,10 +4,10 @@ import type { ActivityRow, AnswerRow, Card, VocabOfDayRow } from '../../domain/m
 import { dayXp } from '../../domain/xp';
 import { addDays, DAY_MS, dueCutoff, isoWeek } from '../../domain/time';
 
-/** Highest stage over an item's cards. */
+/** Highest stage over an item's quiz cards (write cards do not count: "learned" means introduced). */
 export function bestStageByItem(cards: Card[]): Map<string, number> {
   const m = new Map<string, number>();
-  for (const c of cards) if (!c.orphaned && c.stage > (m.get(c.itemId) ?? -1)) m.set(c.itemId, c.stage);
+  for (const c of cards) if (!c.orphaned && c.facet !== 'write' && c.stage > (m.get(c.itemId) ?? -1)) m.set(c.itemId, c.stage);
   return m;
 }
 

@@ -10,7 +10,7 @@ const nul = <T extends z.ZodType>(t: T) => z.union([t, z.null()]);
 
 const schemas = {
   cards: z.looseObject({
-    id: str, itemId: str, facet: z.enum(['recognize', 'meaning', 'reading']), stage: z.number().int().min(0).max(4), dueAt: num,
+    id: str, itemId: str, facet: z.enum(['recognize', 'meaning', 'reading', 'write']), stage: z.number().int().min(0).max(4), dueAt: num,
     lapses: num, correct: num, wrong: num, lastSeenAt: nul(num), orphaned: z.boolean(), updatedAt: num,
   }),
   lessons: z.looseObject({ lessonId: str, completedAt: num, accuracy: num, perfect: z.boolean(), updatedAt: num }),

@@ -68,6 +68,8 @@ export function applyRating(card: Card, r: number, now: number): Card {
 }
 
 export function isDue(card: Card, now: number): boolean { return !card.orphaned && card.dueAt <= dueCutoff(now) }
+/** Is this card served in reviews and counted as due? Write cards only while writing questions are on (they stay stored). */
+export function isServed(card: Card, writing: boolean): boolean { return writing || card.facet !== 'write' }
 /** Overdue time divided by the card's current interval (higher = more urgent). */
 export function overdueRatio(card: Card, now: number): number {
   const days = SRS.intervalDays[card.stage] || 1;

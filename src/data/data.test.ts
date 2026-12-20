@@ -29,7 +29,7 @@ vi.mock('../content/load', () => ({
 }));
 
 import { db, SYNCED_TABLES } from './db';
-import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay } from './repo';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards } from './repo';
 import { studyDate } from '../domain/time';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
@@ -42,6 +42,41 @@ const NOW = new Date(2026, 11, 8, 12, 0, 0).getTime();
 const result = { accuracy: 0.8, perfect: false, combos: 1, answers: [{ cardId: 'word:1#meaning', correct: true, given: 'water', expected: 'water', ms: 900 }] };
 
 beforeEach(wipe);
+
+describe('write cards', () => {
+  const ans = (cardId: string) => ({ cardId, correct: true, given: '', expected: '', ms: 1 });
+  it('a lesson that asked the write question creates the write card at stage 1, otherwise none', async () => {
+    await completeLesson(lessonA as never, { ...result, answers: [...result.answers, ans('kanji:水#write')] }, NOW);
+    expect((await db.cards.get('kanji:水#write'))?.stage).toBe(1);
+    expect(await db.cards.get('word:1#write')).toBeUndefined();
+    expect(await db.cards.get('kanji:水#meaning')).toBeDefined();
+    await wipe();
+    await completeLesson(lessonA as never, result, NOW);
+    expect(await db.cards.get('kanji:水#write')).toBeUndefined();
+  });
+
+  it('review answers and ratings: the write rating touches only the write card, the quiz rating never touches it', async () => {
+    await completeLesson(lessonA as never, { ...result, answers: [...result.answers, ans('kanji:水#write')] }, NOW);
+    const w = (await db.cards.get('kanji:水#write'))!;
+    await recordReview(w, { cardId: w.id, correct: true, given: '', expected: '', ms: 1 }, NOW);
+    expect((await db.cards.get(w.id))?.stage).toBe(2);
+    await rateCard('kanji:水', 5, NOW, 'write');
+    expect((await db.cards.get(w.id))?.stage).toBe(4);
+    expect((await db.cards.get('kanji:水#meaning'))?.stage).toBe(1);
+    await rateCard('kanji:水', 1, NOW); // quiz scope
+    expect((await db.cards.get(w.id))?.stage).toBe(4);
+    expect((await db.cards.get('kanji:水#meaning'))?.stage).toBe(1);
+  });
+
+  it('backfill creates missing write cards once, never duplicates or overwrites', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    expect(await backfillWriteCards((id) => id.startsWith('kanji:'), NOW)).toBe(1);
+    const c = (await db.cards.get('kanji:水#write'))!;
+    expect(c).toMatchObject({ stage: 0, lastSeenAt: null });
+    expect(await backfillWriteCards((id) => id.startsWith('kanji:'), NOW + 5000)).toBe(0);
+    expect(await db.cards.get('kanji:水#write')).toEqual(c);
+  });
+});
 
 describe('repo', () => {
   it('writes rows and outbox entries, activity per device', async () => {

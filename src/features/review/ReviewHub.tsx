@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCards } from '../../data/queries';
+import { isServed } from '../../domain/srs';
 import { DAY_MS, dueCutoff } from '../../domain/time';
+import { writingPref } from '../../app/writingPref';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { GamesSection } from '../../ui/GamesSection';
@@ -21,17 +23,18 @@ export default function ReviewHub() {
   const navigate = useNavigate();
   const now = useStudyNow();
   const cards = useCards();
+  const writing = writingPref.use();
   const nextStep = useNextStep();
 
   const info = useMemo(() => {
     if (!cards) return null;
     const cut = dueCutoff(now);
-    const live = cards.filter((c) => !c.orphaned);
+    const live = cards.filter((c) => !c.orphaned && isServed(c, writing));
     const due = live.filter((c) => c.dueAt <= cut);
     const tomorrow = live.filter((c) => c.dueAt > cut && c.dueAt <= cut + DAY_MS).length;
     const byKind = KINDS.map((k) => ({ ...k, n: due.filter((c) => c.itemId.startsWith(k.prefix)).length })).filter((k) => k.n > 0);
     return { due: due.length, tomorrow, byKind, learned: live.length };
-  }, [cards, now]);
+  }, [cards, now, writing]);
 
   const due = info?.due ?? 0;
   return (
