@@ -295,7 +295,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
           <div className="mx-auto max-w-2xl space-y-3">
           {ratingItem ? (
-            <RatingButtons itemId={ratingItem} scope={ex.facet === 'write' ? 'write' : 'quiz'} />
+            <RatingButtons key={ex.key} itemId={ratingItem} scope={ex.facet === 'write' ? 'write' : 'quiz'} facet={ex.facet ?? undefined} fresh />
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (

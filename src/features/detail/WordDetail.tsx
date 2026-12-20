@@ -9,7 +9,8 @@ import { saveBankItem } from '../../data/repo';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Ruby } from '../../ui/Ruby';
-import { StageChip } from '../../ui/StageChip';
+import { FacetProgress } from '../../ui/FacetProgress';
+import type { Stage } from '../../domain/model';
 import { ItemEditor } from './ItemEditor';
 import { useOverride } from './useOverride';
 
@@ -59,11 +60,18 @@ export default function WordDetail() {
 
       <Card>
         <h2 className="mb-2 text-base font-extrabold">Your progress</h2>
-        <div className="flex gap-4">
-          {facets.map((f) => (
-            <div key={f} className="flex items-center gap-2"><span className="text-sm font-bold capitalize">{f}</span><StageChip stage={cardMap?.get(`${id}#${f}`)?.stage} /></div>
-          ))}
-        </div>
+        <FacetProgress
+          rule="lowest"
+          itemId={id}
+          facets={facets.map((f) => ({
+            label: f === 'meaning' ? 'Meaning' : 'Reading',
+            cardId: `${id}#${f}`,
+            card: cardMap?.get(`${id}#${f}`),
+            tests: f === 'meaning' ? 'see the word, give its English meaning' : 'see the word, type its reading in kana',
+            notStarted: 'Not started yet. It starts when you learn this word in a lesson.',
+          }))}
+          overall={Math.min(...facets.map((f) => cardMap?.get(`${id}#${f}`)?.stage ?? 0)) as Stage}
+        />
       </Card>
 
       {kanji.length > 0 && (
