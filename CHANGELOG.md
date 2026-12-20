@@ -6,6 +6,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- Writing: the small ° circle (ぱ, ぺ, パ…) is accepted wherever you start it and whichever way round you draw it, as long as it is a small circle in about the right place.
+
 ### Added
 - New kanji in lessons have a "See details" button that opens the full kanji page over the lesson; Back returns to the same card.
 - Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone

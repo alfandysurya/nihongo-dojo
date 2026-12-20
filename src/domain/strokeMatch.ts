@@ -128,6 +128,11 @@ function headingError(a: Pt[], b: Pt[]): number {
 
 interface Judged { ok: boolean; cost: number }
 
+/** Expected stroke that comes back to where it started and is small: a handakuten circle. */
+export function isSmallLoop(exp: Pt[], expLen = pathLength(exp)): boolean {
+  return expLen < 50 && dist(exp[0]!, exp[exp.length - 1]!) < expLen * 0.25;
+}
+
 /** How well a (resampled) user stroke fits one expected stroke after the fit. cost < 1 passes on the numeric parts. */
 function judge(u: Pt[], exp: Pt[], fit: Fit): Judged {
   const first = fit.pairs.length === 0;
@@ -135,6 +140,15 @@ function judge(u: Pt[], exp: Pt[], fit: Fit): Judged {
   const expLen = pathLength(exp);
   const userLen = pathLength(m);
   const short = expLen < SHORT;
+  // A small closed loop (the ° of ぱ, ぴ, パ): people start it anywhere and go either way, so judge its place and size only.
+  if (isSmallLoop(exp, expLen)) {
+    const closed = dist(m[0]!, m[SAMPLES - 1]!) < Math.max(userLen * 0.6, 6);
+    const ratio = userLen / expLen;
+    const place = dist(centroid(m), centroid(exp));
+    const placeMax = first ? FIRST_CENTER : PLACE_SHORT;
+    const ok = closed && ratio > 0.35 && ratio < 2.8 && place <= placeMax;
+    return { ok, cost: ok ? place / placeMax : 9 };
+  }
   // Direction.
   const dirErr = short && expLen < 15 ? 0 : headingError(m, exp);
   const maxAngle = short ? MAX_ANGLE_SHORT : MAX_ANGLE;

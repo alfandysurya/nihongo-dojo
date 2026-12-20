@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { flattenPath } from './svgPath';
-import { acceptStroke, createFit, gradeWhole, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
+import { acceptStroke, createFit, gradeWhole, isSmallLoop, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
 
 const kana = JSON.parse(readFileSync('public/content/kana-strokes.json', 'utf8')) as Record<string, string[]>;
 const kanji = JSON.parse(readFileSync('public/content/kanji-study.json', 'utf8')) as Record<string, { strokes: string[] }>;
@@ -272,5 +272,27 @@ describe('gradeWhole', () => {
     expect(e.correct).toBe(false);
     expect(e.extra).toBe(1);
     expect(gradeWhole([[[5, 5], [5.5, 5]], ...user], expOf('日'), 1).correct).toBe(true); // a tap is ignored
+  });
+});
+
+describe('handakuten circle (°)', () => {
+  it('only the ° strokes count as small loops', () => {
+    const loopChars = (all: Record<string, string[]>) => Object.entries(all).filter(([, ss]) => ss.some((d) => isSmallLoop(sampleStroke(d)))).map(([c]) => c).join('');
+    expect(loopChars(kana)).toBe('ぱぴぷぺぽパピプペポ');
+    expect(loopChars(Object.fromEntries(Object.entries(kanji).map(([c, k]) => [c, k.strokes])))).toBe('');
+  });
+  it('accepts a circle started anywhere, either way round, a little off; rejects a line there', () => {
+    for (const c of ['ぺ', 'ぱ', 'パ', 'ポ']) {
+      const exp = strokesOf(c).map((d) => sampleStroke(d));
+      const last = exp.at(-1)!;
+      const [cx, cy] = [last.reduce((a, p) => a + p[0], 0) / last.length, last.reduce((a, p) => a + p[1], 0) / last.length];
+      const circle: Pt[] = Array.from({ length: 20 }, (_, k) => { const t = Math.PI - (k / 19) * 2 * Math.PI; return [cx + 8 + 5 * Math.cos(t), cy + 2 + 5 * Math.sin(t)] as Pt; });
+      const others = strokesOf(c).slice(0, -1).map((d) => flattenPath(d, 12));
+      let fit = createFit();
+      others.forEach((u, i) => { fit = acceptStroke(fit, u, exp[i]!); });
+      expect(matchOrder(circle, last, fit).verdict, c).toBe('ok');
+      expect(gradeWhole([...others, circle], exp).correct, c).toBe(true);
+      expect(matchOrder([[cx - 6, cy], [cx + 6, cy]], last, fit).verdict, c).toBe('wrong');
+    }
   });
 });
