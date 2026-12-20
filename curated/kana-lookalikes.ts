@@ -2,7 +2,7 @@
 // Key: the two characters sorted and joined (e.g. "さち"). Checked against the KanjiVG stroke shapes.
 export const lookalikeTips: Record<string, string> = {
   // Hiragana
-  'さち': 'さ has 3 strokes and its bottom curve is a separate stroke; ち has only 2.',
+  'さち': "さ's bottom opens to the right like a c; ち's bulges out to the right like a 5.",
   'ぬめ': 'ぬ ends in a small loop at the bottom right; め ends in a plain open curve.',
   'ぬの': 'の is a single stroke with one loop; ぬ has 2 strokes and a looped tail.',
   'のめ': 'め has a short first stroke through the loop; の is one stroke with no extra line.',
@@ -18,7 +18,7 @@ export const lookalikeTips: Record<string, string> = {
   'すむ': 'む has a small dot at the upper right (3 strokes); す has 2 strokes and no dot.',
   'まも': "ま's stem ends in a loop; も's stem curls into a hook at the bottom.",
   'たな': 'た ends in a flat bottom stroke; な ends in a looping curl.',
-  'うら': "う's curve falls to the lower left; ら's curve bends round to the right.",
+  'うら': "う's second stroke starts with a flat bar; ら's starts by dropping straight down.",
   'ひび': 'び has two small dashes at the upper right; ひ has none.',
   'はば': 'ば has two small dashes at the upper right; は has none.',
   'ふぶ': 'ぶ has two small dashes at the upper right; ふ has none.',
@@ -27,13 +27,13 @@ export const lookalikeTips: Record<string, string> = {
   // Katakana
   'シツ': "シ's dots stack on the left and its long stroke rises; ツ's dots sit level and it falls.",
   'ソン': "ソ's long stroke starts at the top right and falls; ン's starts low and rises to the right.",
-  'クケ': 'ケ has 3 strokes with a flat bar on top; ク has 2.',
+  'クケ': "ケ has a straight bar with a stroke falling from it (3 strokes); ク bends down in one.",
   'クタ': 'タ has an extra short stroke inside; ク has only 2 strokes.',
   'ケタ': 'ケ has a flat bar with a stroke hanging down; タ has a long curve with a short inner stroke.',
-  'コユ': "ユ's bottom bar sticks out past the vertical line on both sides; コ's bar stops at it.",
+  'コユ': "ユ's bottom bar runs past the right side; コ's bottom is a corner that closes the box.",
   'ノメ': 'メ is two crossing strokes; ノ is a single slanting stroke.',
   'ウワ': 'ウ has a short dash on top (3 strokes); ワ has 2 strokes and no dash.',
-  'スヌ': "ヌ's 2nd stroke starts at the upper left and crosses the first; ス's tail starts mid-stroke.",
+  'スヌ': "ヌ's short stroke crosses the long one; ス's short stroke only touches it.",
   'チテ': "チ's top stroke slants over one bar; テ has two flat bars above a curved leg.",
   'マム': 'マ starts with a flat top bar; ム starts at a point at the top and runs to a flat base.',
   'ナメ': 'ナ is a flat bar crossed by one vertical stroke; メ is two diagonals crossing.',
