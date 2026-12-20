@@ -14,6 +14,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   to it, with a one-line tip on how to tell the two apart.
 
 ### Changed
+- The lesson study cards (kanji, kana, word) now use the same look as the detail pages: centered "日 (day)" title with speaker, stroke-order box with the play button, and content in cards (Story, Readings, Words, In a sentence; kana: look-alikes and tips). The kanji title row stays pinned and carries the rating meter.
 - The kanji page has the same look as the kana page: a Back button, the kanji drawn as the big animated stroke-order box, chips for Quiz / Practice writing / Add to My bank, and each section (story, meaning, readings, built from, sound family, structure, sentences, words, progress) as its own centered card. The layer view is a smaller coloured box that only shows the layers; the emoji are gone.
 - Popups scroll inside the screen height and keep their buttons visible, even on a small phone.
 - Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
