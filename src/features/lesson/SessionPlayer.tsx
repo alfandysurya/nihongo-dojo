@@ -95,7 +95,6 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const answers = useRef<AnswerInput[]>([]);
   const softUsed = useRef(false);
   const startedAt = useRef(Date.now());
-  const rateTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const phaseRef = useRef<Phase>('question');
   phaseRef.current = phase;
 
@@ -118,7 +117,6 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
 
   const next = useCallback(() => {
     stopSpeaking();
-    clearTimeout(rateTimer.current);
     if (index + 1 < queue.length) {
       setIndex(index + 1);
       setPhase('question');
@@ -245,9 +243,6 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timed, ex?.key, attempt]);
 
-  // Picking a rating continues too, after a beat so the choice is visible.
-  useEffect(() => () => clearTimeout(rateTimer.current), [ex?.key]);
-
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
   if (phase === 'summary') {
@@ -262,7 +257,6 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const progress = index / queue.length;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
-  const tapToAnswer = phase === 'question' && (ex.type === 'choice' || ex.type === 'listen-choice');
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -301,7 +295,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
           <div className="mx-auto max-w-2xl space-y-3">
           {ratingItem ? (
-            <RatingButtons itemId={ratingItem} onRated={() => { clearTimeout(rateTimer.current); rateTimer.current = setTimeout(next, 350); }} />
+            <RatingButtons itemId={ratingItem} />
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
@@ -322,13 +316,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             </Banner></div>
           ) : null}
           {phase === 'question' && softHint ? <div className="anim-slide-up"><Banner kind="hint" title="So close! Fix it and press Enter.">{SOFT_TEXT[softHint]}</Banner></div> : null}
-          {tapToAnswer ? (
-            <p className="flex min-h-12 items-center justify-center text-sm font-bold text-muted">Tap an answer</p>
-          ) : (
           <Button block variant={phase === 'feedback' && last && !last.correct ? 'danger' : phase === 'soft' ? 'warning' : 'primary'} className="md:ml-auto md:block md:w-auto md:min-w-56" disabled={(phase === 'question' || phase === 'retype') && !canCheck} onClick={primary}>
             {buttonLabel}
           </Button>
-          )}
           {phase === 'retype' ? <button type="button" onClick={next} className="mx-auto block text-sm font-extrabold text-muted hover:text-text md:mr-0">Skip</button> : null}
           </div>
         </footer>

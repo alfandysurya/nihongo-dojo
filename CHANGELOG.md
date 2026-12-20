@@ -6,9 +6,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+Key changes: draw kana and kanji in stroke order (#70), every session ends with a clear next step (#71, #72), and
+words and kana now leave Weakest items once you know them (#67-#69).
+
 ### Added
 - Writing questions. Draw a kana or kanji stroke by stroke with your finger or mouse, and each stroke is checked for
-  order, direction and shape against KanjiVG. A good stroke snaps into the neat version, a bad one fades out, and after
+  order, direction and shape against KanjiVG (#70). A good stroke snaps into the neat version, a bad one fades out, and after
   two misses the stroke is shown as a hint to trace. "Show me" reveals the next stroke. They appear once per new kana
   or kanji in lessons, now and then in reviews (kana and kanji meaning cards from stage 2), and in weak-item practice.
 - Writing game under Games: ten kana or kanji from your learned items, or all N5 or N4 kanji. It never changes your
@@ -18,14 +23,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Animated demo GIF at the top of the README.
 
 ### Changed
-- Multiple-choice questions (including listening) are graded the moment you tap an answer or press 1-4, so there is no
-  separate Check tap. The footer shows "Tap an answer" instead of a disabled button, and the 1-4 keycap badges only
-  show on devices with a mouse.
-- Picking a rating on the rating bar moves to the next question.
+- The 1-4 keycap badges on answer tiles only show on devices with a mouse.
 - Every session ends with the real next step: finishing a lesson offers "Review N due" if reviews are due, otherwise
   the next lesson (never the one you just finished). "Back to Learn" is now a quiet link instead of a second button.
   Finished reviews offer the next lesson too, and the Review tab and Home no longer show a disabled "All caught up" or
-  "Nothing due" button; they show a short note and the next lesson instead.
+  "Nothing due" button; they show a short note and the next lesson instead (#71). Choice questions keep the
+  pick-then-Check flow (#72).
 
 ### Fixed
 - Words and kana in "Weakest items" can be rated again, so they leave the list. Since 0.2.2 only kanji showed the
@@ -364,7 +367,9 @@ Before versioning, changes were logged by the date their pull request merged:
 - Desktop and tablet layout (#3).
 - Hosted on GitHub Pages (#4, 2026-12-09).
 
-[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.2...v0.3.0
+[0.2.2]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/alfandysurya/nihongo-dojo/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/alfandysurya/nihongo-dojo/releases/tag/v0.1.0
