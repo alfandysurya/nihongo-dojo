@@ -6,6 +6,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- Settings > Credits and licenses starts with a "Made by alfandysurya" link with the GitHub logo, opening the GitHub profile.
+
 ### Fixed
 - Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
   first real tap (iOS ignores the touch-down we listened for), and come back after the app was in the background.
