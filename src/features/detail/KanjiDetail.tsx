@@ -202,10 +202,11 @@ export default function KanjiDetail(props: { char?: string; onClose?: () => void
       <section className={block} aria-label="Your progress">
         <h2 className={h2}>Your progress</h2>
         <FacetProgress
+          itemId={id}
           facets={[
-            { label: 'Meaning', card: cardMap?.get(`${id}#meaning`), tests: 'see the kanji, give its English keyword', notStarted: 'Not started yet. It starts when you learn this kanji in a lesson.' },
-            { label: 'Reading', card: cardMap?.get(`${id}#reading`), tests: 'see the kanji, type its reading in kana', notStarted: 'Not started yet. It starts when you learn this kanji in a lesson.' },
-            { label: 'Writing', card: cardMap?.get(`${id}#write`), tests: 'draw it from memory, stroke by stroke', off: !writing, notStarted: 'Not started yet. Writing joins your reviews a few kanji a day, after you learn the kanji.' },
+            { label: 'Meaning', cardId: `${id}#meaning`, card: cardMap?.get(`${id}#meaning`), tests: 'see the kanji, give its English keyword', notStarted: 'Not started yet. It starts when you learn this kanji in a lesson.' },
+            { label: 'Reading', cardId: `${id}#reading`, card: cardMap?.get(`${id}#reading`), tests: 'see the kanji, type its reading in kana', notStarted: 'Not started yet. It starts when you learn this kanji in a lesson.' },
+            { label: 'Writing', cardId: `${id}#write`, card: cardMap?.get(`${id}#write`), tests: 'draw it from memory, stroke by stroke', off: !writing, notStarted: 'Not started yet. Writing joins your reviews a few kanji a day, after you learn the kanji.' },
           ]}
           overall={kanjiMastery((cid) => cardMap?.get(cid), id, writing && !!study?.strokes?.length)}
         />

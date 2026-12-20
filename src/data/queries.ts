@@ -15,6 +15,10 @@ import { db } from './db';
 export function useSettings(): SettingsRow {
   return useLiveQuery(() => db.settings.get('settings'), []) ?? DEFAULT_SETTINGS;
 }
+/** Logged answers (reviews, lessons, practice, games; kept 90 days) for every card of one item, oldest first. */
+export function useItemAnswers(itemId: string): AnswerRow[] | undefined {
+  return useLiveQuery(() => db.answers.where('cardId').startsWith(`${itemId}#`).sortBy('at'), [itemId]);
+}
 export function useCards(): Card[] | undefined {
   return useLiveQuery(() => db.cards.toArray(), []);
 }

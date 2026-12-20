@@ -1,10 +1,13 @@
-import type { Card, Stage } from '../domain/model';
+import { useItemAnswers } from '../data/queries';
+import type { AnswerRow, Card, Stage } from '../domain/model';
 import { DAY_MS, startOfStudyDay } from '../domain/time';
 import { STAGE_NAMES, StageChip } from './StageChip';
 
 export type FacetCard = Pick<Card, 'stage' | 'correct' | 'wrong' | 'lastSeenAt' | 'dueAt'>;
 export interface FacetRow {
   label: string;
+  /** Card id (`item#facet`), to show its recent answers. */
+  cardId: string;
   card: FacetCard | undefined;
   /** What this skill tests, e.g. "See the kanji, give its keyword". */
   tests: string;
@@ -24,6 +27,22 @@ function dayWord(t: number, now: number): string {
   return new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
+const HISTORY = 10;
+const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+/** The last answers for one skill as small dots, oldest on the left: green = right, red = missed. */
+function AnswerDots({ list }: { list: AnswerRow[] }) {
+  if (!list.length) return null;
+  const right = list.filter((a) => a.correct).length;
+  return (
+    <span role="img" aria-label={`Last ${list.length} answers: ${right} right, ${list.length - right} missed`} className="flex items-center justify-center gap-[3px]">
+      {list.map((a) => (
+        <span key={a.id} title={`${a.correct ? 'Right' : 'Missed'} · ${shortDate(a.at)}`} className={`h-2 w-2 rounded-full ${a.correct ? 'bg-primary' : 'bg-danger'}`} />
+      ))}
+    </span>
+  );
+}
+
 /** The proof for one skill: answers so far, last test, next review and what moves it up. */
 function proof(f: FacetRow, now: number): string[] {
   const c = f.card;
@@ -39,7 +58,9 @@ function proof(f: FacetRow, now: number): string[] {
 
 /** Stage chips for each skill of an item (Meaning, Reading, Writing...) with the overall level the charts show,
  *  why the overall is what it is, and a "Why these levels?" fold with the proof for each skill and how levels move. */
-export function FacetProgress({ facets, overall, rule = 'average', now = Date.now() }: { facets: FacetRow[]; overall: Stage; rule?: 'average' | 'lowest'; now?: number }) {
+export function FacetProgress({ itemId, facets, overall, rule = 'average', now = Date.now() }: { itemId: string; facets: FacetRow[]; overall: Stage; rule?: 'average' | 'lowest'; now?: number }) {
+  const answers = useItemAnswers(itemId) ?? [];
+  const recent = (f: FacetRow) => answers.filter((a) => a.cardId === f.cardId).slice(-HISTORY);
   const active = facets.filter((f) => !f.off);
   const names = active.map((f) => f.label);
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
@@ -53,6 +74,7 @@ export function FacetProgress({ facets, overall, rule = 'average', now = Date.no
           <div key={f.label} className={`flex flex-col items-center gap-1 ${f.off ? 'opacity-60' : ''}`}>
             <span className="text-sm font-bold">{f.label}</span>
             <StageChip stage={f.card?.stage} />
+            <AnswerDots list={recent(f)} />
             {f.off ? <span className="text-[11px] font-bold text-muted">off in Settings</span> : null}
           </div>
         ))}
@@ -89,7 +111,8 @@ export function FacetProgress({ facets, overall, rule = 'average', now = Date.no
           </p>
           <p className="mt-1 text-muted">
             Each right answer in a review moves a skill one step up and waits longer before the next check
-            ({GAP.slice(1).map((g, i) => `${STAGE_NAMES[i + 1]} ${g}`).join(', ')}). A miss moves it only one step down and brings it back tomorrow.
+            ({GAP.slice(1).map((g, i) => `${STAGE_NAMES[i + 1]} ${g}`).join(', ')}). A miss moves it only one step down and brings it back tomorrow. The dots are your last answers (oldest on the left,
+            green right, red missed), from reviews, lessons, practice and games.
           </p>
         </div>
       </details>

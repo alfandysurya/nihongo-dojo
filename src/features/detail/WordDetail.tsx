@@ -62,8 +62,10 @@ export default function WordDetail() {
         <h2 className="mb-2 text-base font-extrabold">Your progress</h2>
         <FacetProgress
           rule="lowest"
+          itemId={id}
           facets={facets.map((f) => ({
             label: f === 'meaning' ? 'Meaning' : 'Reading',
+            cardId: `${id}#${f}`,
             card: cardMap?.get(`${id}#${f}`),
             tests: f === 'meaning' ? 'see the word, give its English meaning' : 'see the word, type its reading in kana',
             notStarted: 'Not started yet. It starts when you learn this word in a lesson.',
