@@ -8,6 +8,8 @@ import type {
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
 import { applyRating, ladder, cardId } from '../domain/srs';
+import { gainExtra, pointsOf } from '../domain/points';
+import type { Exercise, ExerciseResult } from '../domain/exercise';
 import { facetsFor } from '../domain/session';
 import { planWriteBackfill } from '../domain/writeBackfill';
 import { isoWeek, localTz, studyDate } from '../domain/time';
@@ -70,10 +72,21 @@ async function bumpActivity(ctx: WriteCtx, now: number, d: Partial<Record<'lesso
   await ctx.put('activity', row);
 }
 
-async function logAnswers(ctx: WriteCtx, list: AnswerInput[], now: number): Promise<void> {
+/** Logs answers. Outside reviews ('lesson' / 'practice'), a right answer also adds a few skill points to its card
+ *  (gainExtra: +10, capped per day, never past the level's top). Review answers pass their own delta. */
+async function logAnswers(ctx: WriteCtx, list: AnswerInput[], now: number, src: AnswerRow['src'], review?: { delta: number; shield: boolean }): Promise<void> {
   if (!list.length) return;
   for (const a of list) {
-    const row: AnswerRow = { id: uuid(), cardId: a.cardId, at: now, correct: a.correct, given: a.given, expected: a.expected, ms: a.ms, updatedAt: 0 };
+    let delta = review?.delta;
+    if (!review && a.correct) {
+      const card = await db.cards.get(a.cardId);
+      if (card) {
+        const g = gainExtra(card, now);
+        if (g.delta) await ctx.put('cards', g.card);
+        delta = g.delta;
+      }
+    }
+    const row: AnswerRow = { id: uuid(), cardId: a.cardId, at: now, correct: a.correct, given: a.given, expected: a.expected, ms: a.ms, src, ...(delta !== undefined ? { delta } : {}), ...(review?.shield ? { shield: true } : {}), updatedAt: 0 };
     await ctx.put('answers', row);
   }
 }
@@ -129,7 +142,7 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
         perfect: Boolean(existing?.perfect) || r.perfect,
       });
     }
-    await logAnswers(ctx, r.answers, now);
+    await logAnswers(ctx, r.answers, now, 'lesson');
     await bumpActivity(ctx, now, {
       lessonXp: earned, newItems: introduced, answered: r.answers.length, correct: r.answers.filter((a) => a.correct).length,
     });
@@ -143,8 +156,8 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
 export async function recordReview(card: Card, a: AnswerInput, now: number): Promise<Card> {
   return writeTx(async (ctx) => {
     const next = await ctx.put('cards', ladder.answer(card, a.correct, now));
-    ratingBase.set(card.id, { card: next, at: now, missedFrom: a.correct ? undefined : card.stage });
-    await logAnswers(ctx, [a], now);
+    ratingBase.set(card.id, { card: next, at: now, ...(a.correct ? {} : { missedFrom: card.stage, missedPoints: pointsOf(card) }) });
+    await logAnswers(ctx, [a], now, 'review', { delta: next.lastDelta ?? 0, shield: Boolean(next.lastShield) });
     await bumpActivity(ctx, now, {
       reviews: 1, reviewsCorrect: a.correct ? 1 : 0, answered: 1, correct: a.correct ? 1 : 0,
     });
@@ -155,7 +168,7 @@ export async function recordReview(card: Card, a: AnswerInput, now: number): Pro
 /** The card as it was before the first self rating of a visit (or right after a review answer), so changing your mind
  *  (Good, then Hard) replaces the rating instead of stacking it, and a rating right after a miss knows the stage before
  *  the miss. Kept for a few minutes, in memory only. */
-const ratingBase = new Map<string, { card: Card; at: number; missedFrom?: Card['stage'] }>();
+const ratingBase = new Map<string, { card: Card; at: number; missedFrom?: Card['stage']; missedPoints?: number }>();
 const RATING_WINDOW_MS = 10 * 60_000;
 
 /** Self rating (1..5) for an item: applies applyRating to its non-orphaned cards. Scope 'quiz' (default) rates its
@@ -171,7 +184,7 @@ export async function rateCard(itemId: string, r: number, now: number, scope: 'q
         base = { card: c, at: now };
         ratingBase.set(c.id, base);
       }
-      const next = applyRating(base.card, r, now, base.missedFrom);
+      const next = applyRating(base.card, r, now, base.missedFrom, base.missedPoints);
       if (next !== c) await ctx.put('cards', { ...next, updatedAt: now });
     }
   });
@@ -180,9 +193,17 @@ export async function rateCard(itemId: string, r: number, now: number, scope: 'q
 /** Practice answer that should only be logged (retries, speed tap): answers log + activity.answered/correct. */
 export async function logAnswer(a: AnswerInput, now: number): Promise<void> {
   await writeTx(async (ctx) => {
-    await logAnswers(ctx, [a], now);
+    await logAnswers(ctx, [a], now, 'practice');
     await bumpActivity(ctx, now, { answered: 1, correct: a.correct ? 1 : 0 });
   });
+}
+
+/** An answer in Practice, the writing game or weak-item practice: logged, and a right one adds a few skill points
+ *  (never changes the level or the schedule). Questions without a card (match, made-up choices) are skipped. */
+export function logPracticeAnswer(ex: Exercise, r: ExerciseResult, ms: number): void {
+  const id = ex.cardId ?? (ex.type === 'write' ? cardId(ex.itemId, 'write') : null);
+  if (!id || id.startsWith('practice:')) return;
+  void logAnswer({ cardId: id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now()).catch(() => {});
 }
 
 /** Mini-game finished: +5 XP (+5 when a new speed-tap best). Returns XP. */

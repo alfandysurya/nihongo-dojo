@@ -212,7 +212,7 @@ export default function KanjiDetail(props: { char?: string; onClose?: () => void
         />
         <h3 className="pt-1 text-center text-xs font-extrabold text-muted">How well do you know it?</h3>
         <RatingButtons itemId={id} />
-        <p className="text-center text-[11px] text-muted">Your own check, for Meaning and Reading. It sets when they come back: Forgot = today (one step down), Hard = tomorrow, Okay = as planned, Good = later, Mastered = in a month (and marks them Mastered).</p>
+        <p className="text-center text-[11px] text-muted">Your own check, for Meaning and Reading. It sets when they come back: Forgot = today (−50 skill points), Hard = tomorrow, Okay = as planned, Good = later, Mastered = in a month (and marks them Mastered).</p>
       </section>
 
       <ItemEditor key={`${override?.updatedAt ?? 0}`} itemId={id} baseMeanings={base.meanings} override={override} />

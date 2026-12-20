@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { logPracticeAnswer } from '../../data/repo';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Exercise } from '../../domain/exercise';
 import type { Item } from '../../domain/model';
@@ -151,6 +152,7 @@ export default function PracticePage() {
       key={roundNo}
       exercises={round}
       env={env}
+      onAnswer={logPracticeAnswer}
       retypeWrong
       timeLimit={timer || undefined}
       requeueMissed={!only}
@@ -160,7 +162,7 @@ export default function PracticePage() {
       }}
       onQuit={() => goBack(navigate)}
       headerRight={<span className="max-md:hidden">{title}</span>}
-      summaryNote="Practice does not change your review schedule."
+      summaryNote="Right answers add a few skill points. Practice does not change your review schedule."
       continueLabel={only ? 'Quiz this card again' : 'Another challenge'}
       onContinue={() => {
         setRound(null);

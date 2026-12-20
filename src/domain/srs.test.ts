@@ -40,16 +40,25 @@ describe('srs', () => {
     expect(d7).toBeGreaterThanOrEqual(7 * 0.9 - 1e-6);
     expect(d7).toBeLessThanOrEqual(7 * 1.1 + 1e-6);
   });
-  it('wrong drops one step (Mastered -> Strong, Strong -> Familiar); never below 1', () => {
-    expect(ladder.answer(card(4), false, now).stage).toBe(3);
-    expect(ladder.answer(card(3), false, now).stage).toBe(2);
-    expect(ladder.answer(card(2), false, now).stage).toBe(1);
-    expect(ladder.answer(card(1), false, now).stage).toBe(1);
-    expect(ladder.answer(card(0), false, now).stage).toBe(1);
+  it('a miss costs 30 points; the level shield keeps the level, a second miss in a row drops it; never below 1', () => {
     const w = ladder.answer(card(4), false, now);
-    expect(w.lapses).toBe(1);
-    expect(w.wrong).toBe(1);
+    expect(w).toMatchObject({ stage: 4, points: 300, lastShield: true, lapses: 1, wrong: 1 });
     expect(w.dueAt).toBe(startOfStudyDay(now) + DAY_MS);
+    expect(ladder.answer(w, false, now)).toMatchObject({ stage: 3, points: 270, lastDelta: -30, lastShield: false });
+    expect(ladder.answer(card(3, { points: 250 }), false, now)).toMatchObject({ stage: 3, points: 220, lastDelta: -30 });
+    expect(ladder.answer(card(1), false, now).stage).toBe(1);
+    expect(ladder.answer(card(1, { lastDelta: -30 }), false, now)).toMatchObject({ stage: 1, points: 0 });
+    expect(ladder.answer(card(0), false, now).stage).toBe(1);
+  });
+  it('five right then one miss keeps the level', () => {
+    let c = card(1);
+    for (let i = 0; i < 5; i++) c = ladder.answer(c, true, now);
+    expect(c).toMatchObject({ stage: 4, points: 400 });
+    expect(ladder.answer(c, false, now)).toMatchObject({ stage: 4, points: 370, lastDelta: -30 });
+  });
+  it('a right review answer adds 100 points, one level', () => {
+    expect(ladder.answer(card(2, { points: 140 }), true, now)).toMatchObject({ stage: 3, points: 240, lastDelta: 100 });
+    expect(ladder.answer(card(0), true, now)).toMatchObject({ stage: 1, points: 0 });
   });
   it('raiseTo never lowers', () => {
     expect(ladder.raiseTo(card(3), 2, now).stage).toBe(3);
@@ -90,10 +99,12 @@ describe('srs', () => {
 });
 
 describe('applyRating', () => {
-  it('1 Forgot: one step down (min 1), due now (shows in today\'s due list), lapses+1', () => {
+  it('1 Forgot: -50 points with the level shield (min 1), due now (shows in today\'s due list), lapses+1', () => {
     expect(applyRating(card(1), 1, now).stage).toBe(1);
     const c = applyRating(card(3, { dueAt: now + 9 * DAY_MS }), 1, now);
-    expect(c.stage).toBe(2);
+    expect(c).toMatchObject({ stage: 3, points: 200, lastShield: true });
+    expect(applyRating(c, 1, now)).toMatchObject({ stage: 2, points: 150 });
+    expect(applyRating(card(3, { points: 290 }), 1, now)).toMatchObject({ stage: 3, points: 240, lastDelta: -50 });
     expect(c.dueAt).toBe(now);
     expect(c.lapses).toBe(1);
     expect(isDue(c, now)).toBe(true);
@@ -112,6 +123,8 @@ describe('applyRating', () => {
     expect(applyRating(missed, 4, now, 4)).toMatchObject({ stage: 4, dueAt: startOfNextStudyDay(now) });
     expect(applyRating(missed, 5, now, 4)).toMatchObject({ stage: 4, dueAt: startOfNextStudyDay(now) });
     expect(applyRating(ladder.answer(card(1), false, now), 4, now, 1).stage).toBe(1);
+    const slip = ladder.answer(card(3, { points: 250 }), false, now);
+    expect(applyRating(slip, 4, now, 3, 250)).toMatchObject({ stage: 3, points: 250, lastDelta: 30 });
   });
   it('3 Okay: unchanged', () => {
     const c = card(2);
