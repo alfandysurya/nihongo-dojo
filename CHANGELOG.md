@@ -7,10 +7,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone
+  screen. Going Back returns to the chart where you left it; the hiragana/katakana twin is a link too.
 - The kana chart popup now shows the stroke order (animated, with numbers) and an "Easy to mix up" section: tap a look-alike to jump
   to it, with a one-line tip on how to tell the two apart.
 
 ### Changed
+- Popups scroll inside the screen height and keep their buttons visible, even on a small phone.
 - Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
   check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a
   later stroke early now says which stroke it was. Allowed mistakes: 2 for kana, 3 for kanji.

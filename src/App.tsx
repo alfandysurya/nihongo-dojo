@@ -16,6 +16,7 @@ const PracticePage = lazy(() => import('./features/review/PracticePage'));
 const WritingPage = lazy(() => import('./features/review/WritingPage'));
 const FlashcardsPage = lazy(() => import('./features/review/FlashcardsPage'));
 const KanaChart = lazy(() => import('./features/kana/KanaChart'));
+const KanaDetail = lazy(() => import('./features/kana/KanaDetail'));
 const Placement = lazy(() => import('./features/kana/Placement'));
 const SpeedTap = lazy(() => import('./features/kana/SpeedTap'));
 const Duel = lazy(() => import('./features/kana/Duel'));
@@ -54,6 +55,7 @@ export function App() {
             <Route path="/learn" element={<PathMap />} />
             <Route path="/review" element={<ReviewHub />} />
             <Route path="/kana" element={<KanaChart />} />
+            <Route path="/kana/:char" element={<KanaDetail />} />
             <Route path="/kanji-chart" element={<KanjiChart />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/kanji/:char" element={<KanjiDetail />} />
