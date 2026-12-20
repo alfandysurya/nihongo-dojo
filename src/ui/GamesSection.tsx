@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 const GAMES = [
   { to: '/flashcards', icon: '字', title: 'Kanji flashcards', note: 'Flip and swipe', tint: 'bg-secondary/15 text-secondary-dark' },
   { to: '/practice', icon: '打', title: 'Typing challenge', note: 'Type readings and meanings', tint: 'bg-blue/15 text-blue-dark' },
+  { to: '/writing', icon: '書', title: 'Writing', note: 'Draw kana and kanji', tint: 'bg-primary/15 text-primary-text' },
   { to: '/kana/duel', icon: 'シツ', title: 'Look-alike duel', note: 'シ or ツ? Spot the twin', tint: 'bg-danger/15 text-danger' },
   { to: '/kana/speed', icon: 'あ⚡', title: 'Speed tap', note: 'Kana against the clock', tint: 'bg-warning/25 text-warning-dark' },
 ] as const;
