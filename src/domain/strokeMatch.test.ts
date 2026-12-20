@@ -168,8 +168,9 @@ describe('forgiving placement, strict order', () => {
   });
 
   it('mostly rejects another stroke of the same character at the same position', () => {
-    // Neighbouring strokes of one character often run parallel and close (the bars of 三, 田, 言), and placement is deliberately forgiving, so about 7% pass here
-    // (nearly all one stroke apart). Drawing the NEXT stroke early is caught separately by the order check (see the swapped-strokes test).
+    // As in real drawing, the strokes still to come are passed, so drawing a later stroke early is an order mistake, not 'ok'.
+    // Neighbouring strokes often run parallel and close (the bars of 三, 田, 言) and placement and ticks are judged loosely, so a
+    // few pass here (nearly all one stroke apart).
     let pass = 0, total = 0;
     for (const [, ds] of all) {
       const exp = ds.map((d) => sampleStroke(d));
@@ -179,7 +180,7 @@ describe('forgiving placement, strict order', () => {
         if (j > 0) ds.forEach((d, i) => {
           if (i === j) return;
           total++;
-          if (matchStroke(drawn(d), exp[j]!, fit) === 'ok') pass++;
+          if (matchStroke(drawn(d), exp[j]!, fit, exp.slice(j + 1)) === 'ok') pass++;
         });
         fit = acceptStroke(fit, drawn(ds[j]!), exp[j]!);
       });
@@ -294,5 +295,18 @@ describe('handakuten circle (°)', () => {
       expect(gradeWhole([...others, circle], exp).correct, c).toBe(true);
       expect(matchOrder([[cx - 6, cy], [cx + 6, cy]], last, fit).verdict, c).toBe('wrong');
     }
+  });
+});
+
+describe('ticks are judged loosely', () => {
+  it("accepts Alfandy's か: the last tick short and higher than KanjiVG draws it", () => {
+    const lerp = (pts: Pt[]) => pts.flatMap((p, i) => (i ? Array.from({ length: 6 }, (_, k) => [pts[i - 1]![0] + ((p[0] - pts[i - 1]![0]) * (k + 1)) / 6, pts[i - 1]![1] + ((p[1] - pts[i - 1]![1]) * (k + 1)) / 6] as Pt) : [p]));
+    const exp = strokesOf('か').map((d) => sampleStroke(d));
+    const u = [lerp([[35.2, 34.1], [82.5, 34.1], [81.8, 40.2], [59.5, 83.2], [56, 76.8]]), lerp([[64.6, 18.7], [19.4, 76]]), lerp([[77.5, 15.8], [83, 19.5], [89.7, 24.4]])];
+    let fit = createFit();
+    u.forEach((s, i) => { expect(matchOrder(s, exp[i]!, fit, exp.slice(i + 1)).verdict, `stroke ${i + 1}`).toBe('ok'); fit = acceptStroke(fit, s, exp[i]!); });
+    expect(gradeWhole(u, exp).correct).toBe(true);
+    // Still strict on direction: the tick drawn backwards fails.
+    expect(gradeWhole([u[0]!, u[1]!, [...u[2]!].reverse()], exp).correct).toBe(false);
   });
 });

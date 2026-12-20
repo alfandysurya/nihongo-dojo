@@ -57,6 +57,10 @@ export const KANJI_MAX_MISSES = 3;
 
 /** Expected strokes shorter than this (dots, ticks) are judged by direction and rough place only. */
 const SHORT = 20;
+/** Expected strokes shorter than this are ticks: judged by direction, rough size and the place of their middle. */
+const TICK = 36;
+/** Ticks: how far the middle of the drawn stroke may be from the expected one, after the fit. */
+const PLACE_TICK = 22;
 const MAX_ANGLE = (65 * Math.PI) / 180;
 const MAX_ANGLE_SHORT = (120 * Math.PI) / 180;
 /** First stroke: how far its centre may be from the expected centre (the user's placement is still unknown). */
@@ -134,7 +138,7 @@ export function isSmallLoop(exp: Pt[], expLen = pathLength(exp)): boolean {
 }
 
 /** How well a (resampled) user stroke fits one expected stroke after the fit. cost < 1 passes on the numeric parts. */
-function judge(u: Pt[], exp: Pt[], fit: Fit): Judged {
+function judge(u: Pt[], exp: Pt[], fit: Fit, loose = false): Judged {
   const first = fit.pairs.length === 0;
   const m = u.map((p) => mapPt(fit, p));
   const expLen = pathLength(exp);
@@ -148,6 +152,17 @@ function judge(u: Pt[], exp: Pt[], fit: Fit): Judged {
     const placeMax = first ? FIRST_CENTER : PLACE_SHORT;
     const ok = closed && ratio > 0.35 && ratio < 2.8 && place <= placeMax;
     return { ok, cost: ok ? place / placeMax : 9 };
+  }
+  // A tick (short stroke like the last one of か or the dashes of ゛): handwriting puts and sizes these loosely, so judge its
+  // direction, rough size and where its middle is; not its exact ends or shape.
+  if (loose && expLen < TICK) {
+    const dirErrT = expLen < 15 ? 0 : headingError(m, exp);
+    const maxT = short ? MAX_ANGLE_SHORT : MAX_ANGLE;
+    const ratio = userLen / expLen;
+    const place = dist(centroid(m), centroid(exp));
+    const placeMax = first ? FIRST_CENTER : PLACE_TICK;
+    const ok = dirErrT <= maxT && place <= placeMax && (expLen < SHORT || (ratio > 0.3 && ratio < 2.5));
+    return { ok, cost: ok ? place / placeMax + dirErrT / maxT : 9 };
   }
   // Direction.
   const dirErr = short && expLen < 15 ? 0 : headingError(m, exp);
@@ -203,7 +218,8 @@ export function matchOrder(user: Pt[], expected: Pt[], fit: Fit, later: Pt[][] =
   });
   // With nothing accepted yet, placement is unknown, so only a stroke that does not fit the expected one at all can be called out of order.
   if (best >= 0 && (!mine.ok || (fit.pairs.length > 0 && bestCost < mine.cost * ORDER_RATIO))) return { verdict: 'order', at: best };
-  return { verdict: mine.ok ? 'ok' : 'wrong' };
+  // Ticks get a looser second look (see judge), only once no later stroke is a clear match, so order stays strict.
+  return { verdict: mine.ok || judge(u, exp, fit, true).ok ? 'ok' : 'wrong' };
 }
 
 // ---------------------------------------------------------------- whole character ("check at the end")
