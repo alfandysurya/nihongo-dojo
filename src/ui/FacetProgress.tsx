@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useItemAnswers } from '../data/queries';
 import type { AnswerRow, Card, Stage } from '../domain/model';
 import { DAY_MS, startOfStudyDay } from '../domain/time';
@@ -32,37 +32,54 @@ const HISTORY = 10;
 const shortDate = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 /** The last answers for one skill as small dots, oldest on the left: green = right, red = missed.
- *  Hover (desktop) or tap (phone) a dot to see that answer: right or missed, the date, and what you answered. */
+ *  Hover (desktop) or tap (phone) a dot for a small popup over it: right or missed, the date, and for a miss what you
+ *  answered. Tapping anywhere else closes it. The popup is nudged sideways to stay on screen. */
 function AnswerDots({ list }: { list: AnswerRow[] }) {
   const [sel, setSel] = useState<string | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!sel) return;
+    const close = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setSel(null); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [sel]);
+  useLayoutEffect(() => {
+    const t = tip.current;
+    if (!t) return;
+    t.style.translate = '-50% 0';
+    const r = t.getBoundingClientRect();
+    const pad = 8;
+    const shift = r.left < pad ? pad - r.left : r.right > window.innerWidth - pad ? window.innerWidth - pad - r.right : 0;
+    if (shift) t.style.translate = `calc(-50% + ${shift}px) 0`;
+  }, [sel]);
   if (!list.length) return null;
   const right = list.filter((a) => a.correct).length;
-  const a = list.find((x) => x.id === sel);
   return (
-    <span className="flex flex-col items-center" onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
-      <span role="group" aria-label={`Last ${list.length} answers: ${right} right, ${list.length - right} missed`} className="flex items-center justify-center">
-        {list.map((x) => (
+    <span ref={root} role="group" aria-label={`Last ${list.length} answers: ${right} right, ${list.length - right} missed`} className="flex items-center justify-center" onPointerLeave={(e) => { if (e.pointerType === 'mouse') setSel(null); }}>
+      {list.map((x) => (
+        <span key={x.id} className="relative">
           <button
-            key={x.id}
             type="button"
             aria-label={`${x.correct ? 'Right' : 'Missed'}, ${shortDate(x.at)}`}
-            aria-pressed={sel === x.id}
+            aria-expanded={sel === x.id}
             onPointerEnter={(e) => { if (e.pointerType === 'mouse') setSel(x.id); }}
             onFocus={() => setSel(x.id)}
+            onBlur={() => setSel((v) => (v === x.id ? null : v))}
             onClick={() => setSel(x.id)}
             className="grid h-5 w-[14px] place-items-center rounded focus-visible:outline-2 focus-visible:outline-blue"
           >
             <span className={`h-2 w-2 rounded-full ${x.correct ? 'bg-primary' : 'bg-danger'} ${sel === x.id ? 'scale-150' : ''} transition-transform`} />
           </button>
-        ))}
-      </span>
-      {a ? (
-        <span role="status" className="mt-0.5 max-w-[14rem] text-center text-[11px] leading-tight">
-          <b className={a.correct ? 'text-primary-dark' : 'text-danger-dark'}>{a.correct ? 'Right' : 'Missed'}</b>
-          <span className="text-muted"> · {shortDate(a.at)}</span>
-          {!a.correct && a.given ? <span className="block text-muted">You: <span lang="ja">{a.given}</span> · Answer: <span lang="ja">{a.expected}</span></span> : null}
+          {sel === x.id ? (
+            <span ref={tip} role="tooltip" style={{ translate: '-50% 0' }} className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-max max-w-[13rem] rounded-xl border border-border bg-surface px-2.5 py-1.5 text-left text-[11px] leading-snug shadow-lg">
+              <b className={x.correct ? 'text-primary-dark' : 'text-danger-dark'}>{x.correct ? 'Right' : 'Missed'}</b>
+              <span className="text-muted"> · {shortDate(x.at)}</span>
+              {!x.correct && x.given ? <span className="block">You: <span lang="ja">{x.given}</span><br />Answer: <span lang="ja">{x.expected}</span></span> : null}
+            </span>
+          ) : null}
         </span>
-      ) : null}
+      ))}
     </span>
   );
 }

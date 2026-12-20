@@ -19,7 +19,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   "Why these levels?" fold with what each skill tests, how many times you got it right or missed it, when it was last tested, when the next
   review is and what that review moves it to, and how levels move. The kanji page also says what each rating does.
 - History dots under each skill on kanji, kana and word pages: your last 10 answers to it, oldest on the left (green right, red
-  missed), from the answers the app already keeps for 90 days. Hover or tap a dot to see the date and, for a miss, what you answered.
+  missed), from the answers the app already keeps for 90 days. Hover or tap a dot for a small popup with the date and, for a miss, what you answered.
 
 ### Fixed
 - Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
