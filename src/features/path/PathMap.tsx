@@ -147,6 +147,7 @@ export default function PathMap() {
   const byItem = useMemo(() => {
     const m = new Map<string, Card[]>();
     for (const c of cards ?? []) {
+      if (c.facet === 'write') continue; // path strength is about the lesson's quiz facets
       const a = m.get(c.itemId);
       if (a) a.push(c);
       else m.set(c.itemId, [c]);

@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import type { Kanji } from '../../content/types';
 import { useContent } from '../../content/load';
 import { useCardMap } from '../../data/queries';
-import type { Card } from '../../domain/model';
+import { kanjiMastery } from '../../domain/mastery';
+import { writingPref } from '../../app/writingPref';
 import { STAGE_NAMES, stageColor, stageText } from '../../ui/StageChip';
 import { useKanjiStudy } from './useKanjiStudy';
 
@@ -54,12 +55,14 @@ export default function KanjiChart() {
   const study = useKanjiStudy();
   const [view, setView] = useState<View>('level');
 
-  // A kanji's stage is the lower of its meaning and reading cards. Missing cards count as New.
+  const writing = writingPref.use();
+  // A tile's colour is the average of the kanji's meaning, reading and writing stages (missing card = New). Writing is left
+  // out when writing questions are off or the kanji has no stroke data. "Learned" still means meaning and reading are both started.
   const stageOf = useMemo(() => {
-    const m = (c: Map<string, Card> | undefined) => (id: string) => c?.get(id)?.stage ?? 0;
-    const f = m(cards);
-    return (k: Kanji) => Math.min(f(`${k.id}#meaning`), f(`${k.id}#reading`));
-  }, [cards]);
+    const get = (id: string) => cards?.get(id);
+    return (k: Kanji) => kanjiMastery(get, k.id, writing && !!study?.[k.char]?.strokes?.length);
+  }, [cards, writing, study]);
+  const learnedOf = useMemo(() => (k: Kanji) => Math.min(cards?.get(`${k.id}#meaning`)?.stage ?? 0, cards?.get(`${k.id}#reading`)?.stage ?? 0) >= 1, [cards]);
 
   if (!content || !cards || !study) return <p className="p-4 font-bold text-muted">Loading…</p>;
 
@@ -69,7 +72,7 @@ export default function KanjiChart() {
   ];
   const keywordOf = (k: Kanji) => study[k.char]?.kw ?? k.primaryMeaning;
   const sections: Section[] = view === 'level'
-    ? levels.map((l) => ({ key: l.key, title: l.title, count: `${l.kanji.filter((k) => stageOf(k) >= 1).length} / ${l.kanji.length} learned`, kanji: l.kanji }))
+    ? levels.map((l) => ({ key: l.key, title: l.title, count: `${l.kanji.filter(learnedOf).length} / ${l.kanji.length} learned`, kanji: l.kanji }))
     : bySharedPart(levels.flatMap((l) => l.kanji), study);
 
   return (

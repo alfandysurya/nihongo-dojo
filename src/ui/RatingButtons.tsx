@@ -11,14 +11,15 @@ export const LEVELS = [
 
 /**
  * Self rating, 1 (Forgot) to 5 (Mastered), as one segmented strength meter. 3+ counts as "got it" for the weakest-items list, and the rating reschedules the item's cards.
+ * `scope`: 'quiz' (default) reschedules the item's meaning / reading cards; 'write' only its write card (after a writing question).
  * `floating` adds the frosted glass look for hovering above the Continue button.
  */
-export function RatingButtons({ itemId, className = '', floating = false, onPick }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void }) {
+export function RatingButtons({ itemId, className = '', floating = false, onPick, scope = 'quiz' }: { itemId: string; className?: string; floating?: boolean; onPick?: (r: number) => void; scope?: 'quiz' | 'write' }) {
   const current = useRating()[itemId]?.r ?? 0;
   const pick = (r: number) => {
     rate(itemId, r);
     onPick?.(r);
-    void rateCard(itemId, r, Date.now()); // the rating also drives the review schedule
+    void rateCard(itemId, r, Date.now(), scope); // the rating also drives the review schedule
   };
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

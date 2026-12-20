@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
 import { applyRating, ladder, cardId } from '../domain/srs';
 import { facetsFor } from '../domain/session';
+import { planWriteBackfill } from '../domain/writeBackfill';
 import { isoWeek, localTz, studyDate } from '../domain/time';
 import { XP, lessonXp } from '../domain/xp';
 import { autoFreezeDate, computeStreak } from '../domain/streak';
@@ -97,6 +98,14 @@ async function ensureCardsTx(ctx: WriteCtx, items: Item[], stage: Stage, now: nu
   return introduced;
 }
 
+/** Create the write card (at `stage`, if absent) of each item that has one. Never lowers or replaces an existing card. */
+async function ensureWriteCardsTx(ctx: WriteCtx, itemIds: string[], stage: Stage, now: number): Promise<void> {
+  for (const itemId of itemIds) {
+    const id = cardId(itemId, 'write');
+    if (!(await db.cards.get(id))) await ctx.put('cards', ladder.introduce(itemId, 'write', now, stage));
+  }
+}
+
 /** Creates cards (stage 1, due tomorrow) for newItemIds facets if absent (never lowers), writes lessons row
  *  (earliest completedAt, best accuracy), adds XP to today's activity row, logs answers. Returns XP earned. */
 export async function completeLesson(lesson: Lesson, r: LessonResult, now: number): Promise<{ xp: number; newAchievements: string[] }> {
@@ -107,6 +116,11 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
     const firstPass = !existing && saveRow;
     const earned = lessonXp({ perfect: r.perfect, combos: r.combos, isLevelTest: r.isLevelTest, firstPass });
     const introduced = saveRow ? await ensureCardsTx(ctx, items, 1, now) : 0;
+    // The lesson's writing exercise (only built when writing is on and strokes exist) carries the item's write card id.
+    if (saveRow) {
+      const asked = new Set(r.answers.map((a) => a.cardId));
+      await ensureWriteCardsTx(ctx, items.filter((i) => asked.has(cardId(i.id, 'write'))).map((i) => i.id), 1, now);
+    }
     if (saveRow) {
       await ctx.put('lessons', {
         lessonId: lesson.id,
@@ -137,12 +151,13 @@ export async function recordReview(card: Card, a: AnswerInput, now: number): Pro
   });
 }
 
-/** Self rating (1..5) for an item: applies applyRating to every non-orphaned card of the item (all facets). */
-export async function rateCard(itemId: string, r: number, now: number): Promise<void> {
+/** Self rating (1..5) for an item: applies applyRating to every non-orphaned card of the item. Scope 'quiz' (default)
+ *  rates its meaning / reading / recognize cards; 'write' rates only its write card (the rating after a writing question). */
+export async function rateCard(itemId: string, r: number, now: number, scope: 'quiz' | 'write' = 'quiz'): Promise<void> {
   await writeTx(async (ctx) => {
     const cards = await db.cards.where('itemId').equals(itemId).toArray();
     for (const c of cards) {
-      if (c.orphaned) continue;
+      if (c.orphaned || (c.facet === 'write') !== (scope === 'write')) continue;
       const next = applyRating(c, r, now);
       if (next !== c) await ctx.put('cards', next);
     }
@@ -175,6 +190,28 @@ export async function recordMiniGame(game: 'speed-tap' | 'duel', score: number, 
 export async function ensureCards(itemIds: string[], stage: Stage, now: number): Promise<void> {
   const items = [...(await resolveItems(itemIds)).values()];
   await writeTx((ctx) => ensureCardsTx(ctx, items, stage, now));
+}
+
+/** Create write cards for these items (mini lessons that asked a writing question). */
+export async function ensureWriteCards(itemIds: string[], stage: Stage, now: number): Promise<void> {
+  if (!itemIds.length) return;
+  await writeTx((ctx) => ensureWriteCardsTx(ctx, itemIds, stage, now));
+}
+
+/** Backfill: write cards (stage 0, spread 10 a day from today) for kana and kanji learned before writing had its own card.
+ *  `canWrite` says which items can be written (single kana / kanji with stroke data). Returns how many were created. */
+export async function backfillWriteCards(canWrite: (itemId: string) => boolean, now: number): Promise<number> {
+  const plan = planWriteBackfill(await db.cards.toArray(), canWrite, now);
+  if (!plan.length) return 0;
+  return writeTx(async (ctx) => {
+    let n = 0;
+    for (const c of plan) {
+      if (await db.cards.get(c.id)) continue; // another run or a pull got there first
+      await ctx.put('cards', c);
+      n++;
+    }
+    return n;
+  });
 }
 
 export async function saveSettings(patch: Partial<SettingsRow>): Promise<void> {
