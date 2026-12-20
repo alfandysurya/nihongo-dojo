@@ -13,8 +13,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Multiple-choice questions (including listening) are graded the moment you tap an answer or press 1-4, so there is no
   separate Check tap. The footer shows "Tap an answer" instead of a disabled button, and the 1-4 keycap badges only
   show on devices with a mouse.
-- Right answers that have no rating bar move on by themselves after a short beat; misses still wait for Continue.
-  Picking a rating on the rating bar also moves to the next question.
+- Picking a rating on the rating bar moves to the next question.
 - Every session ends with the real next step: finishing a lesson offers "Review N due" if reviews are due, otherwise
   the next lesson (never the one you just finished). "Back to Learn" is now a quiet link instead of a second button.
   Finished reviews offer the next lesson too, and the Review tab and Home no longer show a disabled "All caught up" or

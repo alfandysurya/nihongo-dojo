@@ -245,13 +245,6 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timed, ex?.key, attempt]);
 
-  // A right answer with no rating bar moves on by itself; a miss waits for Continue. Any change of phase or question cancels it.
-  const autoNext = phase === 'feedback' && !!last?.correct && !!ex && !(ex.type !== 'intro' && rateAfterAnswer?.(ex));
-  useEffect(() => {
-    if (!autoNext) return;
-    const id = setTimeout(next, 900);
-    return () => clearTimeout(id);
-  }, [autoNext, next, ex?.key]);
   // Picking a rating continues too, after a beat so the choice is visible.
   useEffect(() => () => clearTimeout(rateTimer.current), [ex?.key]);
 
