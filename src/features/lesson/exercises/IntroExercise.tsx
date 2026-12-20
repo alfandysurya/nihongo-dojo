@@ -202,7 +202,6 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
             );
           })}
         </div>
-        <div className="text-3xl font-extrabold text-primary-text">{sel.romaji}</div>
         {twin?.kind === 'kana' ? (
           <p className="inline-flex items-center gap-1.5 self-center rounded-xl border-2 border-border px-3 py-1 text-sm font-extrabold">
             {sel.script === 'h' ? 'Katakana' : 'Hiragana'}: <span lang="ja" className="text-xl">{twin.data.char}</span>
