@@ -12,6 +12,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   later stroke early now says which stroke it was. Allowed mistakes: 2 for kana, 3 for kanji.
 
 ### Added
+- Writing in reviews is now "check at the end": draw the whole character with no feedback, press Check, then see your strokes
+  in green or red over the right character, with a short list of what was wrong (order, backwards, missing, extra) and a
+  "Watch the order" replay. Order is never forgiven. Lessons and practice still check stroke by stroke.
+- The Writing game lets you choose "Stroke by stroke" or "Check at the end" (remembered).
 - "Practice writing" button on every kanji page and in the kana chart, and "All hiragana" and "All katakana" in the Writing
   game.
 

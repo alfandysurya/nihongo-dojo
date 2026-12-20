@@ -1,7 +1,7 @@
 // Builds lesson and review sessions. Pure: takes items, cards and an rng.
 import { isKatakana, toHiragana } from 'wanakana';
 import type { Lesson } from '../content/types';
-import type { AnswerNote, Exercise, Prompt } from './exercise';
+import type { AnswerNote, Exercise, Prompt, WriteMode } from './exercise';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
 import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
@@ -273,10 +273,10 @@ class Builder {
     return !!this.ctx.strokes?.(item)?.length;
   }
   /** Draw the character from its sound / meaning, stroke by stroke. cardRef: the question it replaces (reviews), else practice (no card). */
-  writeExercise(item: Item, cardRef: { cardId: string | null; facet: Facet | null } = { cardId: null, facet: null }): Exercise | null {
+  writeExercise(item: Item, cardRef: { cardId: string | null; facet: Facet | null } = { cardId: null, facet: null }, mode: WriteMode = 'stroke'): Exercise | null {
     if (!this.canWrite(item)) return null;
     const strokes = this.ctx.strokes!(item)!;
-    const base = { type: 'write' as const, key: this.key('write', item.id), cardId: cardRef.cardId, itemId: item.id, facet: cardRef.facet, strokes };
+    const base = { type: 'write' as const, key: this.key('write', item.id), cardId: cardRef.cardId, itemId: item.id, facet: cardRef.facet, strokes, mode };
     if (item.kind === 'kana') {
       return { ...base, char: item.data.char, prompt: { text: item.data.romaji, lang: 'romaji', hint: scriptHint(item) } };
     }
@@ -393,7 +393,7 @@ export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): 
   // Kana cards and kanji meaning cards from stage 2: now and then ask to write it. Keeps the card, so it counts like the question it replaces.
   const item = ctx.getItem(card.itemId);
   if (item && ctx.strokes && ctx.writing !== false && card.stage >= WRITE_MIN_STAGE && (item.kind === 'kana' || (item.kind === 'kanji' && card.facet === 'meaning')) && b.canWrite(item) && rng() < WRITE_RATE) {
-    const w = b.writeExercise(item, { cardId: card.id, facet: card.facet });
+    const w = b.writeExercise(item, { cardId: card.id, facet: card.facet }, 'end');
     if (w) return w;
   }
   return mixListening([ex], b)[0]!;
@@ -483,13 +483,13 @@ export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rn
 }
 
 /** Writing game: `count` random kana and kanji, each drawn stroke by stroke. Never touches SRS; ignores the Settings toggle. */
-export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 10, repeat = 1): Exercise[] {
+export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 10, repeat = 1, mode: WriteMode = 'stroke'): Exercise[] {
   const b = new Builder(ctx, rng);
   const out: Exercise[] = [];
   for (const item of shuffle(items, rng)) {
     if (out.length >= count) break;
     for (let i = 0; i < repeat; i++) {
-      const ex = b.writeExercise(item);
+      const ex = b.writeExercise(item, undefined, mode);
       if (ex) out.push(ex);
     }
   }

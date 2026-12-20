@@ -4,6 +4,7 @@ import { romaji } from '../../../domain/romaji';
 import { acceptStroke, createFit, GRID, KANA_MAX_MISSES, KANJI_MAX_MISSES, matchOrder, sampleStroke, type Fit, type Pt } from '../../../domain/strokeMatch';
 import { flattenPath } from '../../../domain/svgPath';
 import type { ExerciseViewProps } from './types';
+import { WriteAtEnd } from './WriteAtEnd';
 
 /** Wrong tries on one stroke after which the traced hint appears. */
 const HINT_AFTER = 2;
@@ -16,7 +17,14 @@ function startOf(d: string): Pt {
   return flattenPath(d, 1)[0] ?? [0, 0];
 }
 
-export function WriteExercise({ exercise: ex, locked, onResult, onCanCheck, handle }: ExerciseViewProps<Extract<Exercise, { type: 'write' }>>) {
+type Props = ExerciseViewProps<Extract<Exercise, { type: 'write' }>>;
+
+/** Stroke by stroke (default) or draw it all and Check at the end. */
+export function WriteExercise(props: Props) {
+  return props.exercise.mode === 'end' ? <WriteAtEnd {...props} /> : <WriteByStroke {...props} />;
+}
+
+function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: Props) {
   const n = ex.strokes.length;
   const kanji = ex.itemId.startsWith('kanji:');
   const expected = useMemo(() => ex.strokes.map((d) => sampleStroke(d)), [ex.strokes]);

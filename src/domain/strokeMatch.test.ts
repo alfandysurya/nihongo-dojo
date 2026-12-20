@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { flattenPath } from './svgPath';
-import { acceptStroke, createFit, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
+import { acceptStroke, createFit, gradeWhole, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
 
 const kana = JSON.parse(readFileSync('public/content/kana-strokes.json', 'utf8')) as Record<string, string[]>;
 const kanji = JSON.parse(readFileSync('public/content/kanji-study.json', 'utf8')) as Record<string, { strokes: string[] }>;
@@ -208,5 +208,69 @@ describe('stroke order follows the Japanese school standard (KanjiVG)', () => {
     const last = (c: string) => flattenPath(strokesOf(c).at(-1)!, 4);
     expect(last('シ').at(-1)![1]).toBeLessThan(last('シ')[0]![1]);
     expect(last('ツ').at(-1)![1]).toBeGreaterThan(last('ツ')[0]![1]);
+  });
+});
+
+describe('gradeWhole', () => {
+  const chars = [...Object.keys(kana).filter((c) => [...c].length === 1), ...Object.keys(kanji)];
+  const expOf = (c: string) => strokesOf(c).map((d) => sampleStroke(d));
+  /** The whole character as a finger might draw it: scaled, shifted and a little shaky. */
+  const whole = (c: string, scale: number, dx: number, dy: number, jitter: number): Pt[][] =>
+    strokesOf(c).map((d) => drawn(d, jitter).map(([x, y]) => [(x - 54.5) * scale + 54.5 + dx, (y - 54.5) * scale + 54.5 + dy] as Pt));
+  const variants: [number, number, number, number][] = [[1, 0, 0, 0], [0.75, 8, -6, 1.5], [1.25, -12, 12, 1.5], [0.9, 12, 10, 2], [1.1, -8, -12, 1]];
+
+  it('passes correct whole characters (kana and kanji) at least 98% of the time', () => {
+    let total = 0, pass = 0;
+    const fails: string[] = [];
+    for (const c of chars) {
+      for (const [s, dx, dy, j] of variants) {
+        total++;
+        const g = gradeWhole(whole(c, s, dx, dy, j), expOf(c), kana[c] ? 0 : 1);
+        if (g.correct) pass++; else fails.push(`${c}@${s}`);
+      }
+    }
+    expect(pass / total, fails.slice(0, 20).join(' ')).toBeGreaterThanOrEqual(0.98);
+  });
+
+  it('calls swapped strokes out of order and incorrect', () => {
+    const user = whole('あ', 1, 0, 0, 1);
+    [user[0], user[1]] = [user[1]!, user[0]!];
+    const g = gradeWhole(user, expOf('あ'), 0);
+    expect(g.correct).toBe(false);
+    expect(g.user.some((u) => u.status === 'order')).toBe(true);
+    expect(g.expected.filter((e) => e.status === 'order')).toHaveLength(1);
+    // a kanji too: even with the shape slips allowed, order is not forgiven
+    const k = whole('日', 1, 0, 0, 1);
+    [k[0], k[1]] = [k[1]!, k[0]!];
+    const gk = gradeWhole(k, expOf('日'), 1);
+    expect(gk.correct).toBe(false);
+    expect(gk.expected.some((e) => e.status === 'order')).toBe(true);
+  });
+
+  it('flags one reversed long stroke as backwards', () => {
+    let tested = 0;
+    for (const c of ['一', '十', '日', '大', 'し', 'い']) {
+      const user = whole(c, 1, 0, 0, 0.5);
+      const exp = expOf(c);
+      const i = exp.reduce((b, e, k) => (pathLength(e) > pathLength(exp[b]!) ? k : b), 0);
+      user[i] = [...user[i]!].reverse();
+      const g = gradeWhole(user, exp, 1);
+      expect(g.correct, c).toBe(false);
+      expect(g.expected[i]!.status, c).toBe('backwards');
+      tested++;
+    }
+    expect(tested).toBe(6);
+  });
+
+  it('reports a dropped stroke as missing and a stray one as extra', () => {
+    const user = whole('日', 1, 0, 0, 1);
+    const g = gradeWhole([user[0]!, user[1]!, user[3]!], expOf('日'), 1);
+    expect(g.correct).toBe(false);
+    expect(g.expected[2]!.status).toBe('missing');
+    expect(g.expected.filter((e) => e.status === 'order')).toHaveLength(0);
+    const e = gradeWhole([...user, [[10, 10], [40, 80]]], expOf('日'), 1);
+    expect(e.correct).toBe(false);
+    expect(e.extra).toBe(1);
+    expect(gradeWhole([[[5, 5], [5.5, 5]], ...user], expOf('日'), 1).correct).toBe(true); // a tap is ignored
   });
 });

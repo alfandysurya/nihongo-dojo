@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { Exercise } from '../../domain/exercise';
+import type { Exercise, WriteMode } from '../../domain/exercise';
 import type { Item } from '../../domain/model';
 import { makeRng } from '../../domain/rng';
 import { buildWritingChallenge } from '../../domain/session';
@@ -22,6 +22,14 @@ const DECKS: { id: DeckId; label: string; note: string }[] = [
 /** One character from a link (?c=右): written three times. */
 const SINGLE_REPEAT = 3;
 const COUNT = 10;
+const MODE_KEY = 'nd-writing-mode';
+const MODES: { id: WriteMode; label: string; note: string }[] = [
+  { id: 'stroke', label: 'Stroke by stroke', note: 'Each stroke is checked as you draw it' },
+  { id: 'end', label: 'Check at the end', note: 'Draw it all, then press Check' },
+];
+const savedMode = (): WriteMode => {
+  try { return localStorage.getItem(MODE_KEY) === 'end' ? 'end' : 'stroke'; } catch { return 'stroke'; }
+};
 
 /** Writing game: 10 kana or kanji from a range you pick, drawn stroke by stroke. Never changes SRS stages and awards no XP. */
 export default function WritingPage() {
@@ -33,6 +41,11 @@ export default function WritingPage() {
   const deck = (DECKS.some((d) => d.id === params.get('deck')) ? params.get('deck') : null) as DeckId | null;
   const [round, setRound] = useState<Exercise[] | null>(null);
   const [roundNo, setRoundNo] = useState(0);
+  const [mode, setMode] = useState<WriteMode>(savedMode);
+  const chooseMode = (m: WriteMode) => {
+    setMode(m);
+    try { localStorage.setItem(MODE_KEY, m); } catch { /* private mode: the choice just isn't remembered */ }
+  };
 
   const decks = useMemo(() => {
     if (!env || !cards) return null;
@@ -54,8 +67,9 @@ export default function WritingPage() {
     if (single) {
       const item = env.content.kana.kana.find((k) => k.char === single)?.id ?? `kanji:${single}`;
       const it = env.getItem(item);
-      setRound(it && it.kind !== 'word' ? buildWritingChallenge([it], env.ctx, makeRng(Date.now()), SINGLE_REPEAT, SINGLE_REPEAT) : []);
-    } else if (deck) setRound(buildWritingChallenge(decks[deck], env.ctx, makeRng(Date.now()), COUNT));
+      setRound(it && it.kind !== 'word' ? buildWritingChallenge([it], env.ctx, makeRng(Date.now()), SINGLE_REPEAT, SINGLE_REPEAT, 'stroke') : []);
+    } else if (deck) setRound(buildWritingChallenge(decks[deck], env.ctx, makeRng(Date.now()), COUNT, 1, mode));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [env, decks, deck, single, round]);
 
   const pick = (d: DeckId | null) => {
@@ -72,7 +86,16 @@ export default function WritingPage() {
           <button type="button" aria-label="Close" onClick={() => goBack(navigate)} className="grid h-10 w-10 place-items-center rounded-full text-2xl font-bold text-muted hover:bg-surface-2">✕</button>
           <h1 className="text-2xl font-extrabold">Writing</h1>
         </div>
-        <p className="font-semibold text-muted">Write {COUNT} characters stroke by stroke. We check the order, direction and shape of each stroke. Doesn't change your reviews.</p>
+        <p className="font-semibold text-muted">Write {COUNT} characters. We check the order, direction and shape of each stroke. Doesn't change your reviews.</p>
+        <div role="radiogroup" aria-label="How to check" className="grid grid-cols-2 gap-2">
+          {MODES.map((m) => (
+            <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => chooseMode(m.id)}
+              className={`rounded-2xl border-2 p-3 text-left ${mode === m.id ? 'border-blue bg-blue/10' : 'border-border hover:bg-surface-2'}`}>
+              <span className="block font-extrabold">{m.label}</span>
+              <span className="block text-sm text-muted">{m.note}</span>
+            </button>
+          ))}
+        </div>
         {(deck || single) && round?.length === 0 ? <p role="alert" className="font-bold text-danger">Nothing to write there yet. Try another range.</p> : null}
         <div className="grid gap-3 sm:grid-cols-2">
           {DECKS.map((d, i) => {

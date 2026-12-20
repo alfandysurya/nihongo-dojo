@@ -191,3 +191,96 @@ export function matchOrder(user: Pt[], expected: Pt[], fit: Fit, later: Pt[][] =
   if (best >= 0 && (!mine.ok || (fit.pairs.length > 0 && bestCost < mine.cost * ORDER_RATIO))) return { verdict: 'order', at: best };
   return { verdict: mine.ok ? 'ok' : 'wrong' };
 }
+
+// ---------------------------------------------------------------- whole character ("check at the end")
+
+/** Shape slips (strokes that match none of the expected ones) allowed in a correct whole-character result. Order is never forgiven. */
+export const WHOLE_KANA_MAX_SLIPS = 0;
+export const WHOLE_KANJI_MAX_SLIPS = 1;
+
+export type WholeStatus = 'ok' | 'wrong' | 'order' | 'backwards';
+
+export interface WholeGrade {
+  correct: boolean;
+  /** Per expected stroke. drawnAs: 1-based position the user drew it at (when it was drawn). */
+  expected: { status: WholeStatus | 'missing'; drawnAs?: number }[];
+  /** Per drawn stroke (taps dropped), in drawing order. at: the expected stroke (0-based) it was matched to. */
+  user: { status: WholeStatus | 'extra'; at?: number }[];
+  /** Number of strokes beyond the expected count. */
+  extra: number;
+  /** Strokes drawn that matched none of the expected ones in shape or place. */
+  slips: number;
+}
+
+/** Grades a whole drawing against the expected strokes (point lists in the 109 box). Finds which expected stroke each drawn stroke is,
+ *  flags order (a stroke drawn at the wrong time), backwards strokes, missing and extra strokes. */
+export function gradeWhole(userStrokes: Pt[][], expectedStrokes: Pt[][], maxSlips = WHOLE_KANA_MAX_SLIPS): WholeGrade {
+  const user = userStrokes.filter((s) => pathLength(s) >= MIN_USER_LENGTH);
+  const n = expectedStrokes.length;
+  const exp = expectedStrokes.map((e) => (e.length === SAMPLES ? e : resample(e)));
+  const claimed: boolean[] = Array(n).fill(false);
+  const match: ({ at: number; backwards: boolean } | null)[] = [];
+  // The whole drawing is known: start from its bounding box instead of guessing the placement from the first stroke.
+  let fit = createFit();
+  if (user.length && n) {
+    const box = (ss: Pt[][]): [Pt, Pt] => {
+      const all = ss.flat();
+      return [[Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1]))], [Math.max(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1]))]];
+    };
+    const [ub0, ub1] = box(user), [eb0, eb1] = box(exp);
+    fit = fitOf([[ub0, eb0], [ub1, eb1]]);
+  }
+  for (const u of user) {
+    const open = exp.map((_, i) => i).filter((i) => !claimed[i]);
+    if (!open.length) { match.push(null); continue; }
+    const [first, ...rest] = open as [number, ...number[]];
+    const tryOne = (pts: Pt[]): number | null => {
+      const r = matchOrder(pts, exp[first]!, fit, rest.map((i) => exp[i]!));
+      if (r.verdict === 'ok') return first;
+      if (r.verdict === 'order' && r.at !== undefined) return rest[r.at]!;
+      return null;
+    };
+    let at = tryOne(u);
+    let backwards = false;
+    if (at === null) { at = tryOne([...u].reverse()); backwards = at !== null; }
+    if (at === null) { match.push(null); continue; }
+    claimed[at] = true;
+    fit = acceptStroke(fit, backwards ? [...u].reverse() : u, exp[at]!);
+    match.push({ at, backwards });
+  }
+  // Order: of the matched strokes, the longest run that is in increasing expected order is fine; the others were drawn at the wrong time.
+  const idx = match.map((m, k) => (m ? k : -1)).filter((k) => k >= 0);
+  const len: number[] = [];
+  const prev: number[] = [];
+  let best = -1;
+  idx.forEach((k, a) => {
+    len[a] = 1; prev[a] = -1;
+    for (let b = 0; b < a; b++) if (match[idx[b]!]!.at < match[k]!.at && len[b]! + 1 > len[a]!) { len[a] = len[b]! + 1; prev[a] = b; }
+    if (best < 0 || len[a]! >= len[best]!) best = a;
+  });
+  const inOrder = new Set<number>();
+  for (let a = best; a >= 0; a = prev[a]!) inOrder.add(idx[a]!);
+  // Strokes that matched nothing take the expected strokes nobody matched, in order (a shape slip); the rest are extra or missing.
+  const freeExp = exp.map((_, i) => i).filter((i) => !claimed[i]);
+  const gradeUser: WholeGrade['user'] = [];
+  const gradeExp: WholeGrade['expected'] = exp.map(() => ({ status: 'missing' as const }));
+  let slips = 0, extra = 0;
+  user.forEach((_, k) => {
+    const m = match[k];
+    if (m) {
+      const status: WholeStatus = !inOrder.has(k) ? 'order' : m.backwards ? 'backwards' : 'ok';
+      gradeUser.push({ status, at: m.at });
+      gradeExp[m.at] = { status, drawnAs: k + 1 };
+    } else if (freeExp.length) {
+      const at = freeExp.shift()!;
+      slips++;
+      gradeUser.push({ status: 'wrong', at });
+      gradeExp[at] = { status: 'wrong', drawnAs: k + 1 };
+    } else {
+      extra++;
+      gradeUser.push({ status: 'extra' });
+    }
+  });
+  const correct = user.length === n && slips <= maxSlips && gradeExp.every((g) => g.status === 'ok' || g.status === 'wrong');
+  return { correct, expected: gradeExp, user: gradeUser, extra, slips };
+}

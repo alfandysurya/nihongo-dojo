@@ -411,6 +411,35 @@ describe('writing questions', () => {
     expect(count('word:2', 'meaning', 3)).toBe(0);
   });
 
+  it('modes: reviews check at the end, lessons, weak practice and the default game stroke by stroke', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const ex = buildReviewExercise(ladder.introduce('kana:h:a', 'recognize', 0, 3), withStrokes, makeRng(seed));
+      if (ex?.type === 'write') expect(ex.mode).toBe('end');
+    }
+    expect(writes(buildLesson(lesson('kana', ['kana:h:a']), withStrokes, makeRng(1))).every((e) => e.mode === 'stroke')).toBe(true);
+    const weak = buildWeakPractice([byId.get('kana:h:a')!, byId.get('kanji:日')!], withStrokes, makeRng(2));
+    expect(writes(weak).every((e) => e.mode === 'stroke')).toBe(true);
+    expect(writes(buildWritingChallenge(items, withStrokes, makeRng(2), 5)).every((e) => e.mode === 'stroke')).toBe(true);
+    expect(writes(buildWritingChallenge(items, withStrokes, makeRng(2), 5, 1, 'end')).every((e) => e.mode === 'end')).toBe(true);
+  });
+
+  it('every new kana and kanji in a lesson gets exactly one write exercise whenever strokes exist and writing is on', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const [kind, ids] of [['kana', ['kana:h:a', 'kana:h:i', 'kana:h:u', 'kana:h:e', 'kana:h:o']], ['kanji', ['kanji:日', 'kanji:月']]] as const) {
+        const w = writes(buildLesson(lesson(kind, [...ids]), withStrokes, makeRng(seed)));
+        expect(w.map((e) => e.itemId).sort()).toEqual([...ids].sort());
+      }
+    }
+  });
+
+  it('mini lessons write the new kana or kanji too, stroke by stroke', () => {
+    for (const id of ['kana:h:a', 'kanji:日']) {
+      const w = writes(buildMiniLesson(byId.get(id)!, withStrokes, makeRng(3)));
+      expect(w).toHaveLength(1);
+      expect(w[0]!.mode).toBe('stroke');
+    }
+  });
+
   it('weak practice and the game include kana and kanji, never words', () => {
     const weak = buildWeakPractice([byId.get('kana:h:a')!, byId.get('kanji:日')!, byId.get('word:2')!], withStrokes, makeRng(2));
     expect(writes(weak).map((e) => e.char).sort()).toEqual(['あ', '日'].sort());
