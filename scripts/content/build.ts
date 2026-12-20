@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import Papa from 'papaparse'
 import { kana } from '../../curated/kana.ts'
+import { lookalikeTips } from '../../curated/kana-lookalikes.ts'
 import { shardBucket } from '../../src/content/shard.ts'
 import type { Kanji, KanaContent, Level, LevelContent, LookupKanji, LookupWord, Manifest, Word } from '../../src/content/types.ts'
 import { alignFurigana, clean, isKanjiChar, KANA_ONLY_RE, matchBase, parseRow, readingMap, toHira, toKata, type KanjiReadings } from './lib.ts'
@@ -364,7 +365,7 @@ mkdirSync(OUT, { recursive: true })
 const stable = (o: unknown) => JSON.stringify(o)
 const hash = (s: string, n = 12) => createHash('sha256').update(s).digest('hex').slice(0, n)
 
-const kanaContent: KanaContent = { id: 'kana', contentVersion: '', ...cur.tracks.kana, kana }
+const kanaContent: KanaContent = { id: 'kana', contentVersion: '', ...cur.tracks.kana, kana, tips: lookalikeTips }
 const levelContent = (lv: Level): LevelContent => ({ id: lv, contentVersion: '', ...cur.tracks[lv], kanji: kanjiList.filter(k => k.level === lv), words: words[lv] })
 const n5c = levelContent('n5')
 const n4c = levelContent('n4')

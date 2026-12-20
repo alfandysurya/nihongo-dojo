@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+- The kana chart popup now shows the stroke order (animated, with numbers) and an "Easy to mix up" section: tap a look-alike to jump
+  to it, with a one-line tip on how to tell the two apart.
+
 ### Changed
 - Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
   check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a
