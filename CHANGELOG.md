@@ -13,6 +13,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   to it, with a one-line tip on how to tell the two apart.
 
 ### Changed
+- The kanji page has the same look as the kana page: a Back button, the kanji drawn as the big animated stroke-order box, chips for Quiz / Practice writing / Add to My bank, and each section (story, meaning, readings, built from, sound family, structure, sentences, words, progress) as its own centered card. The layer view is a smaller coloured box that only shows the layers; the emoji are gone.
 - Popups scroll inside the screen height and keep their buttons visible, even on a small phone.
 - Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
   check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a

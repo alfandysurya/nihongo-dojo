@@ -42,12 +42,12 @@ export function KanjiStructure({ char, study }: { char: string; study: KanjiStud
       <div className="flex flex-wrap justify-center gap-1.5" role="tablist" aria-label="Layers">
         {Array.from({ length: maxLayer + 1 }, (_, d) => (
           <button key={d} type="button" role="tab" aria-selected={active === d} onClick={() => setLayer(d)}
-            className={`min-h-9 rounded-xl border-2 px-3 text-sm font-extrabold ${active === d ? 'border-blue bg-blue/15 text-blue-dark' : 'border-border text-muted hover:bg-surface-2'}`}>
+            className={`min-h-11 rounded-xl border-2 border-b-4 px-3 text-sm font-extrabold ${active === d ? 'border-blue bg-blue/15 text-blue-dark' : 'border-border text-muted hover:bg-surface-2'}`}>
             {d === 0 ? 'Whole' : `Layer ${d}`}
           </button>
         ))}
       </div>
-      <StrokeOrder strokes={study.strokes} colors={colorOf} label={char} />
+      <StrokeOrder strokes={study.strokes} colors={colorOf} label={`${char} layers`} sizeClass="w-40" controls={false} />
       {active === 0 ? (
         <p className="text-center text-sm text-muted">
           {maxLayer ? 'Tap a layer to see which strokes belong to which part.' : `${char} is a single piece with no smaller parts.`}
@@ -59,11 +59,11 @@ export function KanjiStructure({ char, study }: { char: string; study: KanjiStud
             const app = nd.e && nd.e !== char ? content?.kanjiByChar.get(nd.e) : undefined;
             const body = (
               <>
-                <span lang="ja" className="text-2xl font-bold leading-tight">{nd.e ?? '？'}</span>
+                <span lang="ja" className="text-3xl font-bold leading-tight">{nd.e ?? '？'}</span>
                 {nd.m ? <span className="max-w-24 truncate text-xs font-bold">{nd.m}</span> : null}
               </>
             );
-            const cls = 'flex min-w-16 flex-col items-center rounded-xl border-2 px-2 py-1';
+            const cls = 'flex min-h-11 min-w-16 flex-col items-center rounded-xl border-2 px-3 py-1';
             const style = { borderColor: color, backgroundColor: `${color}22` };
             return (
               <li key={i}>
