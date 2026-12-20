@@ -1,9 +1,36 @@
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
+
+import { createPortal } from 'react-dom';
+
+const KanjiDetail = lazy(() => import('../../detail/KanjiDetail'));
+
+/** The full kanji page as a panel over the lesson, so you can read everything and come back to the same card. */
+function KanjiDetailsPanel({ char, onClose }: { char: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+  // Portal: the question slides in with a transform, which would trap a fixed panel inside the card.
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={`${char} details`} className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-surface pb-[env(safe-area-inset-bottom)]">
+      <Suspense fallback={<p className="p-4 font-bold text-muted">Loading…</p>}>
+        <KanjiDetail char={char} onClose={onClose} />
+      </Suspense>
+    </div>,
+    document.body,
+  );
+}
 import { useRating } from '../../../app/rating';
 import { LEVELS, RatingButtons } from '../../../ui/RatingButtons';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
 import { Ruby } from '../../../ui/Ruby';
+import { StrokeOrder } from '../../../ui/StrokeOrder';
+import { ExampleSentences } from '../../../ui/ExampleSentences';
+import { loadKanaStrokes, useContent } from '../../../content/load';
 import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import { SpeakButton } from '../../../ui/SpeakButton';
 import { autoSpeak, spokenReading } from '../../../ui/speak';
@@ -56,7 +83,7 @@ function KanjiReadings({ on, kun, quiz }: { on: string[]; kun: string[]; quiz: s
   const total = new Set([...on, ...kun].map(clean)).size;
   const hidden = total - q.size;
   return (
-    <div className="w-full space-y-2 rounded-xl bg-surface px-3 py-2">
+    <div className="w-full space-y-2">
       {kun.length ? <ReadingRow title="Japanese" hint="kun" list={kun} quiz={q} showAll={showAll} /> : null}
       {on.length ? <ReadingRow title="Chinese" hint="on" list={on} quiz={q} showAll={showAll} /> : null}
       <div className="flex items-center gap-3 text-xs font-semibold text-muted">
@@ -99,20 +126,11 @@ function RatingMeterButton({ itemId, open, onToggle }: { itemId: string; open: b
   );
 }
 
-/** Sticky kanji header: shrinks once the card is scrolled, and (when `rateId` is set) hosts the rating dropdown on its bottom border. */
-function KanjiHeader({ k, say, rateId }: { k: { char: string; primaryMeaning: string; meanings: string[] }; say: string; rateId: string | null }) {
+/** Title row: "日 (day)" + speaker (+ rating meter). For kanji it stays pinned (frosted) while the card scrolls; the rating dropdown hangs from its bottom border. */
+function TitleRow({ char, meaning, say, rateId, sticky }: { char: string; meaning: string; say: string; rateId?: string | null; sticky?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [small, setSmall] = useState(false);
   const [open, setOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    const sc = ref.current?.closest('main');
-    if (!sc) return;
-    const on = () => setSmall((s) => (s ? sc.scrollTop > 8 : sc.scrollTop > 24)); // hysteresis avoids flicker at the threshold
-    on();
-    sc.addEventListener('scroll', on, { passive: true });
-    return () => sc.removeEventListener('scroll', on);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const down = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -122,19 +140,16 @@ function KanjiHeader({ k, say, rateId }: { k: { char: string; primaryMeaning: st
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
   }, [open]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const t = 'transition-[font-size,padding,margin,opacity,max-height] duration-200 ease-out motion-reduce:transition-none';
   return (
-    <div ref={ref} className={`sticky top-[-0.5rem] md:top-[var(--float-top,0px)] z-10 -mx-[18px] -mt-4 flex w-[calc(100%+36px)] items-center gap-4 rounded-t-2xl border-b-2 border-border/60 bg-surface-2/75 px-[18px] backdrop-blur-md md:-mt-6 ${t} ${small ? 'py-1.5' : 'py-3'}`}>
-      <div lang="ja" className={`font-bold leading-none ${t}`} style={{ fontSize: small ? 40 : 72 }}>{k.char}</div>
-      <div className="min-w-0 flex-1 text-left">
-        <div className={`font-extrabold leading-tight ${t} ${small ? 'text-lg' : 'text-2xl'}`}>{k.primaryMeaning}</div>
-        {k.meanings.length > 1 ? <div className={`truncate text-sm font-semibold text-muted ${t} ${small ? 'max-h-0 opacity-0' : 'max-h-6 opacity-100'}`}>{k.meanings.slice(1, 4).join(', ')}</div> : null}
+    <div ref={ref} className={sticky ? 'glass sticky top-[-0.5rem] z-10 -mx-4 w-[calc(100%+2rem)] border-b-2 border-border/60 px-4 py-2 md:top-[var(--float-top,0px)]' : ''} style={sticky ? { background: 'color-mix(in srgb, var(--color-surface) 90%, transparent)' } : undefined}>
+      <div className="flex items-center justify-center gap-2">
+        <h2 className="text-2xl font-extrabold"><span lang="ja">{char}</span> ({meaning})</h2>
+        <SpeakButton text={say} size="sm" />
+        {rateId ? <RatingMeterButton itemId={rateId} open={open} onToggle={() => setOpen((v) => !v)} /> : null}
       </div>
-      <SpeakButton text={say} size="sm" />
-      {rateId ? <RatingMeterButton itemId={rateId} open={open} onToggle={() => setOpen((v) => !v)} /> : null}
       {rateId && open ? (
         <div
-          className="glass absolute inset-x-0 top-full z-20 border-b-2 border-border/60 px-[18px] py-3 shadow-lg anim-fade-up"
+          className="glass absolute inset-x-0 top-full z-20 border-b-2 border-border/60 px-4 py-3 shadow-lg anim-fade-up"
           style={{ background: 'color-mix(in srgb, var(--color-surface) 86%, transparent)' }}
         >
           <RatingButtons itemId={rateId} onPick={() => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(false), 250); }} />
@@ -142,6 +157,15 @@ function KanjiHeader({ k, say, rateId }: { k: { char: string; primaryMeaning: st
       ) : null}
     </div>
   );
+}
+
+const block = 'min-w-0 space-y-2 rounded-2xl border-2 border-border bg-surface p-3';
+const h3 = 'text-center text-sm font-extrabold';
+
+function useKanaStrokes() {
+  const [strokes, setStrokes] = useState<Record<string, string[]> | null>(null);
+  useEffect(() => { let on = true; loadKanaStrokes().then((d) => { if (on) setStrokes(d); }).catch(() => {}); return () => { on = false; }; }, []);
+  return strokes;
 }
 
 type P = ExerciseViewProps<Extract<Exercise, { type: 'intro' }>>;
@@ -152,43 +176,88 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   const item = env.getItem(exercise.itemId);
   const say = spokenReading(item);
   const study = useKanjiStudy(item?.kind === 'kanji' ? item.data.char : '');
+  const [details, setDetails] = useState(false);
+  const kanaStrokes = useKanaStrokes();
+  const content = useContent();
   useEffect(() => { if (say) autoSpeak(say, 150); }, [say]);
   if (!item) return <p className="p-4 text-muted">Item not found.</p>;
 
   let body;
   if (item.kind === 'kana') {
-    const twin = env.getItem(item.data.twinId);
+    const sel = item.data;
+    const twin = env.getItem(sel.twinId);
+    const looks = sel.lookAlikes.map((id) => env.getItem(id)).filter((i) => i?.kind === 'kana');
+    const chars = [...sel.char];
     body = (
       <>
-        <div lang="ja" className="text-[96px] font-bold leading-none">{item.data.char}</div>
-        <div className="text-3xl font-extrabold text-primary-text">{item.data.romaji}</div>
+        <TitleRow char={sel.char} meaning={sel.romaji} say={say} />
+        <div className="flex flex-wrap items-start justify-center gap-3">
+          {chars.map((c, i) => {
+            const paths = kanaStrokes?.[c];
+            const small = 'ゃゅょャュョ'.includes(c);
+            return paths ? (
+              <StrokeOrder key={i} strokes={paths} label={c} sizeClass={chars.length > 1 ? 'w-28' : 'w-40'} className={small ? 'self-end scale-75 origin-bottom' : ''} />
+            ) : (
+              <div key={i} lang="ja" className="text-7xl font-bold">{c}</div>
+            );
+          })}
+        </div>
         {twin?.kind === 'kana' ? (
-          <p className="text-sm font-semibold text-muted">
-            {item.data.script === 'h' ? 'Katakana' : 'Hiragana'} twin: <span lang="ja" className="text-lg font-bold text-text">{twin.data.char}</span>
+          <p className="inline-flex items-center gap-1.5 self-center rounded-xl border-2 border-border px-3 py-1 text-sm font-extrabold">
+            {sel.script === 'h' ? 'Katakana' : 'Hiragana'}: <span lang="ja" className="text-xl">{twin.data.char}</span>
           </p>
+        ) : null}
+        {looks.length ? (
+          <section className={block} aria-label="Easy to mix up">
+            <h3 className={h3}>Easy to mix up</h3>
+            <ul className="flex flex-wrap justify-center gap-2">
+              {looks.map((o) => o?.kind === 'kana' ? (
+                <li key={o.id} className="flex min-w-16 flex-col items-center rounded-xl border-2 border-border px-3 py-1">
+                  <span lang="ja" className="text-3xl font-bold leading-tight">{o.data.char}</span>
+                  <span className="text-xs font-bold text-muted">{o.data.romaji}</span>
+                </li>
+              ) : null)}
+            </ul>
+            <ul className="space-y-1 text-left text-sm">
+              {looks.map((o) => {
+                if (o?.kind !== 'kana') return null;
+                const tip = content?.kana.tips[[sel.char, o.data.char].sort().join('')];
+                return tip ? <li key={o.id} className="rounded-lg bg-surface-2 px-2 py-1">{tip}</li> : null;
+              })}
+            </ul>
+          </section>
         ) : null}
       </>
     );
   } else if (item.kind === 'kanji') {
     const k = item.data;
+    const kw = study?.kw ?? k.primaryMeaning;
     const words = k.wordIds.slice(0, 3).map((id) => env.getItem(id)).filter((i) => i?.kind === 'word');
     body = (
       <>
         {/* Stays pinned while the details scroll underneath. */}
-        <KanjiHeader k={k} say={say} rateId={exercise.gotIt ? exercise.itemId : null} />
-        {study?.kw && study.kw.toLowerCase() !== k.primaryMeaning.toLowerCase() ? <p className="w-full text-left text-sm font-bold text-muted">Keyword: <span className="font-extrabold text-text">{study.kw}</span></p> : null}
-        {study?.story ? <StoryText text={study.story} className="w-full text-left text-sm font-semibold leading-snug" /> : null}
-        <KanjiPartsHint char={k.char} />
-        <KanjiReadings on={k.on} kun={k.kun} quiz={k.quizReadings} />
+        <TitleRow char={k.char} meaning={kw} say={say} rateId={exercise.gotIt ? exercise.itemId : null} sticky />
+        {study ? <StrokeOrder strokes={study.strokes} label={k.char} sizeClass="w-40" /> : <div lang="ja" className="text-[96px] leading-none">{k.char}</div>}
+        {study?.story ? (
+          <section className={block} aria-label="Story">
+            <h3 className={h3}>Story</h3>
+            <StoryText text={study.story} className="text-center text-sm font-semibold leading-snug" />
+          </section>
+        ) : null}
+        <section className={block} aria-label="Readings">
+          <h3 className={h3}>Readings</h3>
+          <KanjiReadings on={k.on} kun={k.kun} quiz={k.quizReadings} />
+          <KanjiPartsHint char={k.char} />
+        </section>
         {words.length ? (
-          <div className="w-full space-y-1 text-left">
-            <p className="text-sm font-extrabold">Words with <span lang="ja">{k.char}</span></p>
-            <ul className="divide-y-2 divide-border/50 rounded-xl bg-surface">
+          <section className={block} aria-label="Words">
+            <h3 className={h3}>Words with <span lang="ja">{k.char}</span></h3>
+            <ul className="space-y-2">
               {words.map((w) => {
                 if (w?.kind !== 'word') return null;
                 const here = readingInWord(w.data.furigana, k.char, [...k.on, ...k.kun]);
                 return (
-                  <li key={w.id} className="px-3 py-2">
+                  <li key={w.id} className="rounded-xl border-2 border-border px-3 py-2 text-left">
                     <div className="flex items-baseline justify-between gap-2">
                       <span lang="ja" className="text-lg font-bold">{w.data.written}<span className="ml-2 text-sm font-semibold text-muted">{w.data.reading}</span></span>
                       <span className="truncate text-right text-sm font-semibold">{w.data.meaning}</span>
@@ -201,31 +270,38 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
                 );
               })}
             </ul>
-          </div>
+          </section>
         ) : null}
-        <KanjiSentences char={k.char} wordIds={k.wordIds} max={1} compact />
+        <section className={block} aria-label="In a sentence">
+          <h3 className={h3}>In a sentence</h3>
+          <KanjiSentences char={k.char} wordIds={k.wordIds} max={1} compact />
+        </section>
+        <button type="button" onClick={() => setDetails(true)}
+          className="flex min-h-11 items-center self-center rounded-xl border-2 border-b-4 border-border bg-surface px-4 py-2 text-sm font-extrabold text-text hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">
+          See details
+        </button>
+        {details ? <KanjiDetailsPanel char={k.char} onClose={() => setDetails(false)} /> : null}
       </>
     );
   } else {
     const w = item.data;
     body = (
       <>
-        {w.furigana.length ? <Ruby segments={w.furigana} showRuby={env.showRuby} className="text-5xl font-bold leading-[1.6]" /> : <div lang="ja" className="text-5xl font-bold">{w.written}</div>}
+        <div className="flex items-center justify-center gap-2">
+          {w.furigana.length ? <Ruby segments={w.furigana} showRuby={env.showRuby} className="text-5xl font-bold leading-[1.6]" /> : <div lang="ja" className="text-5xl font-bold">{w.written}</div>}
+          <SpeakButton text={say} size="sm" />
+        </div>
         <div className="text-xl font-bold text-muted"><span lang="ja">{w.reading}</span><div className="text-sm font-semibold">{romaji(w.reading)}</div></div>
         <div className="text-2xl font-extrabold">{w.meaning}</div>
+        <ExampleSentences wordId={w.id} max={1} title="In a sentence" card />
       </>
     );
   }
   return (
     <div className="space-y-3">
-      <div>
-        <p className="text-lg font-extrabold">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
-      </div>
-      <div className={`relative flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 text-center ${item.kind === 'kanji' ? 'pt-4 pb-4 md:pt-6' : 'py-6 md:py-10'}`}>
-        {body}
-        {item.kind !== 'kanji' ? <SpeakButton text={say} className="mt-1" /> : null}
-      </div>
-      {/* Kanji carry the rating in their header; words and kana get it under the card. */}
+      <p className="text-center text-xs font-extrabold uppercase tracking-wide text-muted">{exercise.title ?? (exercise.gotIt ? 'Remember this one' : item.kind === 'kanji' ? 'New kanji' : item.kind === 'kana' ? 'New character' : 'New word')}</p>
+      <div className="relative flex flex-col gap-3 text-center">{body}</div>
+      {/* Kanji carry the rating in their title row; words and kana get it under the card. */}
       {exercise.gotIt && item.kind !== 'kanji' ? (
         <div className="space-y-1.5">
           <p className="text-sm font-extrabold text-muted">How well do you know it? Okay or better takes it off your weakest items.</p>

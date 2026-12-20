@@ -31,12 +31,12 @@ export function useSentences(wordId: string): ExampleSentence[] | undefined {
 }
 
 /** Example sentences with furigana, translation and a speaker button (reads the kana, so TTS gets it right). */
-export function ExampleSentences({ wordId, max = 2, title = 'Example' }: { wordId: string; max?: number; title?: string }) {
+export function ExampleSentences({ wordId, max = 2, title = 'Example', card = false }: { wordId: string; max?: number; title?: string; card?: boolean }) {
   const list = useSentences(wordId);
   if (!list?.length) return null;
   return (
-    <div className="space-y-2 text-left">
-      <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">{title}</h3>
+    <div className={card ? 'space-y-2 rounded-2xl border-2 border-border bg-surface p-3 text-left' : 'space-y-2 text-left'}>
+      <h3 className={card ? 'text-center text-sm font-extrabold' : 'text-sm font-extrabold uppercase tracking-wide text-muted'}>{title}</h3>
       {list.slice(0, max).map((s, i) => {
         const sp = sentenceSpans(s);
         return (

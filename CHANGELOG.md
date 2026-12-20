@@ -7,10 +7,16 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- New kanji in lessons have a "See details" button that opens the full kanji page over the lesson; Back returns to the same card.
+- Kana details now open on their own page (`/kana/<kana>`) with a Back button, instead of a popup that ran off the bottom of an iPhone
+  screen. Going Back returns to the chart where you left it; the hiragana/katakana twin is a link too.
 - The kana chart popup now shows the stroke order (animated, with numbers) and an "Easy to mix up" section: tap a look-alike to jump
   to it, with a one-line tip on how to tell the two apart.
 
 ### Changed
+- The lesson study cards (kanji, kana, word) now use the same look as the detail pages: centered "日 (day)" title with speaker, stroke-order box with the play button, and content in cards (Story, Readings, Words, In a sentence; kana: look-alikes and tips). The kanji title row stays pinned and carries the rating meter.
+- The kanji page has the same look as the kana page: a Back button, the kanji drawn as the big animated stroke-order box, chips for Quiz / Practice writing / Add to My bank, and each section (story, meaning, readings, built from, sound family, structure, sentences, words, progress) as its own centered card. The layer view is a smaller coloured box that only shows the layers; the emoji are gone.
+- Popups scroll inside the screen height and keep their buttons visible, even on a small phone.
 - Writing is more forgiving about size and position: a character drawn smaller, bigger or off-centre is accepted, and the
   check learns where you are drawing from your first strokes. Stroke order and direction are still strict, and drawing a
   later stroke early now says which stroke it was. Allowed mistakes: 2 for kana, 3 for kanji.
