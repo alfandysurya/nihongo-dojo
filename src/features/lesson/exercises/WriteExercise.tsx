@@ -45,18 +45,17 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
   const finished = done >= n;
   const showHint = !finished && !locked && (misses[done]! >= HINT_AFTER || shown === done);
 
-  useEffect(() => onCanCheck(false), [onCanCheck]);
-  // No Check button here: the answer is the drawing itself, so Enter does nothing.
-  useImperativeHandle(handle, () => ({ check: () => {} }));
+  // Nothing grades by itself: once every stroke is drawn, Check (or Enter) grades it.
+  useEffect(() => onCanCheck(finished && !locked), [finished, locked, onCanCheck]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); }, []);
-
-  // All strokes drawn: grade, after a beat so the last stroke is seen.
-  useEffect(() => {
-    if (!finished || reported.current) return;
-    reported.current = true;
-    later(() => onResult({ correct: total <= (kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES), given: ex.char, expected: ex.char }), 500);
-  }, [finished, total, kanji, ex.char, onResult, later]);
+  useImperativeHandle(handle, () => ({
+    check: () => {
+      if (!finished || reported.current) return;
+      reported.current = true;
+      onResult({ correct: total <= (kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES), given: ex.char, expected: ex.char });
+    },
+  }), [finished, total, kanji, ex.char, onResult]);
 
   const point = (e: PointerEvent<SVGSVGElement>): Pt => {
     const r = svg.current!.getBoundingClientRect();
