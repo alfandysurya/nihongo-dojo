@@ -29,19 +29,27 @@ export function metDates(xp: Map<string, number>, goal: number): Set<string> {
 
 const HAS_KANJI = /[㐀-鿿]/;
 
+/** Split a bank/override reading such as "イチ・イツ・ひと-・ひと.つ" or "いち, ひと" into separate readings. */
+export function splitReadings(reading: string): string[] {
+  const out = reading.split(/[・、,，;；/／\s]+/).map((r) => r.trim()).filter((r) => r && !/^[.\-．]+$/.test(r));
+  return [...new Set(out)];
+}
+
 export function bankToItem(b: BankRow): Item {
   if (b.type === 'kanji') {
     const data: Kanji = {
       id: b.id, char: b.written, level: 'n5', meanings: b.meanings, primaryMeaning: b.meanings[0] ?? '',
-      on: [], kun: [], quizReadings: b.reading ? [b.reading] : [], strokes: 0, freq: null, wordIds: [],
+      on: [], kun: [], quizReadings: splitReadings(b.reading), strokes: 0, freq: null, wordIds: [],
     };
     return { kind: 'kanji', id: b.id, data };
   }
   const kanaOnly = !HAS_KANJI.test(b.written);
+  const readings = splitReadings(b.reading);
+  const reading = readings[0] ?? '';
   const data: Word = {
-    id: b.id, level: 'n5', written: b.written, reading: b.reading, forms: [b.written], readings: [b.reading],
+    id: b.id, level: 'n5', written: b.written, reading, forms: [b.written], readings: readings.length ? readings : [''],
     meaning: b.meanings.join('; '), meanings: b.meanings, kanaOnly, affix: '', kanjiIds: [],
-    furigana: kanaOnly || !b.reading ? [[b.written]] : [[b.written, b.reading]], theme: b.tags[0] ?? '',
+    furigana: kanaOnly || !reading ? [[b.written]] : [[b.written, reading]], theme: b.tags[0] ?? '',
   };
   return { kind: 'word', id: b.id, data };
 }
@@ -52,11 +60,14 @@ export function applyOverride(item: Item, o: OverrideRow | undefined): Item {
   if (item.kind === 'kanji') {
     const d: Kanji = { ...item.data };
     if (o.meanings?.length) { d.meanings = o.meanings; d.primaryMeaning = o.meanings[0]; }
-    if (o.reading) d.quizReadings = [o.reading];
+    if (o.reading) d.quizReadings = splitReadings(o.reading);
     return { ...item, data: d };
   }
   const d: Word = { ...item.data };
   if (o.meanings?.length) { d.meanings = o.meanings; d.meaning = o.meanings.join('; '); }
-  if (o.reading) { d.reading = o.reading; d.readings = [o.reading, ...d.readings.filter((r) => r !== o.reading)]; }
+  if (o.reading) {
+    const mine = splitReadings(o.reading);
+    if (mine.length) { d.reading = mine[0]; d.readings = [...mine, ...d.readings.filter((r) => !mine.includes(r))]; }
+  }
   return { ...item, data: d };
 }

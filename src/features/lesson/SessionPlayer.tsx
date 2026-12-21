@@ -304,6 +304,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
               <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
                 {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+                <AlsoAccepted ex={ex} shown={expectedText} />
                 {note ? <NoteLine note={note} shown={expectedText} /> : null}
               </Banner></div>
             )
@@ -312,6 +313,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
               <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
               {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
+              <AlsoAccepted ex={ex} shown={expectedText} />
               <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
             </Banner></div>
           ) : null}
@@ -380,6 +382,20 @@ function expectedFor(ex: Exercise, env: ExerciseEnv): string {
 }
 
 /** True when the answer shown is a kana reading (a listening choice answers with the written form instead). */
+/** Typed reading questions with several right answers: list the others, each with its own romaji. */
+function AlsoAccepted({ ex, shown }: { ex: Exercise; shown: string }) {
+  if (ex.type !== 'reading') return null;
+  const rest = ex.accepted.filter((r) => r !== shown);
+  if (!rest.length) return null;
+  return (
+    <span className="mt-1 block text-sm font-semibold">
+      Also right: {rest.map((r, i) => (
+        <span key={r}>{i ? ', ' : ''}<span lang="ja">{r}</span> ({romaji(r)})</span>
+      ))}
+    </span>
+  );
+}
+
 function readingFacet(ex: Exercise): boolean {
   return ex.facet === 'reading' && ex.type !== 'listen-choice';
 }

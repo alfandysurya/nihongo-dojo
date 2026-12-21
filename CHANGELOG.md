@@ -37,6 +37,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   missed), from the answers the app already keeps for 90 days. Hover or tap a dot for a small popup below it with the date and, for a miss, what you answered.
 
 ### Fixed
+- Typed reading answers for kanji and words saved to My bank: every saved reading counts (一 accepts いち, いつ, ひと or ひとつ). Before, only all readings joined together counted.
+- Wrong-answer feedback shows the main reading with its romaji, then the other right readings, each with its own romaji, instead of running them together.
 - Sounds on iPhone: answer sounds and spoken words now play with the ring/silent switch on silent (iOS 17+), start from the
   first real tap (iOS ignores the touch-down we listened for), and come back after the app was in the background.
   Spoken words no longer get dropped when Safari was left paused.
