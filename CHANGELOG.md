@@ -16,6 +16,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   voice that stopped working is swapped for the default one.
 
 ### Added
+- Mute button (speaker icon) at the top of lessons, reviews and practice: one tap mutes answer sounds and words read aloud,
+  another turns them back on. It is the same switch as Settings > Sounds and pronunciation; speaker buttons still play when tapped.
 - Settings: a "Test sound" button plays an answer sound and says こんにちは.
 - Review has a Kana chart card next to the Kanji chart. Both charts now use a grid icon, so they no longer look like Kanji flashcards.
 - Games cards are filled with their game's colour (card, border and icon), in light and dark mode.
