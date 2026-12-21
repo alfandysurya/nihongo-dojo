@@ -8,7 +8,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 - Review has a Kana chart card next to the Kanji chart. Both charts now use a grid icon, so they no longer look like Kanji flashcards.
-- Games cards pop in, and each icon acts out its game now and then (flip, type, write, duel, zap), one at a time. Off under Reduce Motion.
+- Games cards are filled with their game's colour (card, border and icon), in light and dark mode.
 
 ### Changed
 - Writing is more forgiving: strokes may land further from the model (start, end and middle), be a bit shorter or longer, and wobble
