@@ -6,12 +6,18 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- iPhone: app sounds now mix with music from other apps instead of pausing it, and follow the ring/silent switch. Settings has an
+  "On iPhone silent mode" choice: Stay quiet (default, music keeps playing) or Play anyway (sounds on silent, other music pauses).
+
 ### Fixed
 - Sounds on iPhone stopped again after the app was in the background (lock screen, switching apps), most of all from the Home
   Screen. The first tap after coming back now starts a fresh sound player and unlocks spoken words again, and a Japanese
   voice that stopped working is swapped for the default one.
 
 ### Added
+- Mute button (speaker icon) at the top of lessons, reviews and practice: one tap mutes answer sounds and words read aloud,
+  another turns them back on. It is the same switch as Settings > Sounds and pronunciation; speaker buttons still play when tapped.
 - Settings: a "Test sound" button plays an answer sound and says こんにちは.
 - Review has a Kana chart card next to the Kanji chart. Both charts now use a grid icon, so they no longer look like Kanji flashcards.
 - Games cards are filled with their game's colour (card, border and icon), in light and dark mode.

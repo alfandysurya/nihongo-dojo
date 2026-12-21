@@ -11,7 +11,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
-import { play, setSoundOn, useSoundOn } from '../../ui/sound';
+import { hasAudioSession, play, setPlayOnSilent, setSoundOn, usePlayOnSilent, useSoundOn } from '../../ui/sound';
 import { speak } from '../../ui/speak';
 import { writingPref } from '../../app/writingPref';
 import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
@@ -107,6 +107,7 @@ function Appearance() {
   const furigana = furiganaPref.use();
   const { pref } = useTheme();
   const sound = useSoundOn();
+  const onSilent = usePlayOnSilent();
   const name = namePref.use();
   return (
     <Card>
@@ -140,6 +141,17 @@ function Appearance() {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Plays answer sounds and reads new words aloud. Speaker buttons always work. Check your volume if you hear nothing.</p>
+      {hasAudioSession() ? (
+        <>
+          <div className="mb-1 mt-4 text-sm font-bold" id="silent-label">On iPhone silent mode</div>
+          <div role="radiogroup" aria-labelledby="silent-label" className="grid grid-cols-2 gap-2">
+            {([false, true] as const).map((on) => (
+              <button key={String(on)} role="radio" aria-checked={onSilent === on} onClick={() => setPlayOnSilent(on)} className={`min-h-11 rounded-xl border-2 border-b-4 px-2 text-sm font-extrabold ${onSilent === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'Play anyway' : 'Stay quiet'}</button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted">{onSilent ? 'Sounds play even on silent, but your music from other apps pauses while Nihongo Dojo is open.' : 'Sounds mix with your music. When the ring/silent switch is on silent, the app stays quiet too.'}</p>
+        </>
+      ) : null}
       <button type="button" onClick={() => { play('correct'); speak('こんにちは'); }} className="mt-2 min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test sound</button>
     </Card>
   );

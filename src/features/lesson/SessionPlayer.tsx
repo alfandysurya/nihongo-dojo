@@ -1,5 +1,6 @@
 import { useVisibleViewport } from '../../ui/useVisibleViewport';
 import { play } from '../../ui/sound';
+import { MuteButton } from '../../ui/MuteButton';
 import { autoSpeak, spokenReading, stopSpeaking } from '../../ui/speak';
 import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
@@ -269,6 +270,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           <ProgressBar value={progress} label="Session progress" />
         </div>
         {headerRight ? <div className="text-sm font-extrabold text-muted">{headerRight}</div> : null}
+        <MuteButton />
         {timeLimit ? (
           <div role="timer" aria-label={`${secsLeft} seconds left`} className={`grid h-10 min-w-12 place-items-center rounded-full border-2 px-2 text-sm font-extrabold tabular-nums ${timed && secsLeft <= 3 ? 'border-danger text-danger anim-pop' : 'border-border text-muted'}`}>
             ⏱ {timed ? secsLeft : '–'}

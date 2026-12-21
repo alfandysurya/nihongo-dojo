@@ -30,10 +30,29 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
-/** iPhone: with the ring/silent switch on silent, Web Audio is muted unless the page says it plays media (iOS 17+). */
-function usePlaybackSession(): void {
-  const nav = navigator as Navigator & { audioSession?: { type: string } };
-  try { if (nav.audioSession) nav.audioSession.type = 'playback'; } catch { /* older Safari */ }
+/** iPhone audio session (iOS 17+). "ambient" (default): our sounds mix with music from other apps and follow the
+ *  ring/silent switch. "playback": sounds play on silent too, but iOS pauses other apps' music while the app is open. */
+const SILENT_KEY = 'nd-sound-silent';
+const silentListeners = new Set<() => void>();
+type AudioSessionNav = Navigator & { audioSession?: { type: string } };
+
+export function hasAudioSession(): boolean {
+  return typeof navigator !== 'undefined' && !!(navigator as AudioSessionNav).audioSession;
+}
+export function playOnSilent(): boolean {
+  try { return localStorage.getItem(SILENT_KEY) === 'play'; } catch { return false; }
+}
+export function setPlayOnSilent(on: boolean): void {
+  try { if (on) localStorage.setItem(SILENT_KEY, 'play'); else localStorage.removeItem(SILENT_KEY); } catch { /* ignore */ }
+  applySession();
+  silentListeners.forEach((l) => l());
+}
+export function usePlayOnSilent(): boolean {
+  return useSyncExternalStore((cb) => { silentListeners.add(cb); return () => { silentListeners.delete(cb); }; }, playOnSilent, () => false);
+}
+function applySession(): void {
+  const nav = navigator as AudioSessionNav;
+  try { if (nav.audioSession) nav.audioSession.type = playOnSilent() ? 'playback' : 'ambient'; } catch { /* older Safari */ }
 }
 
 /** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown). After the app
@@ -43,10 +62,9 @@ function usePlaybackSession(): void {
 let stale = false;
 export function initSound(): void {
   if (typeof window === 'undefined') return;
-  let session = false;
+  applySession();
   const unlock = () => {
     if (!soundOn()) return;
-    if (!session) { usePlaybackSession(); session = true; }
     if (ctx && (stale || ctx.state === 'closed' || (ctx.state as string) === 'interrupted')) {
       void ctx.close().catch(() => undefined);
       ctx = null;
