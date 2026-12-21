@@ -12,3 +12,10 @@ describe('romaji', () => {
     expect(romaji('-さん')).toBe('san');
   });
 });
+
+describe('romaji for several readings', () => {
+  it('keeps readings apart instead of running them together', () => {
+    expect(romaji('いち・いつ・ひと・ひとつ')).toBe('ichi · itsu · hito · hitotsu');
+    expect(romaji('イチ・ひと.つ')).toBe('ichi · hitotsu');
+  });
+});
