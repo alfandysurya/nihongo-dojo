@@ -6,7 +6,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- Sounds on iPhone stopped again after the app was in the background (lock screen, switching apps), most of all from the Home
+  Screen. The first tap after coming back now starts a fresh sound player and unlocks spoken words again, and a Japanese
+  voice that stopped working is swapped for the default one.
+
 ### Added
+- Settings: a "Test sound" button plays an answer sound and says こんにちは.
 - Review has a Kana chart card next to the Kanji chart. Both charts now use a grid icon, so they no longer look like Kanji flashcards.
 - Games cards are filled with their game's colour (card, border and icon), in light and dark mode.
 

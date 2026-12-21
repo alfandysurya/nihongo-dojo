@@ -11,7 +11,8 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
-import { setSoundOn, useSoundOn } from '../../ui/sound';
+import { play, setSoundOn, useSoundOn } from '../../ui/sound';
+import { speak } from '../../ui/speak';
 import { writingPref } from '../../app/writingPref';
 import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
@@ -138,7 +139,8 @@ function Appearance() {
           <button key={String(on)} role="radio" aria-checked={sound === on} onClick={() => setSoundOn(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${sound === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-muted">Plays answer sounds and reads new words aloud. Speaker buttons always work. On iPhone, sounds follow the ring/silent switch.</p>
+      <p className="mt-2 text-xs text-muted">Plays answer sounds and reads new words aloud. Speaker buttons always work. Check your volume if you hear nothing.</p>
+      <button type="button" onClick={() => { play('correct'); speak('こんにちは'); }} className="mt-2 min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test sound</button>
     </Card>
   );
 }

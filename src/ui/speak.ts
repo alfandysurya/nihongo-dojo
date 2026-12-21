@@ -5,7 +5,7 @@ import { soundOn } from './sound';
 let voice: SpeechSynthesisVoice | null | undefined;
 
 function jaVoice(): SpeechSynthesisVoice | null {
-  if (voice !== undefined && voice !== null) return voice;
+  if (voice) return voice;
   const all = window.speechSynthesis?.getVoices() ?? [];
   // Prefer a higher quality voice when the device has one (e.g. Kyoko / Otoya enhanced on iPhone).
   voice = all.find((v) => v.lang.replace('_', '-') === 'ja-JP' && /enhanced|premium|kyoko/i.test(v.name))
@@ -36,6 +36,16 @@ export function speak(text: string, rate = 0.85): void {
   u.rate = rate;
   const v = jaVoice();
   if (v) u.voice = v;
+  // iPhone can hand back a voice that stopped working after the app was in the background: then the utterance fails
+  // at once. Forget that voice and say it again with the default Japanese voice.
+  u.onerror = (e) => {
+    if (!v || e.error === 'interrupted' || e.error === 'canceled') return;
+    voice = undefined;
+    const again = new SpeechSynthesisUtterance(u.text);
+    again.lang = 'ja-JP';
+    again.rate = rate;
+    s.speak(again);
+  };
   s.speak(u);
 }
 
@@ -65,17 +75,26 @@ export function spokenReading(item: Item | undefined): string {
 }
 
 /** iPhone Safari only allows speech after a real tap (touchend or click: pointerdown/touchstart do not count), and
- *  auto-play (lesson words, said 350 ms after an answer) is outside the tap. Say nothing, silently, on the first tap. */
+ *  auto-play (lesson words, said 350 ms after an answer) is outside the tap. Say nothing, silently, on the first tap,
+ *  and again on the first tap after every trip to the background (iOS can lock speech again then). */
 export function initSpeech(): void {
   if (!canSpeak()) return;
-  const events = ['touchend', 'click', 'keydown'] as const;
+  let unlocked = false;
   const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    const s = window.speechSynthesis;
+    if (s.paused) s.resume();
+    if (s.speaking || s.pending) return; // something is already playing from this tap
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
-    window.speechSynthesis.speak(u);
+    s.speak(u);
     jaVoice();
-    for (const ev of events) window.removeEventListener(ev, unlock, { capture: true });
   };
-  for (const ev of events) window.addEventListener(ev, unlock, { capture: true, passive: true });
+  // Bubble phase, so a speaker button's own speak() in the same tap goes first and this one stays out of its way.
+  for (const ev of ['touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlock, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { unlocked = false; voice = undefined; }
+  });
   window.speechSynthesis.addEventListener?.('voiceschanged', () => { voice = undefined; });
 }

@@ -36,14 +36,25 @@ function usePlaybackSession(): void {
   try { if (nav.audioSession) nav.audioSession.type = 'playback'; } catch { /* older Safari */ }
 }
 
-/** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown), and stops it
- *  again when the app goes to the background. So: on every tap, if audio is not running, start it and play one
- *  silent sample, which is what makes iOS actually open the output. */
+/** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown). After the app
+ *  was in the background (lock screen, app switch, call) iOS can leave the old AudioContext silent while it still
+ *  says "running", most of all in a Home Screen app. So after every trip to the background the next tap throws the
+ *  old context away and makes a new one, inside that tap, and plays one silent sample to open the output. */
+let stale = false;
 export function initSound(): void {
   if (typeof window === 'undefined') return;
-  usePlaybackSession();
+  let session = false;
   const unlock = () => {
-    if (!soundOn() || ctx?.state === 'running') return;
+    if (!soundOn()) return;
+    if (!session) { usePlaybackSession(); session = true; }
+    if (ctx && (stale || ctx.state === 'closed' || (ctx.state as string) === 'interrupted')) {
+      void ctx.close().catch(() => undefined);
+      ctx = null;
+    } else if (ctx) {
+      if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+      return;
+    }
+    stale = false;
     const ac = audio();
     if (!ac) return;
     try {
@@ -55,8 +66,9 @@ export function initSound(): void {
   };
   for (const ev of ['touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlock, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+    if (document.visibilityState === 'hidden') stale = true;
   });
+  window.addEventListener('pagehide', () => { stale = true; });
 }
 
 /** One soft bell-like note: a sine with a quiet octave on top and a fast attack, smooth decay. */
