@@ -6,6 +6,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- iPhone: app sounds now mix with music from other apps instead of pausing it, and follow the ring/silent switch. Settings has an
+  "On iPhone silent mode" choice: Stay quiet (default, music keeps playing) or Play anyway (sounds on silent, other music pauses).
+
 ### Fixed
 - Sounds on iPhone stopped again after the app was in the background (lock screen, switching apps), most of all from the Home
   Screen. The first tap after coming back now starts a fresh sound player and unlocks spoken words again, and a Japanese
