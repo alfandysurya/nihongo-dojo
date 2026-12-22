@@ -15,6 +15,7 @@ import { downloadBlob } from '../bank/download';
 import { hasAudioSession, play, setPlayOnSilent, setSoundOn, usePlayOnSilent, useSoundOn } from '../../ui/sound';
 import { speak } from '../../ui/speak';
 import { writingPref } from '../../app/writingPref';
+import { hideEnglishPref } from '../../app/hideEnglishPref';
 import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
 import { checkForUpdate, hardReload, type UpdateResult } from '../../app/update';
@@ -164,6 +165,7 @@ function Appearance() {
 export default function SettingsPage() {
   const settings = useSettings();
   const writing = writingPref.use();
+  const hideEnglish = hideEnglishPref.use();
   const [pending, setPending] = useState<{ summary: Record<string, number>; apply(): Promise<void> } | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState('');
@@ -197,6 +199,10 @@ export default function SettingsPage() {
         <label className="mb-4 flex items-center gap-3 text-sm font-bold">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={writing} onChange={(e) => writingPref.set(e.target.checked)} />
           <span>Writing questions<span className="block text-xs font-normal text-muted">Draw kana and kanji stroke by stroke in lessons and reviews. The Writing game always works. Saved on this device.</span></span>
+        </label>
+        <label className="mb-4 flex items-center gap-3 text-sm font-bold">
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={hideEnglish} onChange={(e) => hideEnglishPref.set(e.target.checked)} />
+          <span>Hide the English of example sentences<span className="block text-xs font-normal text-muted">Try the Japanese first, then tap Show English. Saved on this device.</span></span>
         </label>
         <label className="mb-4 block text-sm font-bold">New items per day
           <input className={input} type="number" min={1} max={100} value={settings.newPerDay} onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 100) void saveSettings({ newPerDay: n }); }} />
@@ -245,7 +251,7 @@ export default function SettingsPage() {
         <ul className="space-y-2 text-sm">
           <li>Kanji data from KANJIDIC via kanjiapi.dev, © EDRDG, <a className="font-bold text-blue" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</li>
           <li>Word lists from open-anki-jlpt-decks, MIT license.</li>
-          <li>Example sentences from <a className="font-bold text-blue" href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba.org</a> (CC BY 2.0 FR), via Kanjium.</li>
+          <li>Example sentences from <a className="font-bold text-blue" href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba.org</a> (CC BY 2.0 FR), via Kanjium. Sentences without that credit under them are our own.</li>
           <li>Kanji parts and sound families from <a className="font-bold text-blue" href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noreferrer">Kanjium</a> and KRADFILE (© EDRDG, Michael Raine, James Rose), CC BY-SA 4.0.</li>
           <li>Stroke order from <a className="font-bold text-blue" href="https://kanjivg.tagaini.net" target="_blank" rel="noreferrer">KanjiVG</a> (© Ulrich Apel), <a className="font-bold text-blue" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>.</li>
           <li>WanaKana for romaji to kana input, MIT license.</li>

@@ -40,7 +40,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/grammar.json', 'content/manifest.json', 'content/kanji-parts.json', 'content/sentences.json', 'content/kanji-study.json'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', 'content/kana.json', 'content/n5.json', 'content/n4.json', 'content/grammar.json', 'content/manifest.json', 'content/kanji-parts.json', 'content/sentences.json', 'content/word-sentences.json', 'content/glossary.json', 'content/kanji-study.json'],
         navigateFallback: base + 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [

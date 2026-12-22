@@ -168,17 +168,37 @@ function parsePattern(src: string, level: Level): GrammarPattern {
   }
 }
 
+function checkText(x: { f: Furi[]; r: string }, at: string): string[] {
+  const bad = x.f.flatMap(([t, y]) => (new RegExp(`[${KANJI}]`).test(t) && !y ? [`${at}: no furigana on ${t}`] : []))
+  return /^[\x20-\x7e]+$/.test(x.r) ? bad : [...bad, `${at}: odd romaji "${x.r}"`]
+}
+
+/** English that isn't in the sentence, kanji without furigana, options that make no question. */
+export function checkSentence(s: GrammarSentence, at: string): string[] {
+  const bad: string[] = []
+  const flat = (f: Furi[]) => f.map(([t]) => t).join('')
+  const text = (x: { f: Furi[]; r: string }) => bad.push(...checkText(x, at))
+  if (grammarSpans(s).en.length !== s.c.filter((c) => c.en).length) {
+    const hit = new Set(grammarSpans(s).en.map(([a, b]) => s.en.slice(a, b).toLowerCase()))
+    bad.push(`${at}: English not found: ${s.c.filter((c) => c.en && !hit.has(c.en.toLowerCase())).map((c) => c.en).join(', ')}`)
+  }
+  for (const c of s.c) {
+    text(c)
+    if (!c.wrong) continue
+    if (c.wrong.length < 2) bad.push(`${at}: only ${c.wrong.length} wrong option`)
+    for (const w of c.wrong) text(w)
+    const all = [c, ...c.wrong].map((x) => flat(x.f))
+    if (new Set(all).size !== all.length) bad.push(`${at}: an option appears twice`)
+  }
+  return bad
+}
+
 /** Everything that would make a broken question. Empty = fine. */
 export function checkGrammar(g: GrammarContent): string[] {
   const bad: string[] = []
-  const kanji = new RegExp(`[${KANJI}]`)
   const seen = new Set<string>()
   const texts = new Map<string, string>()
-  const flat = (f: Furi[]) => f.map(([t]) => t).join('')
-  const text = (at: string, x: { f: Furi[]; r: string }) => {
-    for (const [t, y] of x.f) if (kanji.test(t) && !y) bad.push(`${at}: no furigana on ${t}`)
-    if (!/^[\x20-\x7e]+$/.test(x.r)) bad.push(`${at}: odd romaji "${x.r}"`)
-  }
+  const text = (at: string, x: { f: Furi[]; r: string }) => bad.push(...checkText(x, at))
   for (const p of g.patterns) {
     if (seen.has(p.id)) bad.push(`${p.id}: used twice`)
     seen.add(p.id)
@@ -199,18 +219,7 @@ export function checkGrammar(g: GrammarContent): string[] {
       if (s.en.endsWith('?') && !s.asks && !/か$/.test(ja)) bad.push(`${at}: a question with neither か nor ？`)
       if (!s.c.some((c) => c.main)) bad.push(`${at}: pattern not marked`)
       if (s.order && s.c.length > 9) bad.push(`${at}: ${s.c.length} words to put in order`)
-      if (grammarSpans(s).en.length !== s.c.filter((c) => c.en).length) {
-        const hit = new Set(grammarSpans(s).en.map(([a, b]) => s.en.slice(a, b).toLowerCase()))
-        bad.push(`${at}: English not found: ${s.c.filter((c) => c.en && !hit.has(c.en.toLowerCase())).map((c) => c.en).join(', ')}`)
-      }
-      for (const c of s.c) {
-        text(at, c)
-        if (!c.wrong) continue
-        if (c.wrong.length < 2) bad.push(`${at}: only ${c.wrong.length} wrong option`)
-        for (const w of c.wrong) text(at, w)
-        const all = [c, ...c.wrong].map((x) => flat(x.f))
-        if (new Set(all).size !== all.length) bad.push(`${at}: an option appears twice`)
-      }
+      bad.push(...checkSentence(s, at))
     }
   }
   return bad

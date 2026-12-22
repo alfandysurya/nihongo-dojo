@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadKanaStrokes, loadKanjiStudy, useContent, type ContentIndex } from '../../content/load';
+import { loadKanaStrokes, loadKanjiStudy, loadWordSentences, useContent, type ContentIndex } from '../../content/load';
 import { writingPref } from '../../app/writingPref';
 import type { SessionContext } from '../../domain/session';
 import { canListen } from '../../ui/speak';
 import { shouldShowFurigana } from '../../domain/furigana';
+import type { GrammarSentence } from '../../content/types';
 import type { Item } from '../../domain/model';
 import { useCardMap, useItemResolver } from '../../data/queries';
 
@@ -26,6 +27,13 @@ export function useSessionEnv(): SessionEnv | null {
   const resolve = useItemResolver();
   const cards = useCardMap();
   const [strokes, setStrokes] = useState<Record<string, string[]> | null>(null);
+  const [sentences, setSentences] = useState<Record<string, GrammarSentence[]> | null>(null);
+  // Sentences for the missing-word questions. A failed load just means none of those.
+  useEffect(() => {
+    let live = true;
+    loadWordSentences().catch(() => ({})).then((all) => { if (live) setSentences(all); });
+    return () => { live = false; };
+  }, []);
   // Stroke paths for the writing exercise: kana by character, kanji by character. A failed load just means no writing questions.
   useEffect(() => {
     let live = true;
@@ -36,7 +44,7 @@ export function useSessionEnv(): SessionEnv | null {
     return () => { live = false; };
   }, []);
   return useMemo(() => {
-    if (!content || !resolve || !cards || !strokes) return null;
+    if (!content || !resolve || !cards || !strokes || !sentences) return null;
     const pools = new Map<string, Item[]>();
     const add = (it: Item | undefined) => {
       if (!it) return;
@@ -57,9 +65,10 @@ export function useSessionEnv(): SessionEnv | null {
       get listening() { return canListen(); },
       get writing() { return writingPref.get(); },
       strokes: (item) => (item.kind === 'kana' ? strokes[item.data.char] : item.kind === 'kanji' ? strokes[item.data.char] : undefined),
+      sentences: (item) => sentences[item.id],
       pool: (item) => (pools.get(poolKey(item)) ?? []).filter((i) => i.id !== item.id),
     };
     const showRuby = (char: string) => shouldShowFurigana(char, (c) => cards.get(`kanji:${c}#meaning`)?.stage ?? 0);
     return { content, ctx, getItem: resolve, showRuby, cards };
-  }, [content, resolve, cards, strokes]);
+  }, [content, resolve, cards, strokes, sentences]);
 }

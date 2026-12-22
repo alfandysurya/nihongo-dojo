@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Kana, Kanji, Lesson, Word } from '../content/types';
+import type { GrammarSentence, Kana, Kanji, Lesson, Word } from '../content/types';
 import type { Exercise } from './exercise';
 import { gradeMeaning, normMeaning, normReading } from './grading';
 import type { Item } from './model';
@@ -462,5 +462,26 @@ describe('writing questions', () => {
     expect(game.every((e) => e.type === 'write')).toBe(true);
     expect(buildWritingChallenge(items, ctx, makeRng(2))).toEqual([]);
     expect(writes(buildWritingChallenge(items, { ...withStrokes, writing: false }, makeRng(2)))).toHaveLength(10);
+  });
+});
+
+describe('a word missing from its sentence', () => {
+  const item = byId.get('word:2')!;
+  const sentence = { en: 'I drink water.', c: [{ f: [['水', 'みず']], r: 'mizu', main: true, wrong: [{ f: [['本', 'ほん']], r: 'hon' }] }, { f: [['を']], r: 'o' }, { f: [['飲', 'の'], ['みます']], r: 'nomimasu' }] } as GrammarSentence;
+  const withSentence: SessionContext = { ...ctx, sentences: (i) => (i.id === item.id ? [sentence] : undefined) };
+  const ask = (facet: 'meaning' | 'reading', stage: 1 | 3, c = withSentence) => Array.from({ length: 300 }, (_, n) => buildReviewExercise({ ...ladder.introduce(item.id, facet, 0), stage }, c, makeRng(n))!);
+
+  it('is about 1 in 3 meaning questions, on the same card', () => {
+    const fills = ask('meaning', 1).flatMap((e) => (e.type === 'grammar-fill' ? [e] : []));
+    expect(fills.length).toBeGreaterThan(70);
+    expect(fills.length).toBeLessThan(130);
+    for (const e of fills) {
+      expect(e.cardId).toBe('word:2#meaning');
+      expect(e.blank).toBe(0);
+      expect(e.options[e.answer]!.r).toBe('mizu');
+    }
+  });
+  it('never replaces a typed answer, a reading question, or anything when there is no sentence', () => {
+    for (const e of [...ask('meaning', 3), ...ask('reading', 1), ...ask('meaning', 1, ctx)]) expect(e.type).not.toBe('grammar-fill');
   });
 });

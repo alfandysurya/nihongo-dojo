@@ -17,6 +17,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
+- Example sentences do more for you:
+  - 267 short sentences of our own for the 241 words of Minna lessons 1 to 5, made of words and grammar from that lesson or
+    earlier. They replace the harder Tatoeba ones for those words, and give a sentence to words that had none.
+  - Tap a word to see its dictionary form, reading, romaji and meaning, and open its card. Tap a particle to see what it does.
+    Endings and particles link to the grammar that explains them, on a page you can read without starting the lesson.
+  - The English waits until you tap "Show English". Settings, Study turns that off.
+  - Reviews of newer words sometimes show a sentence with the word missing: pick the right one. It counts for the same card.
 - Grammar: a new tab on Learn with 195 N5 and N4 patterns in 80 short lessons, in the order of the textbook Minna no Nihongo
   (book I = N5, book II = N4). Each pattern has a card with how to build it and two example sentences, then questions: fill in the
   blank, put the words in order, pick the meaning. Patterns come back in Review like words and kanji. The explanations and

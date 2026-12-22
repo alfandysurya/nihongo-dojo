@@ -1,0 +1,91 @@
+# これ これ
+This is a dictionary. | *これ[あれ,この]>This は 辞書{じしょ}>a_dictionary です>is
+Is this yours? | *これ[その,だれ]>this は あなたの>yours です>Is か
+# それ それ
+That is my umbrella. | *それ[その,だれ]>That は 私{わたし}>my の 傘{かさ}>umbrella です>is
+# あれ あれ
+What is that over there? | *あれ[これ,この]>that_over_there は 何{なん}>What です>is か
+# この この
+This bag is mine. | *この[これ,だれ]>This かばん>bag は 私{わたし}の>mine です>is
+# その その
+Whose is that umbrella? | *その[それ,この]>that 傘{かさ}>umbrella は だれの>Whose です>is か
+# あの あの
+That car over there is the teacher's. | *あの[これ,この]>That 車{くるま}>car は 先生{せんせい}の>the_teacher's です>is
+# 本 ほん
+This is a Japanese book. | これ>This は 日本語{にほんご}>Japanese の *本{ほん}[新聞{しんぶん},ノート]>book です>is
+Whose is this book? | この>this *本{ほん}[傘{かさ},時計{とけい}]>book は だれの>Whose です>is か
+# 辞書 じしょ
+Is that an English dictionary? | それ>that は 英語{えいご}>English の *辞書{じしょ}[雑誌{ざっし},新聞{しんぶん}]>dictionary です>Is か
+# 雑誌 ざっし
+This is a magazine about cars. | これ>This は 車{くるま}>cars の>about *雑誌{ざっし}[鍵{かぎ},辞書{じしょ}]>a_magazine です>is
+# 新聞 しんぶん
+That is not today's newspaper. | それ>That は 今日{きょう}>today's の *新聞{しんぶん}[本{ほん},手帳{てちょう}]>newspaper じゃ_ありません>is_not
+# ノート ノート
+This notebook is Lina's. | この>This *ノート[ラジオ,傘{かさ}]>notebook は ^リナさんの>Lina's です>is
+# 手帳 てちょう
+Is that planner yours? | その>that *手帳{てちょう}[名刺{めいし},鍵{かぎ}]>planner は あなたの>yours です>Is か
+# 名刺 めいし
+This is my business card. | これ>This は 私{わたし}>my の *名刺{めいし}[手帳{てちょう},時計{とけい}]>business_card です>is
+# カード カード
+Is this Mori's card? | これ>this は ^森{もり}さん>Mori's の *カード[ノート,かばん]>card です>Is か
+# 鉛筆 えんぴつ
+This is not a pencil. | これ>This は *鉛筆{えんぴつ}[ボールペン,本{ほん}]>a_pencil じゃ_ありません>is_not
+# ボールペン ボールペン
+Is that a ballpoint pen or a pencil? | それ>that は *ボールペン[ノート,カード]>a_ballpoint_pen です>Is か、 鉛筆{えんぴつ}>a_pencil です か
+# シャープペンシル シャープペンシル
+That mechanical pencil is Ali's. | その>That *シャープペンシル[テレビ,手帳{てちょう}]>mechanical_pencil は ^アリさんの>Ali's です>is
+# 鍵 かぎ
+This is the car key. | これ>This は 車{くるま}>car の *鍵{かぎ}[傘{かさ},本{ほん}]>key です>is
+# 傘 かさ
+That umbrella is not mine. | その>That *傘{かさ}[鍵{かぎ},机{つくえ}]>umbrella は 私{わたし}の>mine じゃ_ありません>is_not
+# 時計 とけい
+This is a Japanese watch. | これ>This は ^日本{にほん}>Japanese の *時計{とけい}[車{くるま},新聞{しんぶん}]>watch です>is
+# かばん かばん
+Is that Emma's bag? | あれ>that は ^エマさん>Emma's の *かばん[時計{とけい},椅子{いす}]>bag です>Is か
+# カメラ カメラ
+This camera is Tanaka's. | この>This *カメラ[ラジオ,かばん]>camera は ^田中{たなか}さんの>Tanaka's です>is
+# テレビ テレビ
+That is a Korean TV. | それ>That は ^韓国{かんこく}>Korean の *テレビ[カメラ,本{ほん}]>TV です>is
+# ラジオ ラジオ
+This is not a radio. | これ>This は *ラジオ[時計{とけい},テレビ]>a_radio じゃ_ありません>is_not
+# 車 くるま
+That is the teacher's car. | あれ>That は 先生{せんせい}>the_teacher's の *車{くるま}[傘{かさ},机{つくえ}]>car です>is
+Is this a German car? | これ>this は ^ドイツ>German の *車{くるま}[雑誌{ざっし},コーヒー]>car です>Is か
+# 机 つくえ
+This desk is the teacher's. | この>This *机{つくえ}[椅子{いす},車{くるま}]>desk は 先生{せんせい}の>the_teacher's です>is
+# 椅子 いす
+Whose is that chair? | あの>that *椅子{いす}[机{つくえ},傘{かさ}]>chair は だれの>Whose です>is か
+# チョコレート チョコレート
+This is chocolate from Germany. | これ>This は ^ドイツ>Germany の>from *チョコレート[コーヒー,新聞{しんぶん}]>chocolate です>is
+# コーヒー コーヒー
+This is coffee from Brazil. | これ>This は ^ブラジル>Brazil の>from *コーヒー[チョコレート,車{くるま}]>coffee です>is
+# 英語 えいご
+Emma is an English teacher. | ^エマさん>Emma は *英語{えいご}[日本語{にほんご},車{くるま}]>English の 先生{せんせい}>teacher です>is
+# 日本語 にほんご
+This is a Japanese newspaper. | これ>This は *日本語{にほんご}[英語{えいご},先生{せんせい}]>Japanese の 新聞{しんぶん}>newspaper です>is
+# 語 ご
+That is a magazine in Chinese. | それ>That は ^中国{ちゅうごく}>Chinese *語{ご}[人{じん},歳{さい}] の>in 雑誌{ざっし}>a_magazine です>is
+# 何 なん
+What is this? | これ>this は *何{なん}[だれ,どなた]>What です>is か
+# 何 なん prefix
+What kind of magazine is that? | それ>that は *何{なん}[だれ,どなた]>What_kind の>of 雑誌{ざっし}>magazine です>is か
+# 本 ほん suffix
+Two pencils, please. | 鉛筆{えんぴつ}>pencils を 二{に}>Two *本{ほん}[人{にん},歳{さい}] ください>please
+# そう そう
+Yes, that's right. | はい>Yes、 *そう[だれ,何{なん}]>that's_right です
+# 違う ちがう
+No, that's wrong. | いいえ>No、 *違{ちが}います[そうです,どうぞ]>that's_wrong
+# どうぞ どうぞ
+This is coffee. Here you are. | -コーヒー>coffee です。>is *どうぞ[えっ,はい]>Here_you_are
+# あのう あのう
+Excuse me, is this your umbrella? | -*あのう[はい,そうです]>Excuse_me、 これ>this は あなた>your の 傘{かさ}>umbrella です>is か
+# えっ えっ
+What? Is this mine? | -*えっ[はい,どうぞ]>What、 これ>this は 私{わたし}の>mine です>Is か
+# どうもありがとうございます どうもありがとうございます
+Chocolate? Thank you very much. | -チョコレート>Chocolate です か。 *どうも_ありがとう_ございます[どうぞ,いいえ、違{ちが}います]>Thank_you_very_much
+# そうですか そうですか
+Is that Tanaka's car? I see. | -あれ>that は ^田中{たなか}さん>Tanaka's の 車{くるま}>car です>Is か。 *そうですか[どうぞ,初{はじ}めまして]>I_see
+# これからお世話になります これからおせわになります
+I am Ali. I look forward to your help. | -^アリ>Ali です。>am *これから_お世話{せわ}に_なります>I_look_forward_to_your_help
+# こちらこそ こちらこそ
+The pleasure is mine. Pleased to meet you. | -*こちらこそ[失礼{しつれい}_ですが,いいえ]>The_pleasure_is_mine、 どうぞ_よろしく_お願{ねが}いします>Pleased_to_meet_you

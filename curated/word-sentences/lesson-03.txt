@@ -1,0 +1,93 @@
+# ここ ここ
+This place is a classroom. | *ここ[この,どこ]>This_place は 教室{きょうしつ}>a_classroom です>is
+# そこ そこ
+The key is there. | 鍵{かぎ}>The_key は *そこ[ここ,その]>there です>is
+# あそこ あそこ
+The restroom is over there. | お手洗{てあら}い>The_restroom は *あそこ[ここ,あの]>over_there です>is
+# どこ どこ
+Where is the elevator? | エレベーター>the_elevator は *どこ[だれ,いくら]>Where です>is か
+# こちら こちら
+The cafeteria is this way. | 食堂{しょくどう}>The_cafeteria は *こちら[あちら,どちら]>this_way です>is
+# そちら そちら
+Is the lobby over there (near you)? | ロビー>the_lobby は *そちら[こちら,どちら]>over_there です>Is か
+# あちら あちら
+The stairs are that way. | 階段{かいだん}>The_stairs は *あちら[こちら,どちら]>that_way です>are
+# どちら どちら
+Where is your company? | 会社{かいしゃ}>your_company は *どちら[どなた,いくら]>Where です>is か
+# 教室 きょうしつ
+Where is the Japanese classroom? | 日本語{にほんご}>Japanese の *教室{きょうしつ}[食堂{しょくどう},会社{かいしゃ}]>classroom は どこ>Where です>is か
+# 食堂 しょくどう
+The cafeteria is on the first floor. | *食堂{しょくどう}[教室{きょうしつ},階段{かいだん}]>The_cafeteria は 一階{いっかい}>the_first_floor です>is
+# 部屋 へや
+This is Mori's room. | ここ>This は ^森{もり}さん>Mori's の *部屋{へや}[会社{かいしゃ},国{くに}]>room です>is
+Where is the teacher's room? | 先生{せんせい}>the_teacher's の *部屋{へや}[階段{かいだん},靴{くつ}]>room は どこ>Where です>is か
+# トイレ トイレ
+Excuse me, where is the toilet? | -すみません>Excuse_me、 *トイレ[ロビー,ネクタイ]>the_toilet は どこ>where です>is か
+# お手洗い おてあらい
+The restroom is this way. | *お手洗{てあら}い[階段{かいだん},電話{でんわ}]>The_restroom は こちら>this_way です>is
+# 階段 かいだん
+Is the staircase over there? | *階段{かいだん}[部屋{へや},会社{かいしゃ}]>the_staircase は あそこ>over_there です>Is か
+# エレベーター エレベーター
+The elevator is there. | *エレベーター[食堂{しょくどう},トイレ]>The_elevator は そこ>there です>is
+# 自動販売機 じどうはんばいき
+The vending machine is on the second floor. | *自動販売機{じどうはんばいき}[階段{かいだん},教室{きょうしつ}]>The_vending_machine は 二階{にかい}>the_second_floor です>is
+# 電話 でんわ
+Whose phone is this? | これ>this は だれ>Whose の *電話{でんわ}[ネクタイ,部屋{へや}]>phone です>is か
+# ロビー ロビー
+The lobby is on the first floor. | *ロビー[食堂{しょくどう},会社{かいしゃ}]>The_lobby は 一階{いっかい}>the_first_floor です>is
+# 国 くに
+Emma's country is the UK. | ^エマさん>Emma's の *国{くに}[会社{かいしゃ},大学{だいがく}]>country は ^イギリス>the_UK です>is
+What country are you from? | お *国{くに}[部屋{へや},電話{でんわ}]>country は どちら>What です>are か
+# 会社 かいしゃ
+This is a computer company. | これ>This は コンピューター>computer の *会社{かいしゃ}[教室{きょうしつ},雑誌{ざっし}]>company です>is
+# うち うち
+My house is over there. | 私{わたし}>My の *うち[会社{かいしゃ},国{くに}]>house は あそこ>over_there です>is
+# 靴 くつ
+These are Italian shoes. | これ>These は ^イタリア>Italian の *靴{くつ}[ネクタイ,ワイン]>shoes です>are
+How much are those shoes? | その>those *靴{くつ}[時計{とけい},電話{でんわ}]>shoes は いくら>How_much です>are か
+# ネクタイ ネクタイ
+Whose tie is that? | それ>that は だれ>Whose の *ネクタイ[靴{くつ},傘{かさ}]>tie です>is か
+# ワイン ワイン
+Where is this wine from? | これ>this は どこ>Where の>from *ワイン[靴{くつ},カメラ]>wine です>is か
+# 地下 ちか
+The wine is in the basement. | ワイン>The_wine は *地下{ちか}[ロビー,教室{きょうしつ}]>the_basement です>is
+# 階 かい
+The classroom is on the fifth floor. | 教室{きょうしつ}>The_classroom は 五{ご}>the_fifth *階{かい}[円{えん},歳{さい}]>floor です>is
+# 何階 なんがい
+What floor is the cafeteria on? | 食堂{しょくどう}>the_cafeteria は *何階{なんがい}[いくら,だれ]>What_floor です>is か
+# 円 えん
+This tie is two thousand yen. | この>This ネクタイ>tie は 二千{にせん}>two_thousand *円{えん}[階{かい},歳{さい}]>yen です>is
+# いくら いくら
+How much is this camera? | この>this カメラ>camera は *いくら[だれ,どこ]>How_much です>is か
+# 百 ひゃく
+This pencil is one hundred yen. | この>This 鉛筆{えんぴつ}>pencil は *百{ひゃく}[千{せん},十{じゅう}]>one_hundred 円{えん}>yen です>is
+# 千 せん
+That book is one thousand yen. | その>That 本{ほん}>book は *千{せん}[百{ひゃく},二万{にまん}]>one_thousand 円{えん}>yen です>is
+# 万 まん
+That watch is thirty thousand yen. | その>That 時計{とけい}>watch は 三{さん} *万{まん}[百{びゃく},千{ぜん}]>thirty_thousand 円{えん}>yen です>is
+# 下さい ください
+This book, please. | この>This 本{ほん}>book を *ください[いくら,どこ]>please
+# じゃ じゃ
+Well then, this wine, please. | -*じゃ[いいえ,えっ]>Well_then、 この>this ワイン>wine を ください>please
+# どうも どうも
+Is the toilet over there? Thanks. | -トイレ>the_toilet は あちら>over_there です>Is か。 *どうも[どうぞ,いいえ]>Thanks
+# すみません すみません
+Excuse me, how much is this? | -*すみません[どうぞ,はい]>Excuse_me、 これ>this は いくら>how_much です>is か
+# いらっしゃいませ いらっしゃいませ
+Welcome. This way, please. | -*いらっしゃいませ[すみません,初{はじ}めまして]>Welcome。 こちら>This_way へ どうぞ>please
+# 見せてください みせてください
+Please show me that watch. | その>that 時計{とけい}>watch を *見{み}せて_ください>Please_show_me
+# イタリア イタリア
+These shoes are from Italy. | この>These 靴{くつ}>shoes は *^イタリア[^タイ,^ドイツ]>Italy の>from です>are
+# スイス スイス
+This is a Swiss watch. | これ>This は *^スイス[^インド,^フランス]>Swiss の 時計{とけい}>watch です>is
+# フランス フランス
+Is this wine from France? | この>this ワイン>wine は *^フランス[^日本{にほん},^スイス]>France の>from です>Is か
+# ジャカルタ ジャカルタ
+Lina's company is in Jakarta. | ^リナさん>Lina's の 会社{かいしゃ}>company は *^ジャカルタ[^バンコク,^ベルリン]>Jakarta です>is
+# バンコク バンコク
+My house is in Bangkok. | 私{わたし}>My の うち>house は *^バンコク[^ジャカルタ,^ベルリン]>Bangkok です>is
+# ベルリン ベルリン
+Is your university in Berlin? | 大学{だいがく}>your_university は *^ベルリン[^バンコク,^ジャカルタ]>Berlin です>Is か
+# 新大阪 しんおおさか
+Is this Shin-Osaka? | ここ>this は *^新大阪{しんおおさか}[^ベルリン,^バンコク]>Shin-Osaka です>Is か

@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import type { ExampleSentence } from '../content/load';
-import type { GrammarSentence, TypedSpan, WordType } from '../content/types';
+import type { GrammarSentence, TapWord, TypedSpan, WordType } from '../content/types';
 import { grammarSpans } from '../domain/grammar';
 
 /** Each kind of word has one colour, everywhere. Other words stay plain. */
@@ -12,8 +12,8 @@ const look = (s: Span | undefined) => (s?.type ? COLOR[s.type] : 'text-text');
 /** What the colours mean, shown once under a list of sentences. */
 export function WordColorKey() {
   return (
-    <p className="flex justify-center gap-4 text-xs font-extrabold" aria-label="Word colours">
-      <span className={COLOR.v}>Verb</span><span className={COLOR.p}>Particle</span><span className={COLOR.a}>Adjective</span>
+    <p className="flex flex-wrap justify-center gap-x-4 text-xs font-extrabold" aria-label="Word colours">
+      <span className={COLOR.v}>Verb</span><span className={COLOR.p}>Particle</span><span className={COLOR.a}>Adjective</span><span className="font-semibold text-muted">Tap a word for its meaning</span>
     </p>
   );
 }
@@ -96,11 +96,14 @@ export function grammarColors(s: GrammarSentence): SentenceSpans {
   return { ja: paint(jaTypes(g), boxes(at.ja)), r: paint(rTypes(g), boxes(at.r)), en: paint(at.en.map(([a, b, word]) => [a, b, typeOf.get(word)]), boxes(at.en)) };
 }
 
-function wrap(key: string | number, text: ReactNode, span: Span | undefined, extra = ''): ReactNode {
-  if (!span) return <span key={key}>{text}</span>;
-  if (!span.box) return <span key={key} className={`font-bold ${look(span)}`}>{text}</span>;
+/** Makes a piece of text part of the tappable word `w`; the word's first piece is its button for the keyboard. */
+const tap = (w: number, first: boolean, name: string) => (w < 0 ? {} : { 'data-w': w, ...(first ? { role: 'button', tabIndex: 0, 'aria-label': name } : {}) });
+
+function wrap(key: string | number, text: ReactNode, span: Span | undefined, extra = '', props: object = {}): ReactNode {
+  if (!span) return <span key={key} {...props}>{text}</span>;
+  if (!span.box) return <span key={key} {...props} className={`font-bold ${look(span)}`}>{text}</span>;
   const left = span.a === span.box[0] ? 'rounded-l pl-0.5' : '', right = span.b === span.box[1] ? 'rounded-r pr-0.5' : '';
-  return <mark key={key} className={`${BOX} ${look(span)} ${left} ${right}${extra}`}>{text}</mark>;
+  return <mark key={key} {...props} className={`${BOX} ${look(span)} ${left} ${right}${extra}`}>{text}</mark>;
 }
 
 /** Plain text (romaji or English) with coloured spans. */
@@ -119,10 +122,11 @@ export function ColoredText({ text, spans, glow }: { text: string; spans: Span[]
 }
 
 /** Furigana sentence with coloured words. The main word gets one box across its characters (even when its furigana is
- *  split over several kanji), and `strong(ch)` underlines the characters you're studying inside it. */
-export function ColoredRuby({ f, spans, strong, furigana = true, glow }: { f: ExampleSentence['f']; spans: Span[]; strong?: (ch: string) => boolean; furigana?: boolean; glow?: Glow }) {
+ *  split over several kanji), and `strong(ch)` underlines the characters you're studying inside it. `words` can be tapped. */
+export function ColoredRuby({ f, spans, strong, furigana = true, glow, words = [] }: { f: ExampleSentence['f']; spans: Span[]; strong?: (ch: string) => boolean; furigana?: boolean; glow?: Glow; words?: TapWord[] }) {
   const spanAt = (i: number) => spans.find(({ a, b }) => i >= a && i < b)
   const boxed = spans.some((s) => s.box)
+  const sentence = f.map(([t]) => t).join('')
   let pos = 0
   return (
     <span lang="ja" className="text-lg leading-[2]">
@@ -130,21 +134,22 @@ export function ColoredRuby({ f, spans, strong, furigana = true, glow }: { f: Ex
         const start = pos
         pos += t.length
         // Runs of characters that share a colour, so a word inside one furigana block stays one piece.
-        const runs: { from: number; text: string; span?: Span; strong: boolean }[] = []
+        const runs: { from: number; text: string; span?: Span; strong: boolean; word: number }[] = []
         ;[...t].forEach((ch, j) => {
           const span = spanAt(start + j)
+          const word = words.findIndex(([a, b]) => start + j >= a && start + j < b)
           // Studied again later in the sentence: marked too, unless it is in a coloured word of its own.
           const st = !!strong?.(ch) && (!boxed || !!span?.box || !span?.type)
           const last = runs[runs.length - 1]
-          if (last && last.span === span && last.strong === st) last.text += ch
-          else runs.push({ from: start + j, text: ch, span, strong: st })
+          if (last && last.span === span && last.strong === st && last.word === word) last.text += ch
+          else runs.push({ from: start + j, text: ch, span, strong: st, word })
         })
-        const pieces = runs.map(({ from, text, span, strong: st }, j) => {
+        const pieces = runs.map(({ from, text, span, strong: st, word }, j) => {
           const under = st ? ' underline decoration-blue decoration-2 underline-offset-4' : ''
           // No box from the build: the studied characters get one of their own.
           const own = st && !span?.box ? { a: from, b: from + text.length, type: span?.type, box: [from, from + text.length] as Range } : span
           // This piece can be only part of the span: round the box at its real ends.
-          return wrap(j, sung(text, from, glow), own && { ...own, a: from, b: from + text.length }, under)
+          return wrap(j, sung(text, from, glow), own && { ...own, a: from, b: from + text.length }, under, tap(word, from === words[word]?.[0], sentence.slice(words[word]?.[0], words[word]?.[1])))
         })
         return r && furigana ? <ruby key={si}>{pieces}<rt className="sung text-[0.45em] font-normal" data-sung={rubyState(start, start + t.length, glow)}>{r}</rt></ruby> : <span key={si}>{pieces}</span>
       })}

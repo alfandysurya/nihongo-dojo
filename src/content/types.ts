@@ -107,6 +107,10 @@ export type WordType = 'v' | 'p' | 'a';
 /** [jaStart, jaEnd, romajiStart, romajiEnd, type]: character offsets (scripts/content/wordTypes.ts). */
 export type TypedSpan = [number, number, number, number, WordType];
 
+/** A word you can tap: [jaStart, jaEnd, word, ...grammar patterns ("n5:te-imasu")]. word = a course word id, a key of
+ *  glossary.json, or "p:は" for a particle (scripts/content/sentenceWords.ts). */
+export type TapWord = [number, number, string, ...string[]];
+
 /** One word (or fixed ending) of a grammar sentence. */
 export interface GrammarChunk {
   f: Furi[];
@@ -122,6 +126,7 @@ export interface GrammarSentence {
   asks?: true; // a question asked by tone alone (no か): it ends in ？, not 。
   order?: true; // can be asked as "put the words in order"
   g?: TypedSpan[]; // its verbs, particles and adjectives
+  t?: TapWord[]; // what each word is
   groups?: number[]; // sizes of the parts that may trade places (the last stays last); absent = one fixed order
 }
 

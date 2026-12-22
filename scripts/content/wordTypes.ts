@@ -72,12 +72,14 @@ function typeOf(toks: FullTok[], i: number, ending: 'v' | 'a' | undefined): Word
     case '動詞': return s !== t.basic_form && /^(かた|方)$/.test(next?.surface_form ?? '') ? undefined : 'v' // 読みかた is a noun
     case '助動詞':
       if (ending === 'v' && s.startsWith('だ') && /[んい]$/.test(prev!.surface_form)) return 'v' // 飲んだ, 泳いだ
+      if (s === 'でし' && ending === 'v') return 'v' // 寝ませんでした
       if (COPULA.has(t.basic_form ?? '')) return s === 'な' && ending === 'a' ? 'a' : undefined
       return ending
     case '形容詞': return d === '自立' ? 'a' : ending ?? 'a'
     case '連体詞': return s.endsWith('な') && !/^[こそあど]んな$/.test(s) ? 'a' : undefined // 大きな
     case '名詞':
       if (next?.pos === '動詞' && SURU.has(next.basic_form ?? '') && (d === 'サ変接続' || s === '安定' || /^[おご御]$/.test(prev?.surface_form ?? ''))) return 'v'
+      if (s === 'の' && prev?.pos === '名詞' && (!next || next.pos === '助動詞' || next.pos === '記号' || next.surface_form === 'じゃ')) return 'p' // 私のです
       // 健康を, 自由の: used as a noun.
       if (d === '形容動詞語幹') return next?.pos === '助詞' && /^[をがのは]$/.test(next.surface_form) ? undefined : 'a'
       if (d === '接尾' && s === 'そう') return ending

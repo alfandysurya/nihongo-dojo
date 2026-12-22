@@ -26,6 +26,7 @@ const KanjiChart = lazy(() => import('./features/kanji/KanjiChart'));
 const SearchPage = lazy(() => import('./features/search/SearchPage'));
 const KanjiDetail = lazy(() => import('./features/detail/KanjiDetail'));
 const WordDetail = lazy(() => import('./features/detail/WordDetail'));
+const GrammarDetail = lazy(() => import('./features/detail/GrammarDetail'));
 const VocabHistory = lazy(() => import('./features/vocab/VocabHistory'));
 const BankPage = lazy(() => import('./features/bank/BankPage'));
 const BankForm = lazy(() => import('./features/bank/BankForm'));
@@ -65,6 +66,7 @@ export function App() {
             <Route path="/search" element={<SearchPage />} />
             <Route path="/kanji/:char" element={<KanjiDetail />} />
             <Route path="/word/:id" element={<WordDetail />} />
+            <Route path="/grammar/:level/:slug" element={<GrammarDetail />} />
             <Route path="/vocab-of-day" element={<VocabHistory />} />
             <Route path="/bank" element={<BankPage />} />
             <Route path="/bank/new" element={<BankForm />} />

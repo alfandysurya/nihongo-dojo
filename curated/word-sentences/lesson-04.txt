@@ -1,0 +1,110 @@
+# 起きる おきる
+I get up at six every morning. | 毎朝{まいあさ}>every_morning 六時{ろくじ}>six に>at *起{お}きます[寝{ね}ます,休{やす}みます]>get_up
+What time did you get up today? | 今日{きょう}>today 何時{なんじ}>What_time に *起{お}きました[働{はたら}きました,寝{ね}ました]>get_up か
+# 寝る ねる
+I go to bed at eleven every night. | 毎晩{まいばん}>every_night 十一時{じゅういちじ}>eleven に>at *寝{ね}ます[起{お}きます,働{はたら}きます]>go_to_bed
+I didn't sleep last night. | 昨日{きのう}の晩{ばん}>last_night *寝{ね}ません_でした[起{お}きません_でした,働{はたら}きません_でした]>didn't_sleep
+# 働く はたらく
+Tanaka works from Monday to Friday. | ^田中{たなか}さん>Tanaka は 月曜日{げつようび}>Monday から>from 金曜日{きんようび}>Friday まで>to *働{はたら}きます[寝{ね}ます,休{やす}みます]>works
+I don't work on Sundays. | 日曜日{にちようび}>Sundays は *働{はたら}きません[寝{ね}ません,起{お}きません]>don't_work
+# 休む やすむ
+I rest from twelve to one. | 十二時{じゅうにじ}>twelve から>from 一時{いちじ}>one まで>to *休{やす}みます[働{はたら}きます,起{お}きます]>rest
+Mori took yesterday off. | ^森{もり}さん>Mori は 昨日{きのう}>yesterday *休{やす}みました[働{はたら}きました,起{お}きました]>took
+# 勉強 べんきょう
+I studied until ten last night. | 昨日{きのう}の晩{ばん}>last_night 十時{じゅうじ}>ten まで>until *勉強{べんきょう}しました[休{やす}みました,寝{ね}ました]>studied
+Do you study every day? | 毎日{まいにち}>every_day *勉強{べんきょう}します[起{お}きます,休{やす}みます]>study か
+# 終る おわる
+The movie ends at nine. | 映画{えいが}>The_movie は 九時{くじ}>nine に>at *終{お}わります[働{はたら}きます,起{お}きます]>ends
+What time does your work end? | 会社{かいしゃ}>your_work は 何時{なんじ}>What_time に *終{お}わります[寝{ね}ます,起{お}きます]>end か
+# デパート デパート
+The department store is open from ten to eight. | *デパート[大学{だいがく},会社{かいしゃ}]>The_department_store は 十時{じゅうじ}>ten から>from 八時{はちじ}>eight まで>to です>is
+# 銀行 ぎんこう
+The bank closes at three. | *銀行{ぎんこう}[図書館{としょかん},デパート]>The_bank は 三時{さんじ}>three まで>closes_at です
+# 郵便局 ゆうびんきょく
+What time does the post office close? | *郵便局{ゆうびんきょく}[図書館{としょかん},銀行{ぎんこう}]>the_post_office は 何時{なんじ}>What_time まで>close です か
+# 図書館 としょかん
+The library is closed on Mondays. | *図書館{としょかん}[郵便局{ゆうびんきょく},食堂{しょくどう}]>The_library は 月曜日{げつようび}>Mondays が 休{やす}み>closed です>is
+# 今 いま
+What time is it now? | *今{いま}[昨日{きのう},明日{あした}]>now 何時{なんじ}>What_time です>is か
+# 時 じ
+It is four o'clock now. | 今{いま}>now 四{よ}>four *時{じ}[分{ふん},円{えん}]>o'clock です>is
+# 分 ふん
+It is five past ten now. | 今{いま}>now 十時{じゅうじ}>ten 五{ご}>five *分{ふん}[時{じ},階{かい}] です>is
+# 半 はん
+I get up at half past seven. | 七時{しちじ}>seven *半{はん}[円{えん},分{ふん}]>half_past に>at 起{お}きます>get_up
+# 何時 なんじ
+What time do you go to bed every night? | 毎晩{まいばん}>every_night *何時{なんじ}[何番{なんばん},何曜日{なんようび}]>What_time に 寝{ね}ます>go_to_bed か
+# 何分 なんぷん
+How many minutes past ten is it now? | 今{いま}>now 十時{じゅうじ}>ten *何分{なんぷん}[何番{なんばん},何曜日{なんようび}]>how_many_minutes です>is か
+# 午前 ごぜん
+The bank opens at nine in the morning. | 銀行{ぎんこう}>The_bank は *午前{ごぜん}[午後{ごご},今晩{こんばん}]>in_the_morning 九時{くじ}>nine から>opens_at です
+# 午後 ごご
+The movie starts at two in the afternoon. | 映画{えいが}>The_movie は *午後{ごご}[午前{ごぜん},今朝{けさ}]>in_the_afternoon 二時{にじ}>two から>starts_at です
+# 朝 あさ
+I study in the morning. | *朝{あさ}[夜{よる},昼{ひる}]>in_the_morning 勉強{べんきょう}します>study
+# 昼 ひる
+I work during the day. | *昼{ひる}[朝{あさ},晩{ばん}]>during_the_day は 働{はたら}きます>work
+# 晩 ばん
+I worked until ten on Monday evening. | 月曜日{げつようび}>Monday の *晩{ばん}[朝{あさ},昼{ひる}]>evening 十時{じゅうじ}>ten まで>until 働{はたら}きました>worked
+# 夜 よる
+I work from eight at night. | *夜{よる}[朝{あさ},昼{ひる}]>at_night 八時{はちじ}>eight から>from 働{はたら}きます>work
+# 一昨日 おととい
+I didn't work the day before yesterday. | *おととい[昨日{きのう},あさって]>the_day_before_yesterday 働{はたら}きません_でした>didn't_work
+# 昨日 きのう
+Yesterday was Saturday. | *昨日{きのう}[今日{きょう},明日{あした}]>Yesterday は 土曜日{どようび}>Saturday でした>was
+I studied yesterday. | *昨日{きのう}[明日{あした},あさって]>yesterday 勉強{べんきょう}しました>studied
+# 今日 きょう
+What day of the week is it today? | *今日{きょう}[昨日{きのう},明日{あした}]>today は 何曜日{なんようび}>What_day_of_the_week です>is か
+# 明日 あした
+Tomorrow is a holiday. | *明日{あした}[昨日{きのう},今日{きょう}]>Tomorrow は 休{やす}み>a_holiday です>is
+Will you work tomorrow? | *明日{あした}[昨日{きのう},おととい]>tomorrow 働{はたら}きます>work か
+# 明後日 あさって
+The day after tomorrow is Friday. | *あさって[おととい,今日{きょう}]>The_day_after_tomorrow は 金曜日{きんようび}>Friday です>is
+# 今朝 けさ
+I got up at five this morning. | *今朝{けさ}[今晩{こんばん},明日{あした}]>this_morning 五時{ごじ}>five に>at 起{お}きました>got_up
+# 今晩 こんばん
+I'll study until ten tonight. | *今晩{こんばん}[今朝{けさ},昨日{きのう}]>tonight 十時{じゅうじ}>ten まで>until 勉強{べんきょう}します>study
+# 休み やすみ
+My day off is Wednesday. | *休{やす}み[会社{かいしゃ},映画{えいが}]>My_day_off は 水曜日{すいようび}>Wednesday です>is
+# 毎朝 まいあさ
+What time do you get up every morning? | *毎朝{まいあさ}[毎晩{まいばん},今晩{こんばん}]>every_morning 何時{なんじ}>What_time に 起{お}きます>get_up か
+# 毎晩 まいばん
+I study Japanese every night. | *毎晩{まいばん}[毎朝{まいあさ},今朝{けさ}]>every_night 日本語{にほんご}>Japanese を 勉強{べんきょう}します>study
+# 毎日 まいにち
+I work from nine to five every day. | *毎日{まいにち}[毎晩{まいばん},昨日{きのう}]>every_day 九時{くじ}>nine から>from 五時{ごじ}>five まで>to 働{はたら}きます>work
+# 月曜日 げつようび
+Tomorrow is Monday. | 明日{あした}>Tomorrow は *月曜日{げつようび}[土曜日{どようび},木曜日{もくようび}]>Monday です>is
+# 火曜日 かようび
+The department store is closed on Tuesdays. | デパート>The_department_store は *火曜日{かようび}[水曜日{すいようび},日曜日{にちようび}]>Tuesdays が 休{やす}み>closed です>is
+# 水曜日 すいようび
+Yesterday was not Wednesday. | 昨日{きのう}>Yesterday は *水曜日{すいようび}[火曜日{かようび},金曜日{きんようび}]>Wednesday じゃ_ありません_でした>was_not
+# 木曜日 もくようび
+I don't work on Thursdays. | *木曜日{もくようび}[月曜日{げつようび},土曜日{どようび}]>Thursdays は 働{はたら}きません>don't_work
+# 金曜日 きんようび
+On Friday I worked until eight. | *金曜日{きんようび}[木曜日{もくようび},日曜日{にちようび}]>Friday は 八時{はちじ}>eight まで>until 働{はたら}きました>worked
+# 土曜日 どようび
+Is the bank closed on Saturdays? | 銀行{ぎんこう}>the_bank は *土曜日{どようび}[火曜日{かようび},水曜日{すいようび}]>Saturdays が 休{やす}み>closed です>Is か
+# 日曜日 にちようび
+I get up at ten on Sundays. | *日曜日{にちようび}[金曜日{きんようび},月曜日{げつようび}]>Sundays は 十時{じゅうじ}>ten に>at 起{お}きます>get_up
+# 何曜日 なんようび
+What day is the library closed? | 図書館{としょかん}>the_library の 休{やす}み>closed は *何曜日{なんようび}[何時{なんじ},何番{なんばん}]>What_day です>is か
+# 番号 ばんごう
+What is the number of this room? | この>this 部屋{へや}>room の *番号{ばんごう}[休{やす}み,映画{えいが}]>the_number は 何番{なんばん}>What です>is か
+# 何番 なんばん
+What is your phone number? | 電話{でんわ}>your_phone は *何番{なんばん}[何時{なんじ},何曜日{なんようび}]>What です>is か
+# 映画 えいが
+The movie is from seven to nine. | *映画{えいが}[銀行{ぎんこう},図書館{としょかん}]>The_movie は 七時{しちじ}>seven から>from 九時{くじ}>nine まで>to です>is
+# ～から ～から
+I work from ten. | 十時{じゅうじ}>ten *から[まで,に]>from 働{はたら}きます>work
+# ～まで ～まで
+I slept until noon. | 十二時{じゅうにじ}>noon *まで[から,に]>until 寝{ね}ました>slept
+# 大変ですね たいへんですね
+Do you work every night? That sounds hard. | -毎晩{まいばん}>every_night 働{はたら}きます>work か。 *大変{たいへん}ですね[初{はじ}めまして,どうぞ]>That_sounds_hard
+# ニューヨーク ニューヨーク
+It is 4 a.m. in New York now. | *^ニューヨーク[^ロンドン,^ペキン]>New_York は 今{いま}>now 午前{ごぜん}>a.m. 四時{よじ}>4 です>is
+# ペキン ペキン
+What time is it in Beijing now? | *^ペキン[^ロンドン,^ロサンゼルス]>Beijing は 今{いま}>now 何時{なんじ}>What_time です>is か
+# ロサンゼルス ロサンゼルス
+It is 8 p.m. in Los Angeles now. | *^ロサンゼルス[^ペキン,^ニューヨーク]>Los_Angeles は 今{いま}>now 午後{ごご}>p.m. 八時{はちじ}>8 です>is
+# ロンドン ロンドン
+It is 9 p.m. in London now. | *^ロンドン[^ニューヨーク,^ペキン]>London は 今{いま}>now 午後{ごご}>p.m. 九時{くじ}>9 です>is
