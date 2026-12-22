@@ -12,6 +12,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
+- N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. The vocabulary part is ready (21
+  questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
+  Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
 - A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
   Lesson names sit beside the circles.

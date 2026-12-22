@@ -29,7 +29,7 @@ vi.mock('../content/load', () => ({
 }));
 
 import { db, SYNCED_TABLES } from './db';
-import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards } from './repo';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards, saveExamPart } from './repo';
 import { studyDate } from '../domain/time';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
@@ -226,5 +226,29 @@ describe('bank csv', () => {
     const text = await blob.text();
     expect(text).toContain('stage_meaning');
     expect(text).toContain('犬');
+  });
+});
+
+describe('practice exam part', () => {
+  it('keeps the best score, gives lesson XP and leaves cards and the answer log alone', async () => {
+    await wipe();
+    await ensureCards(['word:1'], 1, Date.now());
+    const before = await db.cards.toArray();
+    await saveExamPart('exam:n5:1:vocab', 14, 21, 20, Date.now());
+    await saveExamPart('exam:n5:1:vocab', 10, 21, 21, Date.now());
+    expect((await db.lessons.get('exam:n5:1:vocab'))!.accuracy).toBeCloseTo(14 / 21);
+    expect(await db.cards.toArray()).toEqual(before);
+    expect(await db.answers.count()).toBe(0);
+    const [day] = await db.activity.toArray();
+    expect(day).toMatchObject({ lessonXp: 20, answered: 41, correct: 24 });
+    expect(await db.outbox.get(['lessons', 'exam:n5:1:vocab'])).toBeTruthy();
+  });
+
+  it('does not count a perfect part as a perfect lesson', async () => {
+    await wipe();
+    const row = (lessonId: string) => ({ lessonId, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 });
+    await db.lessons.bulkPut(Array.from({ length: 9 }, (_, i) => row(`lesson:n5:${i}`)));
+    const r = await saveExamPart('exam:n5:1:vocab', 21, 21, 21, Date.now());
+    expect(r.newAchievements).not.toContain('perfect-10');
   });
 });

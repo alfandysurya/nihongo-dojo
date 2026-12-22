@@ -156,6 +156,26 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
   return { xp, newAchievements };
 }
 
+/** A finished practice exam part: best score kept in `lessons` (synced), lesson XP, answers counted for the day.
+ *  Cards, their schedule and the answer log are never touched. */
+export async function saveExamPart(key: string, right: number, total: number, answered: number, now: number): Promise<{ xp: number; newAchievements: string[] }> {
+  const perfect = total > 0 && right === total;
+  const xp = await writeTx(async (ctx) => {
+    const existing = await db.lessons.get(key);
+    await ctx.put('lessons', {
+      lessonId: key,
+      completedAt: existing ? Math.min(existing.completedAt, now) : now,
+      accuracy: Math.max(existing?.accuracy ?? 0, total ? right / total : 0),
+      perfect: Boolean(existing?.perfect) || perfect,
+    });
+    const earned = lessonXp({ perfect, combos: 0 });
+    await bumpActivity(ctx, now, { lessonXp: earned, answered, correct: right });
+    return earned;
+  });
+  // The score is saved by now: a failed award check must not look like a failed save.
+  return { xp, newAchievements: await checkAchievements(now).catch(() => []) };
+}
+
 /** First-in-session review answer: scheduler.answer, answers log, activity (reviews, reviewsCorrect). */
 export async function recordReview(card: Card, a: AnswerInput, now: number): Promise<Card> {
   return writeTx(async (ctx) => {
@@ -438,7 +458,7 @@ export async function checkAchievements(now: number): Promise<string[]> {
     wordsTotal: words.length,
     n5TestPassed: lessons.some((l) => LEVEL_TEST_ID('n5').test(l.lessonId)),
     n4TestPassed: lessons.some((l) => LEVEL_TEST_ID('n4').test(l.lessonId)),
-    perfectLessons: lessons.filter((l) => l.perfect && !/test/i.test(l.lessonId)).length,
+    perfectLessons: lessons.filter((l) => l.perfect && !/^exam:|test/i.test(l.lessonId)).length,
     bankItems: bank.filter((b) => !b.deletedAt).length,
   };
   const fresh = newlyEarned(summary, new Set(have.map((a) => a.id)));
