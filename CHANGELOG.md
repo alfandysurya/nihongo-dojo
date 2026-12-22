@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
+- N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. The vocabulary part is ready (21
+  questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
+  Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 
 ### Fixed

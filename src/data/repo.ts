@@ -152,6 +152,25 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
   return { xp, newAchievements };
 }
 
+/** A finished practice exam part: best score kept in `lessons` (synced), lesson XP, answers counted for the day.
+ *  Cards, their schedule and the answer log are never touched. */
+export async function saveExamPart(key: string, right: number, total: number, answered: number, now: number): Promise<{ xp: number; newAchievements: string[] }> {
+  const perfect = total > 0 && right === total;
+  const xp = await writeTx(async (ctx) => {
+    const existing = await db.lessons.get(key);
+    await ctx.put('lessons', {
+      lessonId: key,
+      completedAt: existing ? Math.min(existing.completedAt, now) : now,
+      accuracy: Math.max(existing?.accuracy ?? 0, total ? right / total : 0),
+      perfect: Boolean(existing?.perfect) || perfect,
+    });
+    const earned = lessonXp({ perfect, combos: 0 });
+    await bumpActivity(ctx, now, { lessonXp: earned, answered, correct: right });
+    return earned;
+  });
+  return { xp, newAchievements: await checkAchievements(now) };
+}
+
 /** First-in-session review answer: scheduler.answer, answers log, activity (reviews, reviewsCorrect). */
 export async function recordReview(card: Card, a: AnswerInput, now: number): Promise<Card> {
   return writeTx(async (ctx) => {

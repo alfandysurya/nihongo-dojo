@@ -269,6 +269,14 @@ export default function PathMap() {
         </div>
       ))}
 
+      {tab === 'n5' && (
+        <Link to="/exam/n5" className="mb-4 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border bg-surface p-4 hover:bg-surface-2">
+          <span aria-hidden className="text-3xl">📝</span>
+          <span className="flex-1"><span className="block font-extrabold">N5 final review</span><span className="block text-sm text-muted">Timed practice exams like the real JLPT</span></span>
+          <span aria-hidden className="text-xl font-extrabold text-muted">›</span>
+        </Link>
+      )}
+
       {tab !== 'kana' && (
         <Panel className="mb-8 text-center">
           <div className="flex justify-center">
