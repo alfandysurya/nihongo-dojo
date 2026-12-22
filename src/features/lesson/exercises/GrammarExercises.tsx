@@ -1,10 +1,10 @@
 import { useEffect, useImperativeHandle, useMemo, useState } from 'react';
 import type { Exercise } from '../../../domain/exercise';
-import { chunkText, grammarSpans, orderIsRight, romajiLine, sentenceFuri, sentenceKana, sentenceText, type GrammarSpan } from '../../../domain/grammar';
+import { chunkText, orderIsRight, romajiLine, sentenceFuri, sentenceKana, sentenceText } from '../../../domain/grammar';
 import type { Furi, GrammarPart, GrammarSentence } from '../../../content/types';
 import { ChoiceTile, type ChoiceState } from '../../../ui/ChoiceTile';
 import { Ruby } from '../../../ui/Ruby';
-import { PALETTE, type Span } from '../../../ui/SentenceColors';
+import { grammarColors, WordColorKey } from '../../../ui/SentenceColors';
 import { SentenceRow } from '../../../ui/SentenceRow';
 import { autoSpeak } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
@@ -13,13 +13,9 @@ type Props<T extends Exercise['type']> = ExerciseViewProps<Extract<Exercise, { t
 
 const block = 'min-w-0 space-y-2 rounded-2xl border-2 border-border bg-surface p-3';
 const h3 = 'text-center text-sm font-extrabold';
-const paint = (spans: GrammarSpan[]): Span[] => spans.map(([a, b, c]) => [a, b, c === 'main' ? 'main' : PALETTE[c % PALETTE.length]!]);
 
 function Example({ s }: { s: GrammarSentence }) {
-  const { f, spans } = useMemo(() => {
-    const sp = grammarSpans(s);
-    return { f: sentenceFuri(s), spans: { ja: paint(sp.ja), r: paint(sp.r), en: paint(sp.en) } };
-  }, [s]);
+  const { f, spans } = useMemo(() => ({ f: sentenceFuri(s), spans: grammarColors(s) }), [s]);
   return <SentenceRow f={f} romaji={romajiLine(s)} en={s.en} spans={spans} className="items-center px-3 py-2 text-left" />;
 }
 
@@ -88,6 +84,7 @@ export function GrammarIntro({ exercise: { pattern: p }, onResult, onCanCheck, h
       <section className={block} aria-label="In a sentence">
         <h3 className={h3}>In a sentence</h3>
         {p.s.slice(0, 2).map((s, i) => <Example key={i} s={s} />)}
+        <WordColorKey />
       </section>
     </div>
   );

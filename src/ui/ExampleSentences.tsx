@@ -3,7 +3,7 @@ import { toRomaji } from 'wanakana';
 import { useFuriganaHidden } from '../app/furiganaPref';
 import { loadSentences, type ExampleSentence } from '../content/load';
 import { SentenceRow } from './SentenceRow';
-import { sentenceSpans } from './SentenceColors';
+import { sentenceSpans, WordColorKey } from './SentenceColors';
 
 const PARTICLES: Record<string, string> = { は: 'wa', へ: 'e', を: 'o', が: 'ga', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', や: 'ya' };
 
@@ -41,6 +41,7 @@ export function ExampleSentences({ wordId, max = 2, title = 'Example', card = fa
         const sp = sentenceSpans(s);
         return <SentenceRow key={i} f={s.f} romaji={s.r ?? sentenceRomaji(s.f)} en={s.en} spans={s.r ? sp : { ...sp, r: [] }} furigana={!!s.a?.length || !hidden} />;
       })}
+      <WordColorKey />
       <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>
     </div>
   );

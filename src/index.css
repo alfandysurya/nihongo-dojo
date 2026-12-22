@@ -21,6 +21,9 @@
   --color-border: var(--color-border);
   --color-text: var(--color-text);
   --color-muted: var(--color-muted);
+  --color-word-verb: var(--color-word-verb);
+  --color-word-particle: var(--color-word-particle);
+  --color-word-adjective: var(--color-word-adjective);
   --color-success-bg: var(--color-success-bg);
   --color-danger-bg: var(--color-danger-bg);
   --font-ui: var(--font-ui);

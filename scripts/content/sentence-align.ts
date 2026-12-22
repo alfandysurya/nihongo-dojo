@@ -1,5 +1,6 @@
 // npm run sentence-align: adds word colours to public/content/sentences.json. For each sentence, `a` lists which
 // Japanese word matches which romaji word and English word (see alignLib.ts), so the app can colour them alike.
+// `g` lists its verbs, particles and adjectives, which each have their own colour (see wordTypes.ts).
 // Run after `npm run sentences`. Hand-checked pairs in curated/sentence-align/*.json (made with a language model and
 // checked word by word) win; the dictionary matcher below only fills in sentences that have none.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -8,10 +9,12 @@ import { fileURLToPath } from 'node:url'
 import kuromoji from 'kuromoji'
 import { furiReadings } from './romajiLib.ts'
 import { alignSentence, type Align, type FullTok } from './alignLib.ts'
+import { tokenize, typedSpans } from './wordTypes.ts'
+import type { TypedSpan } from '../../src/content/types.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const P = (p: string) => resolve(root, p)
-type S = { f: [string, string?][]; en: string; r?: string; a?: Align[] }
+type S = { f: [string, string?][]; en: string; r?: string; a?: Align[]; g?: TypedSpan[] }
 const all = JSON.parse(readFileSync(P('public/content/sentences.json'), 'utf8')) as Record<string, S[]>
 
 // Glosses by written form: the course's words first, then the full lookup dictionary.
@@ -63,6 +66,7 @@ for (const list of Object.values(all)) for (const s of list) {
   const toks = tokenizer.tokenize(text) as FullTok[]
   const a = cur ? fromCurated(text, s.r ?? '', s.en, cur) : alignSentence(text, s.r ?? '', s.en, toks, furiReadings(toks, s.f), (base, surface) => gloss.get(base) ?? gloss.get(surface))
   if (a.length) { s.a = a; pairs += a.length } else delete s.a
+  s.g = typedSpans(tokenize(text, (t) => tokenizer.tokenize(t) as FullTok[]), s.f, s.r ?? '').spans
   n++
 }
 writeFileSync(P('public/content/sentences.json'), JSON.stringify(all))

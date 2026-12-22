@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import type { ExampleSentence } from '../content/load';
 import { useKaraoke } from './karaoke';
-import { ColoredRuby, ColoredText, type Span } from './SentenceColors';
+import { ColoredRuby, ColoredText, type SentenceSpans } from './SentenceColors';
 import { SpeakButton } from './SpeakButton';
 
-/** One example sentence: Japanese with furigana, romaji and English in matching colours, and a speaker button that
+/** One example sentence: Japanese with furigana, romaji and English coloured by word type, and a speaker button that
  *  reads the kana (so the voice gets it right). While it plays, the word being said is underlined. */
 export function SentenceRow({ f, romaji, en, spans, strong, furigana = true, className = 'items-start p-3' }: {
-  f: ExampleSentence['f']; romaji: string; en: string; spans: { ja: Span[]; r: Span[]; en: Span[] }; strong?: (ch: string) => boolean; furigana?: boolean; className?: string;
+  f: ExampleSentence['f']; romaji: string; en: string; spans: SentenceSpans; strong?: (ch: string) => boolean; furigana?: boolean; className?: string;
 }) {
   const { words, active } = useKaraoke(f, romaji);
   const ja = useMemo(() => words.map((w) => w.ja), [words]);

@@ -1,6 +1,6 @@
 // Content loading: fetches /content/*.json once, caches in memory, merges overrides and bank items.
 import { useSyncExternalStore } from 'react';
-import type { GrammarContent, GrammarPattern, KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit } from './types';
+import type { GrammarContent, GrammarPattern, KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit, TypedSpan } from './types';
 import type { Item } from '../domain/model';
 
 export { shardBucket, kanjiShardUrl, wordShardUrl } from './shard';
@@ -51,8 +51,9 @@ export function loadKanaStrokes(): Promise<Record<string, string[]>> {
   return getJson<Record<string, string[]>>('kana-strokes');
 }
 
-/** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts). */
-export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][] }
+/** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts).
+ *  g: its verbs, particles and adjectives. */
+export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][]; g?: TypedSpan[] }
 /** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */
 export function loadSentences(): Promise<Record<string, ExampleSentence[]>> {
   return getJson<Record<string, ExampleSentence[]>>('sentences');

@@ -102,6 +102,11 @@ export interface LevelContent extends Track {
   words: Word[];
 }
 
+/** Words with their own colour in example sentences: verb, particle, adjective. */
+export type WordType = 'v' | 'p' | 'a';
+/** [jaStart, jaEnd, romajiStart, romajiEnd, type]: character offsets (scripts/content/wordTypes.ts). */
+export type TypedSpan = [number, number, number, number, WordType];
+
 /** One word (or fixed ending) of a grammar sentence. */
 export interface GrammarChunk {
   f: Furi[];
@@ -116,6 +121,7 @@ export interface GrammarSentence {
   c: GrammarChunk[];
   asks?: true; // a question asked by tone alone (no か): it ends in ？, not 。
   order?: true; // can be asked as "put the words in order"
+  g?: TypedSpan[]; // its verbs, particles and adjectives
   groups?: number[]; // sizes of the parts that may trade places (the last stays last); absent = one fixed order
 }
 

@@ -2,7 +2,8 @@
 // matching colours, the blank of a fill-in question and the tiles of a sentence-order question.
 import type { Furi, GrammarChunk, GrammarSentence } from '../content/types.ts';
 
-export type GrammarSpan = [start: number, end: number, color: number | 'main'];
+/** word: its place in the sentence, the same in all three lines. main: part of the pattern being taught. */
+export type GrammarSpan = [start: number, end: number, word: number, main: boolean];
 
 const text = (f: Furi[]) => f.map(([t]) => t).join('');
 export const chunkText = (c: GrammarChunk) => text(c.f);
@@ -30,22 +31,22 @@ function findWords(en: string, words: string, taken: GrammarSpan[]): number {
   return -1;
 }
 
-/** The same colour for a word in all three lines; the pattern itself is 'main'. Words with no English match stay plain. */
+/** Where the words with an English match, and the pattern itself, stand in all three lines. */
 export function grammarSpans(s: GrammarSentence): { ja: GrammarSpan[]; r: GrammarSpan[]; en: GrammarSpan[] } {
   const ja: GrammarSpan[] = [], r: GrammarSpan[] = [], en: GrammarSpan[] = [];
-  let j = 0, k = 0, n = 0;
-  for (const c of s.c) {
+  let j = 0, k = 0;
+  s.c.forEach((c, n) => {
     const j1 = j + chunkText(c).length, k1 = k + c.r.length;
     const at = c.en ? findWords(s.en, c.en, en) : -1;
     if (c.main || at >= 0) {
-      const color = c.main ? 'main' : n++;
-      ja.push([j, j1, color]);
-      r.push([k, k1, color]);
-      if (at >= 0) en.push([at, at + c.en!.length, color]);
+      const main = !!c.main;
+      ja.push([j, j1, n, main]);
+      r.push([k, k1, n, main]);
+      if (at >= 0) en.push([at, at + c.en!.length, n, main]);
     }
     j = j1;
     k = k1 + 1;
-  }
+  });
   return { ja, r, en };
 }
 
