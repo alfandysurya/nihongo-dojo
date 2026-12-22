@@ -20,7 +20,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
   Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
-- A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
+- One line joins the whole Learn path, from group to group and from one lesson to the next: it draws itself through finished
+  lessons, and dots move on from the current one.
   Lesson names sit beside the circles.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 

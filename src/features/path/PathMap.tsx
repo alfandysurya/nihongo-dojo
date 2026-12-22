@@ -74,9 +74,9 @@ function Node({ id, title, sub, meanings, state, perfect, offset }: { id: string
       {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
       <div className="relative">
         {state === 'locked' ? (
-          <span role="img" aria-label={label} data-path-node className={base}>{icon}</span>
+          <span role="img" aria-label={label} data-path-stop={state} className={base}>{icon}</span>
         ) : (
-          <Link to={`/lesson/${id}`} aria-label={label} data-path-node className={base + gold}>{icon}</Link>
+          <Link to={`/lesson/${id}`} aria-label={label} data-path-stop={state} className={base + gold}>{icon}</Link>
         )}
         {/* Beside the circle, on the roomier side, so the line between lessons stays clear. */}
         <span className={`absolute top-1/2 w-max max-w-32 -translate-y-1/2 text-xs text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
@@ -113,7 +113,6 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
     return { title: ks.map((k) => k.char).join(' '), sub: ks.map((k) => k.meaning).filter(Boolean).join(', ') };
   };
   // Only the group you're working on is open; the rest fold to one line until tapped.
-  const lineStates = useMemo(() => skill.lessonIds.map((id) => states.get(id) ?? 'locked'), [skill, states]);
   const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -131,8 +130,8 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
     const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
     const allDone = lessons.length > 0 && doneCount === lessons.length;
     return (
-      <section className="mb-2" aria-label={skill.title}>
-        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false}
+      <section className="mb-4" aria-label={skill.title}>
+        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false} data-path-stop={allDone ? 'done' : 'locked'}
           className="flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-1 text-left">
           <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
             {allDone ? <><span aria-hidden>✓</span><span className="sr-only">Completed</span></>
@@ -151,7 +150,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   }
   return (
     <section className="mb-6" aria-label={skill.title}>
-      <div className="mb-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
+      <div data-path-stop={(states.get(skill.lessonIds[0] ?? '') ?? 'locked') === 'locked' ? 'locked' : 'done'} className="mb-4 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-extrabold">
             {hasCurrent ? skill.title : (
@@ -171,8 +170,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
           </p>
         ) : null}
       </div>
-      <div className="relative isolate flex flex-col items-center gap-8">
-        <PathLine states={lineStates} />
+      <div className="flex flex-col items-center gap-8">
         {lessons.map((l, i) => (
           <Node key={l.id} id={l.id} {...lessonLabel(l)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
         ))}
@@ -268,9 +266,11 @@ export default function PathMap() {
         </div>
       )}
 
+      <div className="relative isolate">
+      <PathLine key={tab} states={states} />
       {track.units.map((u) => (
         <div key={u.id}>
-          <h2 className="mb-3 mt-2 text-xl font-extrabold">{u.title}</h2>
+          <h2 className="mb-3 mt-2 text-xl font-extrabold"><span className="bg-surface pr-2">{u.title}</span></h2>
           {u.skillIds.map((sid) => {
             const s = content.skillById.get(sid) ?? track.skills.find((x) => x.id === sid);
             if (!s) return null;
@@ -278,6 +278,7 @@ export default function PathMap() {
           })}
         </div>
       ))}
+      </div>
 
       {tab === 'n5' && (
         <Link to="/exam/n5" className="mb-4 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border bg-surface p-4 hover:bg-surface-2">
