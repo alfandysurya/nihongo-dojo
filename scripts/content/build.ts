@@ -8,6 +8,7 @@ import Papa from 'papaparse'
 import { kana } from '../../curated/kana.ts'
 import { lookalikeTips } from '../../curated/kana-lookalikes.ts'
 import { shardBucket } from '../../src/content/shard.ts'
+import { BOOK_WORD_PREFIX } from '../../src/content/types.ts'
 import type { Kanji, KanaContent, Level, LevelContent, LookupKanji, LookupWord, Manifest, Word } from '../../src/content/types.ts'
 import { alignFurigana, clean, isKanjiChar, KANA_ONLY_RE, matchBase, parseRow, readingMap, toHira, toKata, type KanjiReadings } from './lib.ts'
 import { appendNew, itemsHash, planBook, planKana, type CurriculumFile, type TrackPlan } from './curriculum.ts'
@@ -90,7 +91,7 @@ for (const r of Papa.parse<{ id: string; lesson: string }>(readFileSync(P('curat
 const listWords = [...words.n5, ...words.n4]
 for (const r of extraRows) {
   const p = parseRow(r)
-  const id = `word:book:${p.written}:${p.reading}`
+  const id = `${BOOK_WORD_PREFIX}${p.written}:${p.reading}`
   const no = Number(r.lesson)
   const level: Level = no <= 25 ? 'n5' : 'n4'
   bookLesson.set(id, no)

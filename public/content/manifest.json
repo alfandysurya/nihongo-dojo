@@ -1,6 +1,6 @@
 {
-  "contentVersion": "66a6c32c9f",
-  "builtAt": "2026-12-22T19:28:08.265Z",
+  "contentVersion": "faeaedb478",
+  "builtAt": "2026-12-22T19:35:45.569Z",
   "counts": {
     "kana.hiragana": 104,
     "kana.katakana": 104,
@@ -16,9 +16,9 @@
     "lookup.shards": 685
   },
   "files": {
-    "kana.json": "2057f4e5ad10e526",
-    "n5.json": "1cee11a34874460a",
-    "n4.json": "ee05ed0fc7e82b57",
+    "kana.json": "c206eb116640aa63",
+    "n5.json": "0c25b94e0a96d5cb",
+    "n4.json": "e35130e7d27026ff",
     "grammar-n5.json": "4f53cda18c2baa0c",
     "grammar-n4.json": "4f53cda18c2baa0c"
   }

@@ -29,6 +29,10 @@ describe('withLearnedLessons', () => {
     expect(done([row('L1'), row('L2')], cards(['a', 'b', 'c']))).toEqual(['L1', 'L2']);
     expect(done([row('L2')], cards(['a', 'b', 'c']))).toEqual(['L1', 'L2']);
   });
+  it('replaying a lesson you already knew does not reopen its practice', () => {
+    const [id, r] = row('L1');
+    expect(done([[id, { ...r, known: true }]], cards(['a', 'b', 'c']))).toEqual(['L1', 'L2', 'P']);
+  });
   it('keeps saved rows as they are, old path rows included, without changing the input', () => {
     const rows = new Map([row('old'), row('L1')]);
     const out = withLearnedLessons(rows, cards(['a', 'b', 'c']), [track], item);

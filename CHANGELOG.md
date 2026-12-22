@@ -19,6 +19,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Fixed
 - Example sentences no longer match a katakana word inside a longer one (カーペット for ペット).
+- Example sentences now always read the word the way it is taught (金 as きん, not お金 as おかね). A few words lose sentences that
+  showed another reading.
+- The particle は is written "wa" in the romaji of set words such as 実は and それでは, and typing わ counts as right.
 - Writing stroke by stroke: tracing the blue guide now counts as right, also when your earlier strokes were small or off to one
   side.
 

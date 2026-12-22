@@ -1,6 +1,6 @@
 // The ONLY place learner data is written. Every write sets updatedAt and enqueues the row in the outbox
 // inside the same Dexie transaction, so the sync engine sees every change. Screens call these functions.
-import type { Lesson } from '../content/types';
+import { BOOK_WORD_PREFIX, type Lesson } from '../content/types';
 import { buildIndex, loadAll, type ContentIndex } from '../content/load';
 import type {
   AchievementRow, ActivityRow, AnswerRow, BankRow, Card, Facet, Item, OverrideRow, SettingsRow, Stage, VocabOfDayRow,
@@ -8,7 +8,7 @@ import type {
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
 import { applyRating, ladder, cardId } from '../domain/srs';
-import { withLearnedLessons } from '../domain/lessonDone';
+import { itemLearned, learnedCardIds, withLearnedLessons } from '../domain/lessonDone';
 import { gainExtra, pointsOf } from '../domain/points';
 import type { Exercise, ExerciseResult } from '../domain/exercise';
 import { facetsFor } from '../domain/session';
@@ -129,6 +129,8 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
     const saveRow = !r.isLevelTest || r.passed !== false;
     const firstPass = !existing && saveRow;
     const earned = lessonXp({ perfect: r.perfect, combos: r.combos, isLevelTest: r.isLevelTest, firstPass });
+    const learned = learnedCardIds(await db.cards.where('itemId').anyOf(lesson.newItemIds).toArray());
+    const known = existing ? existing.known : items.length > 0 && items.every((i) => itemLearned(i, learned));
     const introduced = saveRow ? await ensureCardsTx(ctx, items, 1, now) : 0;
     // The lesson's writing exercise (only built when writing is on and strokes exist) carries the item's write card id.
     if (saveRow) {
@@ -141,6 +143,7 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
         completedAt: existing ? Math.min(existing.completedAt, now) : now,
         accuracy: Math.max(existing?.accuracy ?? 0, r.accuracy),
         perfect: Boolean(existing?.perfect) || r.perfect,
+        ...(known ? { known } : {}),
       });
     }
     await logAnswers(ctx, r.answers, now, 'lesson');
@@ -289,7 +292,7 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   // Only words you haven't started and haven't seen as word of the day in the last 14 days.
   const recent = await recentOf();
   const fresh = (id: string) => !withCards.has(id) && !recent.has(id) && id !== have?.wordId;
-  const unlearnedAtLevel = index[level].words.map((w) => w.id).filter(fresh);
+  const unlearnedAtLevel = index[level].words.map((w) => w.id).filter((id) => !id.startsWith(BOOK_WORD_PREFIX) && fresh(id));
   const unlearnedBank = (await db.bank.toArray()).filter((b) => !b.deletedAt).map((b) => b.id).filter(fresh);
 
   const itemId = pickVocabOfDay({ date, dayIndex: dayIndexOf(date), unlearnedAtLevel, unlearnedBank });

@@ -541,7 +541,7 @@ lesson,expression,reading,meaning
 50,感謝する,かんしゃする,to be thankful
 1,初めまして,はじめまして,"nice to meet you, how do you do"
 1,どうぞよろしくお願いします,どうぞよろしくおねがいします,pleased to meet you (said after giving your name)
-1,失礼ですが,しつれいですが,"excuse me, but"
+1,失礼ですが,しつれいですが,excuse me for asking
 1,お名前は,おなまえは,what is your name?
 2,あのう,あのう,"um, excuse me"
 2,えっ,えっ,"what?, huh?"
@@ -579,11 +579,11 @@ lesson,expression,reading,meaning
 6,メキシコ,メキシコ,Mexico
 7,いらっしゃい,いらっしゃい,welcome (said to a visitor)
 7,どうぞお上がりください,どうぞおあがりください,please come in (to a home)
-7,いただきます,いただきます,said before eating
-7,ごちそうさまでした,ごちそうさまでした,"said after eating, thank you for the meal"
+7,いただきます,いただきます,let's eat (said before eating)
+7,ごちそうさまでした,ごちそうさまでした,thank you for the meal (said after eating)
 8,～が,～が,but
 8,お元気ですか,おげんきですか,how are you?
-8,結構です,けっこうです,"no, thank you"
+8,結構です,けっこうです,no thank you
 8,そろそろ失礼します,そろそろしつれいします,I should be going now
 8,シャンハイ,シャンハイ,Shanghai
 8,金閣寺,きんかくじ,"Kinkakuji, the Golden Pavilion"
@@ -592,14 +592,14 @@ lesson,expression,reading,meaning
 9,早く,はやく,"early, quickly"
 9,貸してください,かしてください,please lend me
 9,いいですよ,いいですよ,"sure, that's fine"
-9,残念ですが,ざんねんですが,"unfortunately, I'm sorry but"
+9,残念ですが,ざんねんですが,unfortunately
 9,また今度お願いします,またこんどおねがいします,maybe another time (declining politely)
 10,ナンプラー,ナンプラー,fish sauce
 10,一番下,いちばんした,the very bottom
 11,弟さん,おとうとさん,younger brother (someone else's)
 11,妹さん,いもうとさん,younger sister (someone else's)
 11,かしこまりました,かしこまりました,certainly (said by staff)
-11,いいお天気ですね,いいおてんきですね,"nice weather, isn't it?"
+11,いいお天気ですね,いいおてんきですね,it's nice weather
 11,お出かけですか,おでかけですか,are you going out?
 11,行ってらっしゃい,いってらっしゃい,"see you, have a good day (to someone leaving home)"
 11,行ってきます,いってきます,I'm off (said when leaving home)
@@ -668,7 +668,7 @@ lesson,expression,reading,meaning
 28,娘さん,むすめさん,daughter (someone else's)
 28,お願いがあるんですが,おねがいがあるんですが,could I ask you a favour?
 28,うーん,うーん,"hmm, let me think"
-29,お先にどうぞ,おさきにどうぞ,"after you, please go first"
+29,お先にどうぞ,おさきにどうぞ,after you; please go first
 29,源氏物語,げんじものがたり,The Tale of Genji
 29,このくらい,このくらい,"about this much, about this big"
 29,覚えていません,おぼえていません,I don't remember
@@ -788,7 +788,7 @@ lesson,expression,reading,meaning
 46,今いいですか,いまいいですか,do you have a moment?
 46,ガスレンジ,ガスレンジ,gas stove
 46,申し訳ありません,もうしわけありません,I'm very sorry
-46,どちら様でしょうか,どちらさまでしょうか,"who is this, please?"
+46,どちら様でしょうか,どちらさまでしょうか,who is calling please? (polite)
 46,お待たせしました,おまたせしました,sorry to keep you waiting
 46,ついている,ついている,to be lucky
 47,音がする,おとがする,to hear a sound
