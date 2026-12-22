@@ -23,7 +23,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
   Lesson names sit beside the circles.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
-- Example sentences glow word by word while they play, like karaoke, in the Japanese and the romaji.
+- Example sentences follow the voice while they play, like karaoke: a line runs under the word being said, in the Japanese and
+  the romaji, and the words to come are faded.
 
 ### Fixed
 - Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.

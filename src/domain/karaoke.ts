@@ -1,4 +1,4 @@
-// Which word of a sentence is being said right now, so it can glow like karaoke. Pure logic: src/ui/speak.ts runs the clock.
+// Which word of a sentence is being said right now, so it can be marked like karaoke. Pure logic: src/ui/speak.ts runs the clock.
 import { toRomaji } from 'wanakana';
 
 type Furi = [string, string?][];
@@ -35,7 +35,7 @@ function blocks(f: Furi): KaraokeWord[] {
 }
 
 /** Match the words of the romaji line to the kana that is spoken and to the written sentence.
- *  When they don't fit together (about 1 sentence in 100), only the Japanese glows, one furigana block at a time. */
+ *  When they don't fit together (about 1 sentence in 100), only the Japanese is marked, one furigana block at a time. */
 export function karaokeWords(f: Furi, romaji: string): KaraokeWord[] {
   // Every spoken character, with the written characters it belongs to.
   const chars: { c: string; ja: Range }[] = [];

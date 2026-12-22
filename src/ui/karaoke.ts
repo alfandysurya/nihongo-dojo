@@ -1,4 +1,4 @@
-// The sentence being said right now, and how far the voice is. speak() reports to it; useKaraoke() makes the words glow.
+// The sentence being said right now, and how far the voice is. speak() reports to it; useKaraoke() underlines the word.
 import { useMemo, useSyncExternalStore } from 'react';
 import { beats, KaraokeClock, karaokeWords, spokenText, wordAt, type KaraokeWord } from '../domain/karaoke';
 import { localPref } from '../app/localPref';

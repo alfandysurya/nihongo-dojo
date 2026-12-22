@@ -18,7 +18,7 @@ function rubyState(from: number, to: number, glow: Glow | undefined): string | u
   return over.includes(glow.active) ? 'done' : sungState(over[0]!, glow.active);
 }
 
-/** Text cut at the words of the karaoke glow, so the word being said can light up inside its colour or box. */
+/** Text cut at the words of the karaoke line, so the word being said can be marked inside its colour or box. */
 function sung(text: string, from: number, glow: Glow | undefined): ReactNode {
   if (!glow || glow.active < 0) return text;
   const out: ReactNode[] = [];
