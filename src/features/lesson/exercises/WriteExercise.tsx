@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { Exercise } from '../../../domain/exercise';
 import { romaji } from '../../../domain/romaji';
-import { acceptStroke, createFit, GRID, KANA_MAX_MISSES, KANJI_MAX_MISSES, matchOrder, sampleStroke, type Fit, type Pt } from '../../../domain/strokeMatch';
+import { createFit, GRID, KANA_MAX_MISSES, KANJI_MAX_MISSES, matchOnScreen, sampleStroke, type Fit, type Pt } from '../../../domain/strokeMatch';
 import { flattenPath } from '../../../domain/svgPath';
 import type { ExerciseViewProps } from './types';
 import { WriteAtEnd } from './WriteAtEnd';
@@ -77,9 +77,9 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
     drawing.current = null;
     setInk([]);
     if (!pts || locked || finished) return;
-    const { verdict, at } = matchOrder(pts, expected[done]!, fit, expected.slice(done + 1));
+    const { verdict, at, fit: next } = matchOnScreen(pts, expected[done]!, fit, expected.slice(done + 1), showHint);
     if (verdict === 'tap') return;
-    if (verdict === 'ok') { setFit(acceptStroke(fit, pts, expected[done]!)); setNote(''); setDone(done + 1); return; }
+    if (verdict === 'ok') { setFit(next); setNote(''); setDone(done + 1); return; }
     setNote(verdict === 'order' && at !== undefined ? `That's stroke ${done + at + 2}. Draw stroke ${done + 1} first.` : '');
     const m = misses[done]! + 1;
     setMisses(misses.map((v, i) => (i === done ? m : v)));

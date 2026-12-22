@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useImperativeHandle, useRef, useState, type ComponentProps } from 'react';
 
 import { createPortal } from 'react-dom';
 
@@ -31,12 +31,14 @@ import { Ruby } from '../../../ui/Ruby';
 import { StrokeOrder } from '../../../ui/StrokeOrder';
 import { ExampleSentences } from '../../../ui/ExampleSentences';
 import { loadKanaStrokes, useContent } from '../../../content/load';
+import type { Word } from '../../../content/types';
 import { KanjiPartsHint } from '../../../ui/KanjiParts';
 import { SpeakButton } from '../../../ui/SpeakButton';
 import { autoSpeak, spokenReading } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
 import { KanjiSentences } from '../../../ui/KanjiSentences';
 import { StoryText, useKanjiStudy } from '../../../ui/KanjiStory';
+import { useKanjiStudy as useAllKanjiStudy } from '../../kanji/useKanjiStudy';
 
 const clean = (r: string) => r.replace(/^-|-$/g, '').replace(/\./g, '');
 const toHira = (s: string) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -168,6 +170,31 @@ function useKanaStrokes() {
   return strokes;
 }
 
+/** Top of a word card: the word with its speaker, reading, meaning, and stroke order for its course kanji.
+ *  A word that is just one kanji (風) shows the stroke drawing in place of the big character, like the kanji card. */
+function WordHead({ word: w, say, showRuby }: { word: Word; say: string; showRuby: ComponentProps<typeof Ruby>['showRuby'] }) {
+  const study = useAllKanjiStudy();
+  const drawn = [...new Set(w.written)].flatMap((c) => { const s = study?.[c]?.strokes; return s ? [{ c, s }] : []; });
+  const single = drawn[0]?.c === w.written ? drawn[0] : null;
+  return (
+    <>
+      <div className="flex items-center justify-center gap-2">
+        {single ? <StrokeOrder strokes={single.s} label={single.c} sizeClass="w-40" />
+          : w.furigana.length ? <Ruby segments={w.furigana} showRuby={showRuby} className="text-5xl font-bold leading-[1.6]" />
+          : <div lang="ja" className="text-5xl font-bold">{w.written}</div>}
+        <SpeakButton text={say} size="sm" />
+      </div>
+      <div className="text-xl font-bold text-muted"><span lang="ja">{w.reading}</span><div className="text-sm font-semibold">{romaji(w.reading)}</div></div>
+      <div className="text-2xl font-extrabold">{w.meaning}</div>
+      {!single && drawn.length ? (
+        <div className="flex flex-wrap justify-center gap-3">
+          {drawn.map(({ c, s }) => <StrokeOrder key={c} strokes={s} label={c} sizeClass="w-24" />)}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 type P = ExerciseViewProps<Extract<Exercise, { type: 'intro' }>>;
 
 export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P) {
@@ -287,12 +314,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
     const w = item.data;
     body = (
       <>
-        <div className="flex items-center justify-center gap-2">
-          {w.furigana.length ? <Ruby segments={w.furigana} showRuby={env.showRuby} className="text-5xl font-bold leading-[1.6]" /> : <div lang="ja" className="text-5xl font-bold">{w.written}</div>}
-          <SpeakButton text={say} size="sm" />
-        </div>
-        <div className="text-xl font-bold text-muted"><span lang="ja">{w.reading}</span><div className="text-sm font-semibold">{romaji(w.reading)}</div></div>
-        <div className="text-2xl font-extrabold">{w.meaning}</div>
+        <WordHead key={w.id} word={w} say={say} showRuby={env.showRuby} />
         <ExampleSentences wordId={w.id} max={1} title="In a sentence" card />
       </>
     );

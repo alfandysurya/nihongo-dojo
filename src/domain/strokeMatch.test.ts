@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { flattenPath } from './svgPath';
-import { acceptStroke, createFit, gradeWhole, isSmallLoop, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
+import { acceptStroke, createFit, gradeWhole, isSmallLoop, matchOnScreen, matchOrder, matchStroke, MIN_USER_LENGTH, pathLength, resample, sampleStroke, type Pt } from './strokeMatch';
 
 const kana = JSON.parse(readFileSync('public/content/kana-strokes.json', 'utf8')) as Record<string, string[]>;
 const kanji = JSON.parse(readFileSync('public/content/kanji-study.json', 'utf8')) as Record<string, { strokes: string[] }>;
@@ -187,6 +187,64 @@ describe('forgiving placement, strict order', () => {
     }
     reportLine('other stroke accepted', `${pass}/${total}`);
     expect(pass / total).toBeLessThan(0.08);
+  });
+});
+
+describe('strokes drawn on top of the ideal ones on screen', () => {
+  const styles: [number, number, number][] = [[1, 0, 0], [0.7, 0, 0], [0.7, -15, -15], [0.7, 15, 15], [1.3, 0, 0]];
+  it('accepts tracing the guide, however the earlier strokes were drawn', () => {
+    const refused: string[] = [];
+    let total = 0;
+    for (const [c, ds] of all) for (const [sc, dx, dy] of styles) {
+      const exp = ds.map((d) => sampleStroke(d));
+      let fit = createFit();
+      ds.forEach((d, i) => {
+        total++;
+        if (matchOnScreen(drawn(d, 2), exp[i]!, fit, exp.slice(i + 1), true).verdict !== 'ok') refused.push(`${c}${i + 1}@${sc}`);
+        fit = acceptStroke(fit, drawAt(d, sc, dx, dy, 1.5, i), exp[i]!);
+      });
+    }
+    reportLine('traced guide refused', `${refused.length}/${total} ${refused.slice(0, 10).join(' ')}`);
+    expect(refused.length / total).toBeLessThanOrEqual(0.005);
+  });
+
+  it('without the guide, takes the next stroke in either place but not a later one', () => {
+    for (const [sc, dx, dy] of [[0.7, 15, 15], [0.7, -15, -15]] as const) {
+      let right = 0, rightN = 0, early = 0, earlyN = 0;
+      for (const [, ds] of all) {
+        const exp = ds.map((d) => sampleStroke(d));
+        let fit = createFit();
+        ds.forEach((d, j) => {
+          const later = exp.slice(j + 1);
+          if (j > 0) {
+            rightN++;
+            if (matchOnScreen(drawn(d), exp[j]!, fit, later).verdict === 'ok') right++;
+            ds.slice(j + 1).forEach((o, i) => { earlyN++; if (matchOnScreen(drawAt(o, sc, dx, dy, 0, i), exp[j]!, fit, later).verdict === 'ok') early++; });
+          }
+          fit = acceptStroke(fit, drawAt(d, sc, dx, dy, 0, j), exp[j]!);
+        });
+      }
+      reportLine(`${dx}: next stroke on screen accepted / later stroke accepted`, `${right}/${rightN} ${early}/${earlyN}`);
+      expect(right / rightN).toBeGreaterThan(0.85);
+      expect(early / earlyN).toBeLessThan(0.02);
+    }
+  });
+
+  it('still refuses reversed strokes, with or without the guide', () => {
+    for (const guided of [false, true]) {
+      let back = 0, backN = 0;
+      for (const [, ds] of all) {
+        const exp = ds.map((d) => sampleStroke(d));
+        let fit = createFit();
+        ds.forEach((d, j) => {
+          const later = exp.slice(j + 1);
+          if (pathLength(exp[j]!) > 30) { backN++; if (matchOnScreen([...drawn(d, 2)].reverse(), exp[j]!, fit, later, guided).verdict === 'ok') back++; }
+          fit = acceptStroke(fit, drawAt(d, 0.7, 15, 15, 1.5, j), exp[j]!);
+        });
+      }
+      reportLine(`on screen, guided ${guided}: reversed accepted`, `${back}/${backN}`);
+      expect(back / backN).toBeLessThanOrEqual(0.05);
+    }
   });
 });
 
