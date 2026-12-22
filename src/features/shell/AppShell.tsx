@@ -323,7 +323,7 @@ function AvatarPanel({ open, onClose, streak, level, xp, pctXp, sync }: { open: 
         <div className="flex items-center gap-3">
           <button type="button" onClick={() => setPicking((v) => !v)} aria-label="Change avatar" className="relative">
             <Avatar size={52} />
-            <span aria-hidden className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-blue-fill text-[11px] text-white">✎</span>
+            <span aria-hidden className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-blue text-[11px] text-white">✎</span>
           </button>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1 text-lg font-extrabold text-warning-dark"><span aria-hidden>🔥</span>{streak} day streak</div>

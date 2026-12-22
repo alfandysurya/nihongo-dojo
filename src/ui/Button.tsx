@@ -2,9 +2,9 @@ import type { ButtonHTMLAttributes } from 'react';
 
 type Variant = 'primary' | 'secondary' | 'blue' | 'danger' | 'ghost' | 'outline' | 'warning';
 const styles: Record<Variant, string> = {
-  primary: 'bg-primary-fill text-white border-primary-edge',
-  secondary: 'bg-secondary-fill text-white border-secondary-edge',
-  blue: 'bg-blue-fill text-white border-blue-edge',
+  primary: 'bg-primary text-white border-primary-dark',
+  secondary: 'bg-secondary text-white border-secondary-dark',
+  blue: 'bg-blue text-white border-blue-dark',
   danger: 'bg-danger text-white border-danger-dark',
   outline: 'bg-surface text-text border-border hover:bg-surface-2',
   warning: 'bg-warning text-text border-warning-dark',

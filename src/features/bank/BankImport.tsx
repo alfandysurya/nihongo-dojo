@@ -55,7 +55,7 @@ export default function BankImport() {
       <h1 className="text-2xl font-extrabold">Import</h1>
       <div role="tablist" className="grid grid-cols-2 gap-2">
         {(['csv', 'paste'] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setRows(null); }} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${mode === m ? 'border-blue-edge bg-blue-fill text-white' : 'border-border'}`}>{m === 'csv' ? 'CSV' : 'Paste words'}</button>
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setRows(null); }} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${mode === m ? 'border-blue-dark bg-blue text-white' : 'border-border'}`}>{m === 'csv' ? 'CSV' : 'Paste words'}</button>
         ))}
       </div>
 

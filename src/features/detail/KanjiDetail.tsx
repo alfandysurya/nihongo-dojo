@@ -143,7 +143,7 @@ export default function KanjiDetail(props: { char?: string; onClose?: () => void
         <p className="text-sm font-bold text-muted">{k.strokes} strokes</p>
         <p className="text-xs font-bold text-muted">{k.level.toUpperCase()}{k.freq ? ` · frequency rank ${k.freq}` : ''}</p>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          {inLesson ? null : <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="flex min-h-11 items-center rounded-xl border-2 border-b-4 border-blue-edge bg-blue-fill px-4 py-2 text-sm font-extrabold text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">Quiz me on this card</Link>}
+          {inLesson ? null : <Link to={`/practice?kanji=${encodeURIComponent(k.char)}`} className="flex min-h-11 items-center rounded-xl border-2 border-b-4 border-blue-dark bg-blue px-4 py-2 text-sm font-extrabold text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue">Quiz me on this card</Link>}
           {inLesson ? null : <Link to={`/writing?c=${encodeURIComponent(k.char)}`} className={chip}>Practice writing</Link>}
           <button type="button" disabled={added} onClick={addToBank} className={`${chip} disabled:opacity-60`}>{added ? 'Added to My bank' : 'Add to My bank'}</button>
         </div>

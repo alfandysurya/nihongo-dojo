@@ -117,7 +117,7 @@ export default function BankForm() {
       {!existing && (
         <div role="radiogroup" aria-label="Type" className="grid grid-cols-2 gap-2">
           {(['word', 'kanji'] as const).map((t) => (
-            <button key={t} role="radio" aria-checked={type === t} onClick={() => setType(t)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${type === t ? 'border-blue-edge bg-blue-fill text-white' : 'border-border'}`}>{t === 'word' ? 'Word' : 'Kanji'}</button>
+            <button key={t} role="radio" aria-checked={type === t} onClick={() => setType(t)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${type === t ? 'border-blue-dark bg-blue text-white' : 'border-border'}`}>{t === 'word' ? 'Word' : 'Kanji'}</button>
           ))}
         </div>
       )}

@@ -49,8 +49,8 @@ function StrengthBars({ value }: { value: number }) {
 }
 
 const nodeStyle: Record<NodeState, string> = {
-  done: 'bg-primary-fill border-primary-edge text-white',
-  current: 'bg-primary-fill border-primary-edge text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
+  done: 'bg-primary border-primary-dark text-white',
+  current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
   locked: 'bg-border border-border text-muted',
 };
 
@@ -236,7 +236,7 @@ export default function PathMap() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setParams({ track: t.id }, { replace: true })}
-            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-edge bg-blue-fill text-white' : 'border-border bg-surface text-text'}`}
+            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-dark bg-blue text-white' : 'border-border bg-surface text-text'}`}
           >
             {t.label}
           </button>
