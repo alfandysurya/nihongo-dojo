@@ -40,14 +40,14 @@ class Builder {
   private skillNo: number
   private unitNo: number
   track: string
-  constructor(track: string, start?: TrackPlan) {
+  constructor(track: string, start?: TrackPlan, firstLessonNo = 1) {
     this.track = track
     if (start) {
       this.units = start.units
       this.skills = start.skills
       this.lessons = start.lessons
     }
-    this.lessonNo = this.lessons.reduce((m, l) => Math.max(m, Number(l.id.split(':')[2])), 0)
+    this.lessonNo = this.lessons.reduce((m, l) => Math.max(m, Number(l.id.split(':')[2])), firstLessonNo - 1)
     this.skillNo = this.skills.length
     this.unitNo = this.units.length
   }
@@ -126,83 +126,75 @@ function dominantTheme(words: Word[]): string {
   return [...c.entries()].sort((a, b) => b[1] - a[1] || THEME_ORDER.indexOf(a[0]) - THEME_ORDER.indexOf(b[0]))[0]?.[0] ?? 'General'
 }
 
-/** Splits a pool of words into vocab sets of 8-10; returns the sets and the words carried forward. */
-function takeSets(pool: Word[], final: boolean): { sets: Word[][]; rest: Word[] } {
-  const n = pool.length
-  if (n === 0) return { sets: [], rest: [] }
-  if (final) {
-    if (n <= 10) return { sets: [pool], rest: [] }
-    const k = Math.max(1, Math.round(n / 9))
-    return { sets: evenChunks(pool, Math.ceil(n / k)), rest: [] }
-  }
-  const kEven = Math.ceil(n / 10)
-  if (kEven <= Math.floor(n / 8)) return { sets: evenChunks(pool, 10), rest: [] }
-  const k = Math.floor(n / 8)
-  if (k === 0) return { sets: [], rest: pool }
-  const sets: Word[][] = []
-  let used = 0
-  let extra = n - 8 * k
-  for (let i = 0; i < k; i++) {
-    const add = Math.min(2, extra)
-    extra -= add
-    sets.push(pool.slice(used, used + 8 + add))
-    used += 8 + add
-  }
-  return { sets, rest: pool.slice(used) }
-}
-
 const themeIdx = (t: string) => THEME_ORDER.indexOf(t)
 
-export function planLevel(level: 'n5' | 'n4', kanji: Kanji[], words: Word[]): TrackPlan {
-  const b = new Builder(level)
-  const ordered = [...kanji].sort((a, c) => (a.freq ?? 1e9) - (c.freq ?? 1e9) || a.strokes - c.strokes || a.char.localeCompare(c.char))
-  const nSkills = Math.max(1, Math.floor(ordered.length / 6))
-  const kanjiGroups = evenChunks(ordered, Math.ceil(ordered.length / nSkills))
-  const skillIndex = new Map<string, number>()
-  kanjiGroups.forEach((g, i) => g.forEach(k => skillIndex.set(k.id, i)))
+const byTheme = (a: Word, c: Word) => themeIdx(a.theme) - themeIdx(c.theme)
+const byFreq = (a: Kanji, c: Kanji) => (a.freq ?? 1e9) - (c.freq ?? 1e9) || a.strokes - c.strokes || a.char.localeCompare(c.char)
 
-  // when does each word become available
-  const pos = new Map<string, number>()
-  const spread: Word[] = []
-  const anchored: Word[][] = kanjiGroups.map(() => [])
-  for (const w of words) {
-    const idx = w.kanjiIds.map(id => skillIndex.get(id)).filter((x): x is number => x !== undefined)
-    if (w.kanaOnly || idx.length === 0) spread.push(w)
-    else {
-      const p = Math.max(...idx)
-      pos.set(w.id, p)
-      anchored[p].push(w)
-    }
+/** The path was regrouped by textbook lesson after release. Lesson ids start here so none matches a lesson finished on the old path. */
+export const BOOK_FIRST_LESSON_NO = 2001
+
+function addKanji(b: Builder, unit: Unit, kanji: Kanji[]) {
+  for (const g of evenChunks(kanji, 8)) {
+    b.skill(unit, 'kanji', `Kanji: ${g.map(k => k.char).join('')}`, evenChunks(g, 4).map(c => ({ title: c.map(k => k.char).join(' '), ids: c.map(k => k.id) })))
   }
-  spread.sort((a, c) => themeIdx(a.theme) - themeIdx(c.theme))
-  spread.forEach((w, j) => anchored[Math.floor((j * kanjiGroups.length) / spread.length)].push(w))
-
-  const themeCount = new Map<string, number>()
-  let unit: Unit | null = null
-  let carry: Word[] = []
-  const unitSize = 4
-  kanjiGroups.forEach((g, i) => {
-    if (i % unitSize === 0) unit = b.unit(`Unit ${i / unitSize + 1}`)
-    const groups = evenChunks(g, 4).map(c => ({ title: c.map(k => k.char).join(' '), ids: c.map(k => k.id) }))
-    b.skill(unit!, 'kanji', `Kanji: ${g.map(k => k.char).join('')}`, groups)
-    const last = i === kanjiGroups.length - 1
-    const pool = [...carry, ...anchored[i]].sort((a, c) => themeIdx(a.theme) - themeIdx(c.theme))
-    const { sets, rest } = takeSets(pool, last)
-    carry = rest
-    for (const s of sets) {
-      const th = dominantTheme(s)
-      const cnt = (themeCount.get(th) ?? 0) + 1
-      themeCount.set(th, cnt)
-      const lessons = evenChunks(s, 5).map(c => ({ title: c.slice(0, 3).map(w => w.written).join(', '), ids: c.map(w => w.id) }))
-      b.skill(unit!, 'vocab', cnt === 1 ? th : `${th} ${cnt}`, lessons)
-    }
-  })
-  return b.plan()
+}
+function addWords(b: Builder, unit: Unit, words: Word[]) {
+  const used = new Map<string, number>()
+  for (const s of evenChunks([...words].sort(byTheme), 10)) {
+    const th = dominantTheme(s)
+    const n = (used.get(th) ?? 0) + 1
+    used.set(th, n)
+    b.skill(unit, 'vocab', n === 1 ? th : `${th} ${n}`, evenChunks(s, 5).map(c => ({ title: c.slice(0, 3).map(w => w.written).join(', '), ids: c.map(w => w.id) })))
+  }
 }
 
-/** Append new items (not in any lesson yet) as new skills and lessons at the end of a track. */
-export function appendNew(level: 'n5' | 'n4', plan: TrackPlan, kanji: Kanji[], words: Word[]): { plan: TrackPlan; added: number } {
-  const covered = new Set(plan.lessons.flatMap(l => l.newItemIds))
+/** Shares the level's kanji out evenly over the book lessons, each as close as possible to a lesson whose words use it.
+ *  Kanji that no book word uses are returned as `rest`. */
+function shareKanji(kanji: Kanji[], wordsByLesson: Map<number, Word[]>, from: number, to: number): { byLesson: Map<number, Kanji[]>; rest: Kanji[] } {
+  const uses = new Map<string, number[]>()
+  for (const [no, ws] of wordsByLesson) for (const w of ws) for (const id of w.kanjiIds) uses.set(id, [...(uses.get(id) ?? []), no])
+  const firstUse = (k: Kanji) => Math.min(...uses.get(k.id)!)
+  let left = kanji.filter(k => uses.has(k.id)).sort((a, c) => firstUse(a) - firstUse(c) || byFreq(a, c))
+  const byLesson = new Map<number, Kanji[]>()
+  for (let no = from; no <= to; no++) {
+    const rank = (k: Kanji) => (uses.get(k.id)!.includes(no) ? 0 : firstUse(k) < no ? 1 : 2)
+    const pick = [...left].sort((a, c) => rank(a) - rank(c)).slice(0, Math.ceil(left.length / (to - no + 1)))
+    byLesson.set(no, pick)
+    left = left.filter(k => !pick.includes(k))
+  }
+  return { byLesson, rest: kanji.filter(k => !uses.has(k.id)).sort(byFreq) }
+}
+
+/** N5 = Minna no Nihongo I (lessons 1-25), N4 = II (26-50), one unit per book lesson, then the JLPT items the book does not teach.
+ *  `bookLesson` maps word ids to lesson numbers. A JLPT N5 word that only book II teaches stays on the N5 path, in its extras. */
+export function planBook(kanji: Kanji[], words: Word[], bookLesson: Map<string, number>): { n5: TrackPlan; n4: TrackPlan } {
+  const byLesson = new Map<number, Word[]>()
+  const extras: Record<'n5' | 'n4', Word[]> = { n5: [], n4: [] }
+  for (const w of words) {
+    const no = bookLesson.get(w.id)
+    if (no === undefined || (w.level === 'n5' && no > 25)) extras[w.level].push(w)
+    else byLesson.set(no, [...(byLesson.get(no) ?? []), w])
+  }
+  const level = (lv: 'n5' | 'n4', from: number, to: number): TrackPlan => {
+    const b = new Builder(lv, undefined, BOOK_FIRST_LESSON_NO)
+    const used = new Map([...byLesson].filter(([no]) => no <= to))
+    const share = shareKanji(kanji.filter(k => k.level === lv), used, from, to)
+    for (let no = from; no <= to; no++) {
+      const unit = b.unit(`Lesson ${no}`)
+      addKanji(b, unit, share.byLesson.get(no) ?? [])
+      addWords(b, unit, byLesson.get(no) ?? [])
+    }
+    const unit = b.unit(`JLPT ${lv.toUpperCase()} extras`)
+    addKanji(b, unit, share.rest)
+    addWords(b, unit, extras[lv])
+    return b.plan()
+  }
+  return { n5: level('n5', 1, 25), n4: level('n4', 26, 50) }
+}
+
+/** Append new items (not in `covered`, the items of every track's lessons) as new skills and lessons at the end of a track. */
+export function appendNew(level: 'n5' | 'n4', plan: TrackPlan, kanji: Kanji[], words: Word[], covered: Set<string>): { plan: TrackPlan; added: number } {
   const newKanji = kanji.filter(k => !covered.has(k.id))
   const newWords = words.filter(w => !covered.has(w.id))
   if (!newKanji.length && !newWords.length) return { plan, added: 0 }

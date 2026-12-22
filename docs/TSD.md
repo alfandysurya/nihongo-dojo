@@ -6,7 +6,7 @@ Phase 1 ships as a static, phone-first web app that keeps working with no connec
 Phase 1 scope
 Hiragana and katakana course (katakana taught as the twin of each hiragana), with fill-the-grid progress, look-alike duels, speed tap and a romaji typing drill.
 Kanji: 149 N5 and 216 N4 (a kanji moves up one level when it appears in 2 or more of that level's words; see Content pipeline).
-Vocabulary: 718 N5 and 668 N4 words (every row of the source lists) in themed sets of 8 to 10.
+Vocabulary: 718 N5 and 668 N4 words (every row of the source lists) plus 815 words and phrases from Minna no Nihongo, in themed sets of up to 10.
 Spelling answers: romaji typed into the box turns into hiragana as you type; answers are checked in kana.
 Review queue (spaced repetition), XP, levels, streaks, achievements, dashboard and vocab of the day.
 My bank: your own kanji and words, auto-filled from the datasets, with tags and CSV import and export.
@@ -222,7 +222,7 @@ N4 = the rest of source N4, plus source-N3 or unlevelled kanji used in 2 or more
 Result on 8 Dec 2026: 149 N5 and 216 N4 (365 in total). 始 moves from N5 to N4, because once 初め; 始め keeps only its first form, 始 is in one N5 word (始まる). Threshold 3 gives 99 and 185.
 Seed quiz fields. primaryMeaning = first meaning; quizReadings = readings that occur in the level's vocab readings (on-readings compared in hiragana; kun-readings on the part before the dot), top 3. The seed is written to curated/kanji.csv once, then hand-edited; later runs only seed new kanji.
 Link and add furigana. Kanji.wordIds and Word.kanjiIds; furigana segments by aligning each reading to its kanji and kana runs (unaligned words get one ruby over the whole word and are listed for review).
-Freeze the curriculum. The first run groups items into units, skills and lessons (themes from curated/themes.csv, seeded by keyword rules on meanings; kanji ordered by frequency, then strokes; 5 to 8 kanji per skill, 8 to 10 words per vocab set) and writes curated/curriculum.json. Later runs read that file and only append: new items go into new lessons at the end of their level; existing lesson ids and order never change. Hand edits are allowed, and the pipeline warns when one changes the items of an existing lesson.
+Freeze the curriculum. The first run groups items into units, skills and lessons (one unit per Minna no Nihongo lesson, 1 to 25 for N5 and 26 to 50 for N4, then an extras unit for JLPT items the book lacks; lesson numbers come from curated/book-lessons.csv and added words from curated/extra-words.csv; the level's kanji are shared out evenly near the lessons that use them; themes from curated/themes.csv) and writes curated/curriculum.json. Later runs read that file and only append: new items go into new lessons at the end of their level; existing lesson ids and order never change. Hand edits are allowed, and the pipeline warns when one changes the items of an existing lesson.
 Build lookup shards for My bank: every kanjiapi kanji (13,000+) and common EDICT words (priority tags ichi1, news1, spec1, gai1), split by the first character's code point, so one lookup loads about 20 to 60 KB.
 Validate and write public/content/.
 Outputs

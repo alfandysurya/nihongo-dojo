@@ -1,0 +1,816 @@
+lesson,expression,reading,meaning
+1,あの人,あのひと,"that person, he, she"
+1,教師,きょうし,teacher (as a job)
+1,会社員,かいしゃいん,"company employee, office worker"
+1,社員,しゃいん,employee (of a particular company)
+1,銀行員,ぎんこういん,bank employee
+1,研究者,けんきゅうしゃ,researcher
+1,何歳,なんさい,how old
+1,イギリス,イギリス,"United Kingdom, Britain"
+1,インド,インド,India
+1,インドネシア,インドネシア,Indonesia
+1,韓国,かんこく,South Korea
+1,タイ,タイ,Thailand
+1,中国,ちゅうごく,China
+1,ドイツ,ドイツ,Germany
+1,日本,にほん,Japan
+1,ブラジル,ブラジル,Brazil
+2,手帳,てちょう,"pocket notebook, planner"
+2,名刺,めいし,business card
+2,カード,カード,"card (credit card, etc.)"
+2,シャープペンシル,シャープペンシル,mechanical pencil
+2,チョコレート,チョコレート,chocolate
+2,日本語,にほんご,Japanese (language)
+3,ロビー,ロビー,lobby
+3,自動販売機,じどうはんばいき,vending machine
+3,ワイン,ワイン,wine
+3,地下,ちか,"basement, underground"
+3,何階,なんがい,what floor
+3,イタリア,イタリア,Italy
+3,スイス,スイス,Switzerland
+3,フランス,フランス,France
+4,何時,なんじ,what time
+4,何分,なんぷん,"how many minutes, what minute"
+4,何曜日,なんようび,what day of the week
+4,何番,なんばん,what number
+5,新幹線,しんかんせん,bullet train
+5,何年,なんねん,"what year, how many years"
+5,何月,なんがつ,what month
+5,何日,なんにち,"what day of the month, how many days"
+6,ジュース,ジュース,juice
+6,ビール,ビール,beer
+6,ビデオ,ビデオ,video
+6,サッカー,サッカー,"soccer, football"
+7,はさみ,はさみ,scissors
+7,ケータイ,ケータイ,"mobile phone, cell phone"
+7,メール,メール,e-mail
+7,年賀状,ねんがじょう,New Year's card
+7,パンチ,パンチ,hole punch
+7,ホッチキス,ホッチキス,stapler
+7,セロテープ,セロテープ,clear sticky tape
+7,クリスマス,クリスマス,Christmas
+7,スペイン,スペイン,Spain
+8,ハンサム,ハンサム,handsome
+8,すてき,すてき,"lovely, wonderful"
+8,桜,さくら,"cherry blossom, cherry tree"
+8,寮,りょう,dormitory
+8,富士山,ふじさん,Mount Fuji
+9,野球,やきゅう,baseball
+9,ダンス,ダンス,dance
+9,クラシック,クラシック,classical music
+9,ジャズ,ジャズ,jazz
+9,カラオケ,カラオケ,karaoke
+9,歌舞伎,かぶき,kabuki (traditional theatre)
+9,ローマ字,ローマじ,"Roman letters, romaji"
+9,チケット,チケット,ticket
+10,男の人,おとこのひと,man
+10,女の人,おんなのひと,woman
+10,パンダ,パンダ,panda
+10,象,ぞう,elephant
+10,電池,でんち,battery
+10,スイッチ,スイッチ,switch
+10,コンビニ,コンビニ,convenience store
+10,乗り場,のりば,"boarding place, stop, taxi stand"
+10,県,けん,prefecture
+10,コーナー,コーナー,"section (in a shop), corner"
+11,りんご,りんご,apple
+11,みかん,みかん,mandarin orange
+11,アイスクリーム,アイスクリーム,ice cream
+11,どのくらい,どのくらい,"how long, how much"
+11,全部で,ぜんぶで,"in total, altogether"
+11,船便,ふなびん,sea mail
+11,航空便,こうくうびん,airmail
+11,オーストラリア,オーストラリア,Australia
+12,すき焼き,すきやき,sukiyaki (beef hot pot)
+12,刺身,さしみ,sashimi (sliced raw fish)
+12,すし,すし,sushi
+12,てんぷら,てんぷら,tempura
+12,レモン,レモン,lemon
+12,生け花,いけばな,"flower arranging, ikebana"
+12,紅葉,もみじ,"autumn leaves, maple"
+12,どちらも,どちらも,both
+12,ずっと,ずっと,by far; the whole time
+12,シンガポール,シンガポール,Singapore
+13,美術,びじゅつ,fine art
+13,釣り,つり,fishing
+13,スキー,スキー,skiing
+13,週末,しゅうまつ,weekend
+13,何か,なにか,something
+13,どこか,どこか,somewhere
+13,定食,ていしょく,set meal
+13,牛どん,ぎゅうどん,beef and rice bowl
+13,別々に,べつべつに,separately
+14,エアコン,エアコン,air conditioner
+14,パスポート,パスポート,passport
+14,読み方,よみかた,"how to read, way of reading"
+14,ゆっくり,ゆっくり,"slowly, leisurely"
+14,あとで,あとで,later
+14,もう少し,もうすこし,a little more
+15,資料,しりょう,"materials, documents"
+15,カタログ,カタログ,catalogue
+15,時刻表,じこくひょう,timetable
+15,製品,せいひん,product
+15,電子辞書,でんしじしょ,electronic dictionary
+15,市役所,しやくしょ,city hall
+15,独身,どくしん,"single, unmarried"
+16,下ろす,おろす,to withdraw (money); to take down
+16,見学する,けんがくする,"to visit a place to learn about it, to tour"
+16,サービス,サービス,service
+16,ジョギング,ジョギング,jogging
+16,どうやって,どうやって,"how, in what way"
+16,次に,つぎに,"next, after that"
+16,キャッシュカード,キャッシュカード,"bank card, cash card"
+16,暗証番号,あんしょうばんごう,"PIN, passcode"
+16,金額,きんがく,amount of money
+16,確認,かくにん,"confirmation, check"
+17,持って行く,もっていく,to take (a thing) along
+17,持って来る,もってくる,to bring (a thing)
+17,残業する,ざんぎょうする,to work overtime
+17,出張する,しゅっちょうする,to go on a business trip
+17,禁煙,きんえん,no smoking
+17,保険証,ほけんしょう,health insurance card
+17,ですから,ですから,"so, therefore"
+18,換える,かえる,"to exchange, to change"
+18,現金,げんきん,cash
+18,馬,うま,horse
+18,インターネット,インターネット,internet
+18,故郷,ふるさと,hometown
+19,ゴルフ,ゴルフ,golf
+19,相撲,すもう,sumo wrestling
+19,調子,ちょうし,"condition, how something is going"
+19,一度も,いちども,"never, not even once"
+19,乾杯,かんぱい,"cheers!, toast"
+19,ダイエット,ダイエット,diet
+20,修理する,しゅうりする,to repair
+20,ううん,ううん,no (casual)
+20,ビザ,ビザ,visa
+21,気をつける,きをつける,to be careful
+21,留学する,りゅうがくする,to study abroad
+21,むだ,むだ,"waste, useless"
+21,物価,ぶっか,"prices, cost of living"
+21,アニメ,アニメ,"anime, animation"
+21,デザイン,デザイン,design
+21,天才,てんさい,genius
+21,地球,ちきゅう,the Earth
+21,カンガルー,カンガルー,kangaroo
+22,ロボット,ロボット,robot
+22,ユーモア,ユーモア,"humour, humor"
+22,家賃,やちん,rent
+22,和室,わしつ,Japanese-style room
+23,サイズ,サイズ,size
+23,信号,しんごう,"traffic light, signal"
+23,何回も,なんかいも,many times
+24,連れて行く,つれていく,to take (a person) along
+24,連れて来る,つれてくる,to bring (a person)
+24,引っ越し,ひっこし,moving house
+24,ホームステイ,ホームステイ,homestay
+24,自分で,じぶんで,by oneself
+24,ほかに,ほかに,"besides, in addition"
+25,チャンス,チャンス,"chance, opportunity"
+25,転勤する,てんきんする,to be transferred to another office
+25,ベトナム,ベトナム,Vietnam
+26,診る,みる,to examine (a patient)
+26,運動会,うんどうかい,sports day
+26,盆踊り,ぼんおどり,Bon festival dance
+26,フリーマーケット,フリーマーケット,flea market
+26,ボランティア,ボランティア,volunteer
+26,平日,へいじつ,weekday
+26,直接,ちょくせつ,directly
+26,いつでも,いつでも,any time
+26,どこでも,どこでも,anywhere
+26,だれでも,だれでも,anyone
+26,何でも,なんでも,anything
+26,片づく,かたづく,to be tidied up
+26,燃えるごみ,もえるごみ,burnable rubbish
+26,置き場,おきば,place to put things
+26,瓶,びん,bottle
+26,缶,かん,"can, tin"
+26,宇宙,うちゅう,"space, universe"
+26,宇宙船,うちゅうせん,spaceship
+26,宇宙飛行士,うちゅうひこうし,astronaut
+27,飼う,かう,to keep (a pet)
+27,波,なみ,wave
+27,花火,はなび,fireworks
+27,クリーニング,クリーニング,"dry cleaning, laundry service"
+27,マンション,マンション,"apartment building, condominium"
+27,キッチン,キッチン,kitchen
+27,ほかの,ほかの,"other, another"
+27,家具,かぐ,furniture
+27,主人公,しゅじんこう,main character
+27,不思議,ふしぎ,"strange, mysterious"
+27,自由に,じゆうに,freely
+28,売れる,うれる,"to sell, to be sold"
+28,メモする,メモする,to take a note
+28,偉い,えらい,"great, admirable"
+28,美容院,びよういん,"hair salon, beauty salon"
+28,人気,にんき,popularity
+28,ガム,ガム,chewing gum
+28,給料,きゅうりょう,"salary, pay"
+28,ボーナス,ボーナス,bonus
+28,ゲーム,ゲーム,game
+28,ドラマ,ドラマ,TV drama
+28,歌手,かしゅ,singer
+28,小説家,しょうせつか,novelist
+28,実は,じつは,"actually, to tell the truth"
+28,お知らせ,おしらせ,"notice, announcement"
+28,参加する,さんかする,"to take part, to join"
+28,日にち,ひにち,"date, day"
+28,体育館,たいいくかん,gymnasium
+28,無料,むりょう,free of charge
+28,誘う,さそう,to invite
+28,イベント,イベント,event
+29,破れる,やぶれる,"to tear, to get torn"
+29,付く,つく,"to be attached, to come with"
+29,外れる,はずれる,to come off
+29,ふく,ふく,to wipe
+29,袋,ふくろ,"bag, sack"
+29,書類,しょるい,"documents, paperwork"
+29,駅員,えきいん,station staff
+29,スピーチ,スピーチ,speech
+29,網棚,あみだな,luggage rack
+29,針,はり,"hand (of a clock), needle"
+29,駅前,えきまえ,in front of the station
+29,燃える,もえる,to burn
+30,戻す,もどす,"to put back, to return"
+30,まとめる,まとめる,"to put together, to sum up"
+30,ミーティング,ミーティング,meeting
+30,ガイドブック,ガイドブック,guidebook
+30,ポスター,ポスター,poster
+30,予定表,よていひょう,schedule
+30,ごみ箱,ごみばこ,"rubbish bin, trash can"
+30,リュック,リュック,backpack
+30,非常時,ひじょうじ,emergency
+30,懐中電灯,かいちゅうでんとう,"torch, flashlight"
+30,目が覚める,めがさめる,to wake up
+31,申し込む,もうしこむ,"to apply for, to sign up"
+31,休憩する,きゅうけいする,to take a break
+31,連休,れんきゅう,"consecutive holidays, long weekend"
+31,発表,はっぴょう,"presentation, announcement"
+31,結婚式,けっこんしき,wedding ceremony
+31,葬式,そうしき,funeral
+31,本社,ほんしゃ,head office
+31,支店,してん,branch office
+31,大学院,だいがくいん,graduate school
+31,温泉,おんせん,hot spring
+31,入学試験,にゅうがくしけん,entrance exam
+31,閉じる,とじる,"to close, to shut"
+31,都会,とかい,big city
+32,成功する,せいこうする,to succeed
+32,合格する,ごうかくする,to pass (an exam)
+32,冷やす,ひやす,"to cool, to chill"
+32,やけど,やけど,burn (injury)
+32,せき,せき,cough
+32,インフルエンザ,インフルエンザ,"influenza, flu"
+32,太陽,たいよう,the sun
+32,エンジン,エンジン,engine
+32,チーム,チーム,team
+32,遅く,おそく,late
+32,こんなに,こんなに,"this much, like this"
+32,ヨーロッパ,ヨーロッパ,Europe
+32,胃,い,stomach (organ)
+32,ストレス,ストレス,stress
+32,宝くじ,たからくじ,lottery
+32,当たる,あたる,"to win (a prize), to hit"
+32,健康,けんこう,health
+32,恋愛,れんあい,"love, romance"
+32,恋人,こいびと,"boyfriend, girlfriend, sweetheart"
+33,あきらめる,あきらめる,to give up
+33,守る,まもる,"to keep (a rule), to protect"
+33,外す,はずす,to take off; to leave (one's seat)
+33,リサイクルする,リサイクルする,to recycle
+33,マーク,マーク,"mark, symbol"
+33,ボール,ボール,ball
+33,締め切り,しめきり,deadline
+33,立入禁止,たちいりきんし,no entry
+33,非常口,ひじょうぐち,emergency exit
+33,割引,わりびき,discount
+33,飲み放題,のみほうだい,all you can drink
+33,使用中,しようちゅう,"in use, occupied"
+33,罰金,ばっきん,"fine, penalty"
+33,助け合う,たすけあう,to help each other
+33,もともと,もともと,originally
+33,相手,あいて,"the other person, partner, opponent"
+34,組み立てる,くみたてる,to assemble
+34,気がつく,きがつく,to notice
+34,城,しろ,castle
+34,説明書,せつめいしょ,"instructions, manual"
+34,図,ず,"figure, diagram"
+34,矢印,やじるし,arrow (sign)
+34,紺,こん,navy blue
+34,ソース,ソース,sauce
+34,茶道,さどう,tea ceremony
+34,先に,さきに,"first, ahead"
+34,載せる,のせる,to place on; to publish
+34,材料,ざいりょう,"ingredients, materials"
+34,たまねぎ,たまねぎ,onion
+34,調味料,ちょうみりょう,seasoning
+34,なべ,なべ,"pot, pan"
+34,煮る,にる,"to boil, to simmer"
+34,煮える,にえる,"to be cooked, to be boiled"
+34,どんぶり,どんぶり,large bowl; rice bowl dish
+35,クリックする,クリックする,to click
+35,入力,にゅうりょく,"input, typing in"
+35,海外,かいがい,"overseas, abroad"
+35,山登り,やまのぼり,mountain climbing
+35,許可,きょか,permission
+35,丸,まる,circle
+35,ふりがな,ふりがな,small kana showing how to read kanji
+35,設備,せつび,"equipment, facilities"
+35,レバー,レバー,lever
+35,キー,キー,key (of a machine)
+35,ひも,ひも,"string, cord"
+35,炊飯器,すいはんき,rice cooker
+35,それなら,それなら,in that case
+35,夜行バス,やこうバス,overnight bus
+35,旅行社,りょこうしゃ,travel agency
+35,詳しい,くわしい,detailed; knowing a lot about
+35,スキー場,スキーじょう,ski resort
+35,ことわざ,ことわざ,proverb
+35,仲よく,なかよく,"on good terms, happily together"
+36,貯金する,ちょきんする,to save money
+36,腐る,くさる,"to rot, to go bad"
+36,剣道,けんどう,kendo
+36,ラッシュ,ラッシュ,rush hour
+36,曲,きょく,"piece of music, tune"
+36,かなり,かなり,"fairly, quite"
+36,絶対に,ぜったいに,"absolutely, definitely"
+36,お客様,おきゃくさま,"customer, guest (polite)"
+37,汚す,よごす,to make dirty
+37,発明する,はつめいする,to invent
+37,発見する,はっけんする,to discover
+37,麦,むぎ,"wheat, barley"
+37,石油,せきゆ,"oil, petroleum"
+37,原料,げんりょう,raw material
+37,インスタントラーメン,インスタントラーメン,instant noodles
+37,デート,デート,date (going out)
+37,世界中,せかいじゅう,all over the world
+37,世紀,せいき,century
+37,何語,なにご,what language
+37,オリンピック,オリンピック,Olympics
+37,ロシア,ロシア,Russia
+37,その後,そのご,after that
+37,世界遺産,せかいいさん,World Heritage site
+37,金色,きんいろ,"gold (colour), golden"
+37,本物,ほんもの,"the real thing, genuine article"
+37,金,きん,gold (metal)
+37,豪華,ごうか,"luxurious, gorgeous"
+37,仲間,なかま,"friend, companion"
+37,ねずみ,ねずみ,"mouse, rat"
+38,電源,でんげん,"power, power supply"
+38,きちんと,きちんと,"neatly, properly"
+38,整理する,せいりする,"to sort out, to put in order"
+38,方法,ほうほう,"method, way"
+38,はんこ,はんこ,"name stamp, seal"
+38,双子,ふたご,twins
+38,姉妹,しまい,sisters
+38,性格,せいかく,"personality, character"
+38,おとなしい,おとなしい,"quiet, gentle"
+38,気が強い,きがつよい,strong-willed
+38,年齢,ねんれい,age
+39,がっかりする,がっかりする,to be disappointed
+39,離婚する,りこんする,to get divorced
+39,首相,しゅしょう,prime minister
+39,津波,つなみ,"tsunami, tidal wave"
+39,雷,かみなり,"thunder, lightning"
+39,ハイキング,ハイキング,hiking
+39,見合い,みあい,arranged first meeting for marriage
+39,操作する,そうさする,to operate (a machine)
+39,フロント,フロント,"front desk, reception"
+39,タオル,タオル,towel
+39,トラック,トラック,"truck, lorry"
+39,ぶつかる,ぶつかる,"to bump into, to crash into"
+39,今では,いまでは,"nowadays, now"
+39,成人式,せいじんしき,coming-of-age ceremony
+39,伝統的,でんとうてき,traditional
+40,数える,かぞえる,to count
+40,測る,はかる,to measure
+40,確かめる,たしかめる,"to check, to make sure"
+40,到着する,とうちゃくする,to arrive
+40,酔う,よう,to get drunk
+40,忘年会,ぼうねんかい,year-end party
+40,新年会,しんねんかい,New Year party
+40,大会,たいかい,"tournament, big event"
+40,マラソン,マラソン,marathon
+40,コンテスト,コンテスト,contest
+40,まちがい,まちがい,mistake
+40,傷,きず,"wound, scratch"
+40,年寄り,としより,elderly person
+40,長さ,ながさ,length
+40,重さ,おもさ,weight
+40,高さ,たかさ,height
+40,大きさ,おおきさ,size
+40,成績,せいせき,"grades, results"
+40,ところで,ところで,by the way
+40,様子,ようす,"situation, appearance"
+40,事件,じけん,"incident, case"
+40,積む,つむ,"to load, to pile up"
+40,急に,きゅうに,suddenly
+40,動かす,うごかす,"to move, to set in motion"
+40,犯人,はんにん,"criminal, culprit"
+40,手に入れる,てにいれる,"to get, to obtain"
+40,今でも,いまでも,even now
+41,お年玉,おとしだま,New Year's money for children
+41,情報,じょうほう,information
+41,猿,さる,monkey
+41,えさ,えさ,"feed, bait"
+41,絵本,えほん,picture book
+41,絵はがき,えはがき,picture postcard
+41,ドライバー,ドライバー,screwdriver
+41,幼稚園,ようちえん,kindergarten
+41,温度,おんど,temperature
+41,孫,まご,grandchild
+41,管理人,かんりにん,"caretaker, building manager"
+41,ひとこと,ひとこと,a few words
+41,昔話,むかしばなし,"old tale, folk tale"
+41,かめ,かめ,"turtle, tortoise"
+41,助ける,たすける,"to help, to save"
+41,お姫様,おひめさま,princess
+41,暮らす,くらす,"to live, to make a living"
+41,陸,りく,"land, shore"
+41,煙,けむり,smoke
+41,真っ白,まっしろ,pure white
+41,中身,なかみ,"contents, what is inside"
+42,混ぜる,まぜる,"to mix, to stir"
+42,計算する,けいさんする,to calculate
+42,弁護士,べんごし,lawyer
+42,音楽家,おんがくか,musician
+42,自然,しぜん,nature
+42,平和,へいわ,peace
+42,目的,もくてき,"purpose, aim"
+42,論文,ろんぶん,"thesis, academic paper"
+42,ミキサー,ミキサー,"blender, mixer"
+42,やかん,やかん,kettle
+42,ふた,ふた,"lid, cap"
+42,栓抜き,せんぬき,bottle opener
+42,缶切り,かんきり,can opener
+42,缶詰,かんづめ,canned food
+42,ふろしき,ふろしき,cloth for wrapping things
+42,そろばん,そろばん,abacus
+42,体温計,たいおんけい,thermometer (for body temperature)
+42,国連,こくれん,United Nations
+42,ローン,ローン,loan
+42,カップめん,カップめん,cup noodles
+42,めん,めん,noodles
+42,広める,ひろめる,"to spread, to make widely known"
+42,注ぐ,そそぐ,to pour
+43,減る,へる,to decrease
+43,切れる,きれる,"to break, to snap; to run out"
+43,とれる,とれる,to come off
+43,幸せ,しあわせ,"happy, happiness"
+43,楽,らく,"easy, comfortable"
+43,パンフレット,パンフレット,"pamphlet, brochure"
+43,今にも,いまにも,at any moment
+43,ばら,ばら,rose
+43,ドライブ,ドライブ,drive (outing by car)
+43,知り合う,しりあう,to get to know
+44,調節する,ちょうせつする,to adjust
+44,濃い,こい,"strong (taste), thick, dark (colour)"
+44,涙,なみだ,tears
+44,和食,わしょく,Japanese food
+44,洋食,ようしょく,Western food
+44,おかず,おかず,side dish eaten with rice
+44,量,りょう,"amount, quantity"
+44,シングル,シングル,single room
+44,ツイン,ツイン,twin room
+44,洗濯物,せんたくもの,"laundry, washing"
+44,カット,カット,"haircut, cut"
+44,シャンプー,シャンプー,shampoo
+44,ショート,ショート,short (hairstyle)
+44,嫌がる,いやがる,"to dislike, to be unwilling"
+44,順序,じゅんじょ,"order, sequence"
+44,表現,ひょうげん,expression
+45,信じる,しんじる,to believe
+45,キャンセルする,キャンセルする,to cancel
+45,保証書,ほしょうしょ,"guarantee, warranty"
+45,領収書,りょうしゅうしょ,receipt
+45,キャンプ,キャンプ,"camping, camp"
+45,中止,ちゅうし,cancellation (of an event)
+45,梅,うめ,"plum, plum blossom"
+45,無理に,むりに,"by force, against one's will"
+45,係員,かかりいん,"person in charge, attendant"
+45,コース,コース,course
+45,スタート,スタート,start
+45,優勝する,ゆうしょうする,to win a championship
+45,悩み,なやみ,"worry, trouble"
+45,目覚まし,めざまし,alarm clock
+45,回答,かいとう,"answer, reply"
+45,それでも,それでも,"even so, still"
+46,届く,とどく,"to arrive, to be delivered"
+46,宅配便,たくはいびん,home delivery service
+46,半年,はんとし,half a year
+46,たった今,たったいま,just now
+46,床,ゆか,floor
+46,転ぶ,ころぶ,to fall over
+46,慌てて,あわてて,"in a hurry, in a panic"
+46,順番に,じゅんばんに,"in turn, in order"
+46,出来事,できごと,"event, happening"
+47,実験,じっけん,experiment
+47,データ,データ,data
+47,パトカー,パトカー,police car
+47,救急車,きゅうきゅうしゃ,ambulance
+47,賛成,さんせい,"agreement, being in favour"
+47,大統領,だいとうりょう,president (of a country)
+47,婚約する,こんやくする,to get engaged
+47,化粧,けしょう,make-up
+47,長生き,ながいき,long life
+48,録音する,ろくおんする,to record (sound)
+48,塾,じゅく,cram school
+48,ファイル,ファイル,file
+48,営業,えいぎょう,sales; being open for business
+48,小学生,しょうがくせい,elementary school pupil
+48,習字,しゅうじ,calligraphy
+49,過ごす,すごす,to spend (time)
+49,バス停,バスてい,bus stop
+49,奥様,おくさま,"wife (someone else's, polite)"
+49,経歴,けいれき,"career history, background"
+49,医学部,いがくぶ,"medical school, faculty of medicine"
+49,目指す,めざす,to aim for
+49,開発する,かいはつする,to develop
+49,講演会,こうえんかい,public lecture
+50,存じる,ぞんじる,to know (humble)
+50,お目にかかる,おめにかかる,to meet (humble)
+50,ガイド,ガイド,guide
+50,メールアドレス,メールアドレス,e-mail address
+50,スケジュール,スケジュール,schedule
+50,緊張する,きんちょうする,to feel nervous
+50,賞金,しょうきん,prize money
+50,きりん,きりん,giraffe
+50,かなう,かなう,to come true
+50,応援する,おうえんする,"to support, to cheer for"
+50,心から,こころから,"sincerely, from the heart"
+50,感謝する,かんしゃする,to be thankful
+1,初めまして,はじめまして,"nice to meet you, how do you do"
+1,どうぞよろしくお願いします,どうぞよろしくおねがいします,pleased to meet you (said after giving your name)
+1,失礼ですが,しつれいですが,excuse me for asking
+1,お名前は,おなまえは,what is your name?
+2,あのう,あのう,"um, excuse me"
+2,えっ,えっ,"what?, huh?"
+2,どうもありがとうございます,どうもありがとうございます,thank you very much
+2,そうですか,そうですか,"I see, is that so?"
+2,これからお世話になります,これからおせわになります,I look forward to your help (said to new neighbours or colleagues)
+2,こちらこそ,こちらこそ,"likewise, the pleasure is mine"
+3,すみません,すみません,"excuse me, sorry"
+3,いらっしゃいませ,いらっしゃいませ,welcome (said to customers)
+3,見せてください,みせてください,please show me
+3,ジャカルタ,ジャカルタ,Jakarta
+3,バンコク,バンコク,Bangkok
+3,ベルリン,ベルリン,Berlin
+3,新大阪,しんおおさか,Shin-Osaka (station)
+4,～から,～から,from; because
+4,～まで,～まで,"until, up to, as far as"
+4,大変ですね,たいへんですね,that sounds hard
+4,ニューヨーク,ニューヨーク,New York
+4,ペキン,ペキン,Beijing
+4,ロサンゼルス,ロサンゼルス,Los Angeles
+4,ロンドン,ロンドン,London
+5,歩いて,あるいて,on foot
+5,一人で,ひとりで,"alone, by oneself"
+5,十四日,じゅうよっか,"fourteenth (of the month), fourteen days"
+5,二十四日,にじゅうよっか,"twenty-fourth (of the month), twenty-four days"
+5,そうですね,そうですね,that's right; let me think
+5,どういたしまして,どういたしまして,you're welcome
+5,～番線,～ばんせん,platform number ~
+5,次の,つぎの,next
+5,甲子園,こうしえん,Koshien (baseball stadium area)
+5,大阪城,おおさかじょう,Osaka Castle
+6,いいですね,いいですね,sounds good
+6,分かりました,わかりました,"I understand, got it"
+6,じゃあまた,じゃあまた,"see you, see you later"
+6,メキシコ,メキシコ,Mexico
+7,いらっしゃい,いらっしゃい,welcome (said to a visitor)
+7,どうぞお上がりください,どうぞおあがりください,please come in (to a home)
+7,いただきます,いただきます,let's eat (said before eating)
+7,ごちそうさまでした,ごちそうさまでした,thank you for the meal (said after eating)
+8,～が,～が,but
+8,お元気ですか,おげんきですか,how are you?
+8,結構です,けっこうです,no thank you
+8,そろそろ失礼します,そろそろしつれいします,I should be going now
+8,シャンハイ,シャンハイ,Shanghai
+8,金閣寺,きんかくじ,"Kinkakuji, the Golden Pavilion"
+8,奈良公園,ならこうえん,Nara Park
+9,細かいお金,こまかいおかね,small change
+9,早く,はやく,"early, quickly"
+9,貸してください,かしてください,please lend me
+9,いいですよ,いいですよ,"sure, that's fine"
+9,残念ですが,ざんねんですが,unfortunately
+9,また今度お願いします,またこんどおねがいします,maybe another time (declining politely)
+10,ナンプラー,ナンプラー,fish sauce
+10,一番下,いちばんした,the very bottom
+11,弟さん,おとうとさん,younger brother (someone else's)
+11,妹さん,いもうとさん,younger sister (someone else's)
+11,かしこまりました,かしこまりました,certainly (said by staff)
+11,いいお天気ですね,いいおてんきですね,it's nice weather
+11,お出かけですか,おでかけですか,are you going out?
+11,行ってらっしゃい,いってらっしゃい,"see you, have a good day (to someone leaving home)"
+11,行ってきます,いってきます,I'm off (said when leaving home)
+11,お願いします,おねがいします,please (asking a favour)
+12,ただいま,ただいま,I'm home
+12,お帰りなさい,おかえりなさい,welcome home
+12,疲れました,つかれました,I'm tired
+12,祇園祭,ぎおんまつり,Gion Festival (in Kyoto)
+12,香港,ホンコン,Hong Kong
+13,のどが渇く,のどがかわく,to get thirsty
+13,お腹が空く,おなかがすく,to get hungry
+13,そうしましょう,そうしましょう,let's do that
+13,ご注文は,ごちゅうもんは,may I take your order?
+13,少々お待ちください,しょうしょうおまちください,please wait a moment
+14,すぐ,すぐ,"right away, immediately"
+14,これでお願いします,これでおねがいします,I'll pay with this
+15,日本橋,にっぽんばし,Nipponbashi (area of Osaka)
+16,すごいですね,すごいですね,that's amazing
+16,まだまだです,まだまだです,I still have a long way to go
+16,雪祭り,ゆきまつり,snow festival
+16,梅田,うめだ,Umeda (area of Osaka)
+17,二三日,にさんにち,two or three days
+17,～までに,～までに,by (a time)
+17,どうしましたか,どうしましたか,what's the matter?
+17,お大事に,おだいじに,get well soon
+18,お祈り,おいのり,prayer
+18,へえ,へえ,"really?, wow"
+18,本当ですか,ほんとうですか,"really?, is that true?"
+18,秋葉原,あきはばら,Akihabara (area of Tokyo)
+19,おかげさまで,おかげさまで,"thanks to you, fortunately"
+19,体にいい,からだにいい,good for your health
+19,東京スカイツリー,とうきょうスカイツリー,Tokyo Skytree
+20,みんなで,みんなで,all together
+20,～けど,～けど,"but, although"
+20,お腹がいっぱいです,おなかがいっぱいです,I'm full
+20,よかったら,よかったら,if you like
+21,本当に,ほんとうに,"really, truly"
+21,久しぶりですね,ひさしぶりですね,it's been a long time
+21,もう帰らないと,もうかえらないと,I have to go home now
+21,かぐや姫,かぐやひめ,Princess Kaguya (folk tale)
+21,天神祭,てんじんまつり,Tenjin Festival (in Osaka)
+21,吉野山,よしのやま,Mount Yoshino (in Nara)
+22,私たち,わたしたち,"we, us"
+22,ええと,ええと,"um, let me see"
+22,おめでとうございます,おめでとうございます,congratulations
+22,お探しですか,おさがしですか,are you looking for something?
+22,ダイニングキッチン,ダイニングキッチン,kitchen with a dining area
+22,パリ,パリ,Paris
+22,万里の長城,ばんりのちょうじょう,the Great Wall of China
+23,法隆寺,ほうりゅうじ,Horyuji Temple (in Nara)
+24,母の日,ははのひ,Mother's Day
+25,お世話になりました,おせわになりました,thank you for all your help
+25,どうぞお元気で,どうぞおげんきで,take care (when parting for a long time)
+26,気分がいい,きぶんがいい,to feel well
+26,気分が悪い,きぶんがわるい,to feel ill
+26,国会議事堂,こっかいぎじどう,National Diet Building
+26,～弁,～べん,~ dialect
+26,宇宙ステーション,うちゅうステーション,space station
+27,パーティールーム,パーティールーム,party room
+27,～後,～ご,"after ~, ~ later"
+27,～しか,～しか,only (with a negative verb)
+27,子どもたち,こどもたち,children
+28,ちょうどいい,ちょうどいい,just right
+28,～機,～き,~ machine
+28,息子さん,むすこさん,son (someone else's)
+28,娘さん,むすめさん,daughter (someone else's)
+28,お願いがあるんですが,おねがいがあるんですが,could I ask you a favour?
+28,うーん,うーん,"hmm, let me think"
+29,お先にどうぞ,おさきにどうぞ,after you; please go first
+29,源氏物語,げんじものがたり,The Tale of Genji
+29,このくらい,このくらい,"about this much, about this big"
+29,覚えていません,おぼえていません,I don't remember
+29,よかった,よかった,"thank goodness, that's great"
+29,新宿,しんじゅく,Shinjuku (area of Tokyo)
+29,指す,さす,to point at
+29,レポーター,レポーター,reporter
+30,そのままにする,そのままにする,to leave as it is
+30,元の所,もとのところ,the original place
+30,非常袋,ひじょうぶくろ,emergency bag
+30,～とか,～とか,"things like ~, such as ~"
+30,夢を見る,ゆめをみる,to dream
+31,～号,～ごう,"number ~ (train, typhoon)"
+31,のぞみ,のぞみ,Nozomi (fast bullet train)
+31,新神戸,しんこうべ,Shin-Kobe (station)
+31,月に,つきに,per month
+31,バリ,バリ,Bali
+32,風邪をひく,かぜをひく,to catch a cold
+32,無理をする,むりをする,to push oneself too hard
+32,あんなに,あんなに,"that much, like that"
+32,それはいけませんね,それはいけませんね,I'm sorry to hear that
+32,星占い,ほしうらない,horoscope
+32,牡牛座,おうしざ,Taurus
+32,働きすぎ,はたらきすぎ,overwork
+32,ラッキーアイテム,ラッキーアイテム,lucky item
+33,使用禁止,しようきんし,"do not use, out of use"
+33,徐行,じょこう,"go slow, slow down"
+33,募集中,ぼしゅうちゅう,"now recruiting, applications wanted"
+33,どういう,どういう,what kind of
+33,駐車違反,ちゅうしゃいはん,parking violation
+34,スポーツクラブ,スポーツクラブ,"sports club, gym"
+34,～か,～か,or
+34,お茶をたてる,おちゃをたてる,to make powdered green tea
+34,これでいいですか,これでいいですか,is this all right?
+34,親子どんぶり,おやこどんぶり,chicken and egg on rice
+34,四分の一,よんぶんのいち,"one quarter, one fourth"
+34,火にかける,ひにかける,to put on the stove
+35,これで終わりましょう,これでおわりましょう,let's finish here
+35,箱根,はこね,Hakone (hot spring area)
+35,日光,にっこう,Nikko (town with famous shrines)
+35,草津,くさつ,Kusatsu (hot spring town)
+35,志賀高原,しがこうげん,Shiga Kogen (highland ski area)
+35,朱,しゅ,"vermilion, red"
+35,交わる,まじわる,"to mix with, to associate with"
+36,事故にあう,じこにあう,to have an accident
+36,上手に,じょうずに,"well, skilfully, skillfully"
+36,チャレンジする,チャレンジする,"to try something hard, to take on a challenge"
+36,汽船,きせん,steamship
+36,大勢の,おおぜいの,many (people)
+37,よかったですね,よかったですね,"that's great, I'm glad for you"
+37,ワールドカップ,ワールドカップ,World Cup
+37,東大寺,とうだいじ,Todaiji Temple (in Nara)
+37,大仏,だいぶつ,Great Buddha statue
+37,江戸時代,えどじだい,Edo period (1603 to 1868)
+37,ポルトガル,ポルトガル,Portugal
+37,サウジアラビア,サウジアラビア,Saudi Arabia
+37,皆様,みなさま,"everyone (polite), ladies and gentlemen"
+37,彫刻,ちょうこく,"sculpture, carving"
+37,言い伝え,いいつたえ,"legend, tradition"
+37,彫る,ほる,to carve
+37,そのあと,そのあと,after that
+37,東照宮,とうしょうぐう,Toshogu Shrine (in Nikko)
+37,眠り猫,ねむりねこ,the Sleeping Cat (carving at Nikko)
+38,気持ちがいい,きもちがいい,"pleasant, to feel good"
+38,気持ちが悪い,きもちがわるい,"unpleasant, to feel sick"
+38,かな,かな,kana (hiragana and katakana)
+38,いけない,いけない,"oh no, oops"
+38,お先に失礼します,おさきにしつれいします,excuse me for leaving first
+38,原爆ドーム,げんばくドーム,Atomic Bomb Dome (in Hiroshima)
+38,出雲大社,いずもたいしゃ,Izumo Shrine (in Shimane)
+38,チェンマイ,チェンマイ,Chiang Mai
+38,回覧,かいらん,"notice passed around, circular"
+38,～という,～という,"called ~, named ~"
+38,五年生,ごねんせい,"fifth-year pupil, fifth grader"
+38,似ている,にている,"to look alike, to be similar"
+38,世話をする,せわをする,to take care of
+38,時間がたつ,じかんがたつ,time passes
+39,～号室,～ごうしつ,room number ~
+39,お疲れ様でした,おつかれさまでした,"thank you for your hard work, good work today"
+39,途中で,とちゅうで,"on the way, partway"
+39,西洋化する,せいようかする,to become westernized
+40,うまくいく,うまくいく,to go well
+40,二次会,にじかい,"second party, after-party"
+40,発表会,はっぴょうかい,"recital, presentation event"
+40,～センチ,～センチ,"centimetre, centimeter"
+40,～ミリ,～ミリ,"millimetre, millimeter"
+40,長崎,ながさき,Nagasaki
+40,仙台,せんだい,Sendai
+40,七夕祭り,たなばたまつり,Star Festival
+40,どうでしょうか,どうでしょうか,"how is it?, what do you think? (polite)"
+40,爆弾,ばくだん,bomb
+40,離れた,はなれた,"distant, far away"
+41,親切にする,しんせつにする,to be kind to
+41,お孫さん,おまごさん,grandchild (someone else's)
+41,おじ,おじ,uncle (my own)
+41,おば,おば,aunt (my own)
+41,どうぞお幸せに,どうぞおしあわせに,I wish you every happiness
+41,ある日,あるひ,one day
+41,浦島太郎,うらしまたろう,Urashima Taro (folk tale)
+42,のし袋,のしぶくろ,gift envelope for money
+42,世界初,せかいはつ,first in the world
+42,～によって,～によって,"by, depending on"
+42,市場調査,しじょうちょうさ,market research
+42,割る,わる,"to break, to crack; to divide"
+43,わあ,わあ,"wow, oh"
+44,どうなさいますか,どうなさいますか,what would you like? (polite)
+44,これでよろしいでしょうか,これでよろしいでしょうか,would this be all right? (polite)
+44,うまく,うまく,"well, skilfully, skillfully"
+44,これら,これら,these
+44,縁起が悪い,えんぎがわるい,unlucky
+45,百十番,ひゃくとおばん,110 (police emergency number)
+45,百十九番,ひゃくじゅうきゅうばん,119 (fire and ambulance number)
+45,楽しみにする,たのしみにする,to look forward to
+45,以上です,いじょうです,that's all
+45,セットする,セットする,to set
+46,帰って来る,かえってくる,to come back
+46,今いいですか,いまいいですか,do you have a moment?
+46,ガスレンジ,ガスレンジ,gas stove
+46,申し訳ありません,もうしわけありません,I'm very sorry
+46,どちら様でしょうか,どちらさまでしょうか,who is calling please? (polite)
+46,お待たせしました,おまたせしました,sorry to keep you waiting
+46,ついている,ついている,to be lucky
+47,音がする,おとがする,to hear a sound
+47,においがする,においがする,to smell (of something)
+48,いいことですね,いいことですね,that's a good thing
+48,お忙しいですか,おいそがしいですか,are you busy? (polite)
+48,それまでに,それまでに,by then
+48,かまいません,かまいません,"I don't mind, it's all right"
+48,～パーセント,～パーセント,percent
+48,その次,そのつぎ,"the one after that, next"
+48,普通の,ふつうの,"ordinary, usual"
+49,どなたでも,どなたでも,anyone (polite)
+49,～組,～くみ,class ~ (at school)
+49,よろしくお伝えください,よろしくおつたえください,please give my regards
+49,失礼いたします,しつれいいたします,"goodbye, excuse me (humble)"
+49,マウス,マウス,mouse (lab or computer)
+49,ヒト,ヒト,human (as a species)
+49,授賞する,じゅしょうする,to award a prize
+49,ノーベル賞,ノーベルしょう,Nobel Prize
+50,初めに,はじめに,first of all
+50,江戸東京博物館,えどとうきょうはくぶつかん,Edo-Tokyo Museum
+50,お元気でいらっしゃいますか,おげんきでいらっしゃいますか,how are you? (very polite)
+50,迷惑をかける,めいわくをかける,to cause trouble for someone
+50,生かす,いかす,to make good use of
+50,ミュンヘン,ミュンヘン,Munich

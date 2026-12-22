@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useContent } from '../content/load';
-import { useLessons, useToday } from '../data/queries';
+import { useDoneLessons, useToday } from '../data/queries';
 import { nextLesson } from '../features/path/unlock';
 import { useStudyNow } from '../ui/useStudyNow';
 
@@ -11,7 +11,7 @@ export function useNextStep(): NextStep | null {
   const now = useStudyNow();
   const today = useToday(now);
   const content = useContent();
-  const lessons = useLessons();
+  const lessons = useDoneLessons();
   const lesson = useMemo(() => (content && lessons ? nextLesson(content, lessons) : null), [content, lessons]);
   const due = today?.due ?? 0;
   if (due > 0) return { label: `Review ${due} due`, to: '/review/session', kind: 'review' };
