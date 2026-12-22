@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '../../domain/model';
-import { upcomingDue, weakestCards, accuracyByFacet, examPace, bestStageByItem } from './stats';
+import type { ContentIndex } from '../../content/load';
+import { upcomingDue, weakestCards, accuracyByFacet, examPace, bestStageByItem, computeCoverage } from './stats';
 
 const card = (itemId: string, stage: 0 | 1 | 2 | 3 | 4, dueAt: number): Card => ({ id: `${itemId}#meaning`, itemId, facet: 'meaning', stage, dueAt, lapses: 0, correct: 0, wrong: 0, lastSeenAt: null, orphaned: false, updatedAt: 0 });
 const ans = (cardId: string, correct: boolean, at: number) => ({ id: cardId + at, cardId, at, correct, given: '', expected: '', ms: 0, updatedAt: at });
 
 describe('dashboard stats', () => {
+  it('coverage counts grammar, so the exam pace compares like with like', () => {
+    const none = { kana: { kana: [] }, n5: { kanji: [], words: [] }, n4: { kanji: [], words: [] } };
+    const c = { ...none, grammar: { patterns: [{ id: 'grammar:n5:a', level: 'n5' }, { id: 'grammar:n5:b', level: 'n5' }, { id: 'grammar:n4:c', level: 'n4' }] } } as unknown as ContentIndex;
+    const rows = computeCoverage(c, new Map([['grammar:n5:a', 1]])).filter((r) => r.key.endsWith('g'));
+    expect(rows.map((r) => [r.label, r.learned, r.total])).toEqual([['N5 grammar', 1, 2], ['N4 grammar', 0, 1]]);
+  });
+
   it('buckets upcoming reviews by day, overdue into today', () => {
     const D = 86_400_000;
     expect(upcomingDue([card('a', 1, -5), card('b', 1, 10), card('c', 1, D + 1), card('d', 1, 20 * D)], 0, 7)).toEqual([2, 1, 0, 0, 0, 0, 0]);

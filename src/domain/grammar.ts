@@ -6,14 +6,14 @@ export type GrammarSpan = [start: number, end: number, color: number | 'main'];
 
 const text = (f: Furi[]) => f.map(([t]) => t).join('');
 export const chunkText = (c: GrammarChunk) => text(c.f);
-export const sentenceFuri = (s: GrammarSentence): Furi[] => [...s.c.flatMap((c) => c.f), ['。']];
+export const sentenceFuri = (s: GrammarSentence): Furi[] => [...s.c.flatMap((c) => c.f), [s.asks ? '？' : '。']];
 export const sentenceText = (s: GrammarSentence) => text(sentenceFuri(s));
 /** Kana only: the safest input for the device voice. */
 export const sentenceKana = (s: GrammarSentence) => sentenceFuri(s).map(([t, r]) => r ?? t).join('');
 
-export const romajiLine = (chunks: GrammarChunk[]) => {
-  const t = chunks.map((c) => c.r).join(' ');
-  return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`;
+export const romajiLine = (s: GrammarSentence) => {
+  const t = s.c.map((c) => c.r).join(' ');
+  return `${t.charAt(0).toUpperCase()}${t.slice(1)}${s.asks ? '?' : '.'}`;
 };
 
 /** Where `words` stands in `en` as whole words ("is" is not the end of "This") outside `taken`, or -1. */

@@ -7,13 +7,14 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Added
-- Grammar: a new tab on Learn with 175 N5 and N4 patterns in 74 short lessons, in the order of the textbook Minna no Nihongo
+- Grammar: a new tab on Learn with 195 N5 and N4 patterns in 80 short lessons, in the order of the textbook Minna no Nihongo
   (book I = N5, book II = N4). Each pattern has a card with how to build it and two example sentences, then questions: fill in the
   blank, put the words in order, pick the meaning. Patterns come back in Review like words and kanji. The explanations and
-  sentences are our own.
+  sentences are our own. Home progress and the exam pace count grammar too.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 
 ### Fixed
+- Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.
 - Lessons and reviews: each question starts at its top, also when the one before it was scrolled down.
 - Writing stroke by stroke: tracing the blue guide now counts as right, also when your earlier strokes were small or off to one
   side.

@@ -8,6 +8,7 @@
 //                                         an example: English | words
 // In a word: 漢字{かんじ} = furigana, _ = a space in the romaji only, >x = its English words, * = part of the pattern,
 // [a,b] = it can be the blank, with these wrong options, ^ = a name (capital letter), は! = the particle, said "wa".
+// A final " ？" = a question asked by tone alone, written with ？ instead of 。
 // A sentence starting with "-" is never asked as "put the words in order". " / " splits it into parts that may trade
 // places before the last one.
 import { createHash } from 'node:crypto'
@@ -112,7 +113,8 @@ export function parseChunk(src: string): GrammarChunk {
 export function parseSentence(line: string): GrammarSentence {
   const [en, ja] = line.split(' | ')
   const fixed = ja!.startsWith('-')
-  const parts = (fixed ? ja!.slice(1) : ja!).split(' / ').map((p) => p.trim().split(/ +/))
+  const asks = ja!.endsWith(' ？')
+  const parts = (fixed ? ja!.slice(1) : ja!).replace(/ ？$/, '').split(' / ').map((p) => p.trim().split(/ +/))
   const c: GrammarChunk[] = []
   for (const tok of parts.flat()) {
     // A full stop standing alone belongs to the word before it.
@@ -120,7 +122,7 @@ export function parseSentence(line: string): GrammarSentence {
     else c.push(parseChunk(tok))
   }
   return { en: en!.trim(), c, // Two words are no puzzle.
-    ...(fixed || c.length < 3 ? {} : { order: true as const }), ...(parts.length > 1 ? { groups: parts.map((p) => p.length) } : {}) }
+    ...(fixed || c.length < 3 ? {} : { order: true as const }), ...(asks ? { asks: true as const } : {}), ...(parts.length > 1 ? { groups: parts.map((p) => p.length) } : {}) }
 }
 
 const parsePart = (t: string): GrammarPart => (t === '/' ? 'or' : t.startsWith('+') ? parseText(t.slice(1)) : { slot: t.replace(/_/g, ' ') })
@@ -194,6 +196,7 @@ export function checkGrammar(g: GrammarContent): string[] {
       const ja = s.c.map(chunkText).join('')
       if (texts.has(ja)) bad.push(`${at}: same sentence as ${texts.get(ja)}`)
       texts.set(ja, p.id)
+      if (s.en.endsWith('?') && !s.asks && !/か$/.test(ja)) bad.push(`${at}: a question with neither か nor ？`)
       if (!s.c.some((c) => c.main)) bad.push(`${at}: pattern not marked`)
       if (s.order && s.c.length > 9) bad.push(`${at}: ${s.c.length} words to put in order`)
       if (grammarSpans(s).en.length !== s.c.filter((c) => c.en).length) {

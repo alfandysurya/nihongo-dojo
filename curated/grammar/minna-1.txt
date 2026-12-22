@@ -41,6 +41,11 @@ That car over there is my teacher's. | *あの[あれ,あそこ]>That 車{くる
 This is my bag. | これ>This は 私{わたし}>my *の[は,が,を] かばん>bag です>is
 That is Tanaka's. | -それ>That は ^田中{たなか}さん>Tanaka *の[が,を,も] です>is
 Is this newspaper yours, Mori? | -この>this 新聞{しんぶん}>newspaper は ^森{もり}さん>Mori *の です>Is か
+## no-about | A book about cars | topic +の noun
+の (no) between two nouns can also say what something is about. 何の (nan no) asks for it.
+This is a book about cars. | これ>This は 車{くるま}>cars *の[は,が,を]>about 本{ほん}>a_book です>is
+What kind of magazine is that? | それ>that は 何{なん}>What_kind_of *の[を,は] 雑誌{ざっし}>magazine です>is か
+This is a computer magazine. | これ>This は パソコン>computer *の[を,に,で] 雑誌{ざっし}>magazine です>is
 ## ka-ka | Is it A or B? | A +ですか B +ですか
 Ask two full questions one after the other to give a choice. Answer with the right one, not with はい (hai) or いいえ (iie).
 Is this a 1 or a 7? | -これ>this は 一{いち}>1 です>Is *か[に,は,を]、 七{なな}>7 です *か
@@ -62,8 +67,18 @@ Which country are you from? | お国{くに}>country は *どちら[だれ,い�
 How much is this watch? | この>this 時計{とけい}>watch は *いくら[どこ,だれ,いつ]>How_much です>is か
 How much is that bag over there? | あの>that かばん>bag は *いくら[なんじ,どこ,だれ]>How_much です>is か
 This wine is 2,000 yen. | この>This ワイン>wine は 2000{にせん}>2,000 *円{えん}[時{じ},人{にん}]>yen です>is
+## no-made | Where a product is from | country_/_company +の product
+の (no) after a country or company says where a product is from. どこの (doko no) asks for it.
+This is a Japanese car. | これ>This は ^日本{にほん}>Japanese *の[は,を,が] 車{くるま}>car です>is
+That is Italian wine. | それ>That は ^イタリア>Italian *の[に,を,が] ワイン>wine です>is
+Where is this watch from? | これ>this は どこ>Where *の[は,を,が]>from 時計{とけい}>watch です>is か
 
 # 4 Time and daily life
+## ima-ji | What time it is | +今{いま} number +時{じ} number +分{ふん} +です
+Say the hour with 時 (ji) and the minutes with 分 (fun, pun). 半 (han) is half past.
+It's four o'clock now. | -今{いま}>now *4時{よじ}[4分{よんぷん},4月{しがつ}]>four_o'clock です>It's
+What time is it now? | -今{いま}>now *何時{なんじ}[何曜日{なんようび},だれ]>What_time です>is か
+It's half past nine now. | -今{いま}>now *9時半{くじはん}[半9時{はんくじ},9半時{くはんじ}]>half_past_nine です>It's
 ## time-ni | At a time | time +に verb
 に (ni) marks the clock time when something happens. Words like 今日 (kyou, today) and 毎日 (mainichi, every day) take no に.
 I wake up at six. | 6時{ろくじ}>six *に[を,は,へ]>at 起{お}きます>wake_up
@@ -84,6 +99,11 @@ I worked until ten yesterday. | 昨日{きのう}>yesterday / 10時{じゅうじ
 I work from nine to five. | 9時{くじ}>nine *から[まで,へ,を]>from 5時{ごじ}>five *まで>to 働{はたら}きます>work
 The library is open until eight. | -図書館{としょかん}>The_library は 8時{はちじ}>eight *まで[から,へ,を]>until です>is
 The lunch break is from twelve to one. | 昼休{ひるやす}み>The_lunch_break は 12時{じゅうにじ}>twelve *から>from 1時{いちじ}>one *まで[から,を,が]>to です>is
+## to-and | A and B | noun +と noun
+と (to) joins two nouns. It can't join sentences or adjectives.
+Tanaka and Mori are students. | -^田中{たなか}さん>Tanaka *と[を,で]>and ^森{もり}さん>Mori は 学生{がくせい}>students です>are
+The bank is closed on Saturdays and Sundays. | -銀行{ぎんこう}>The_bank は 土曜日{どようび}>Saturdays *と[を,で]>and 日曜日{にちようび}>Sundays が 休{やす}み>closed です>is
+This is a book and a notebook. | -これ>This は 本{ほん}>a_book *と[を,に]>and ノート>a_notebook です>is
 
 # 5 Going places
 ## e-ikimasu | Going to a place | place +へ +行{い}きます
@@ -106,6 +126,11 @@ Who are you going with? | だれ>Who *と[を,へ,の]>with 行{い}きます>go
 When are you going to the hospital? | *いつ[どこ,だれ,なに]>When / 病院{びょういん}>the_hospital へ>to / 行{い}きます>going か
 When did you come to Japan? | *いつ[どこ,だれ,なに]>When / ^日本{にほん}>Japan へ>to / 来{き}ました>come か
 When is your birthday? | -誕生日{たんじょうび}>birthday は *いつ[どこ,だれ,いくら]>When です>is か
+## doko-e-mo | Not going anywhere | +どこ_へ!_も +行{い}きません
+A question word with も (mo) and a negative verb means “not any”. So 何も (nani mo) is “nothing” and だれも (dare mo) is “nobody”.
+I'm not going anywhere tomorrow. | -明日{あした}>tomorrow は どこ_へ!_も[どこ_へ!,どこ_から]*>anywhere *行{い}きません>not_going
+I didn't go anywhere on Sunday. | -日曜日{にちようび}>Sunday は *どこ_へ!_も>anywhere 行{い}きませんでした[行{い}きました,行{い}きます]*>didn't_go
+Nobody came yesterday. | -昨日{きのう}>yesterday は *だれ_も>Nobody 来{き}ませんでした[来{き}ました,来{き}ます]*>came
 
 # 6 Doing things
 ## o | The thing you act on | thing +を verb
@@ -118,6 +143,11 @@ What did you buy? | 何{なに}>What *を[に,へ,で] 買{か}いました>buy 
 I eat lunch in the park. | 公園{こうえん}>the_park *で[を,へ,と]>in / 昼{ひる}ご飯{はん}>lunch を / 食{た}べます>eat
 I bought this at the station. | -これ>this は / 駅{えき}>the_station *で[を,へ,と]>at / 買{か}いました>bought
 I study at the library. | 図書館{としょかん}>the_library *で[を,へ,の]>at 勉強{べんきょう}します>study
+## nani-o | What do you do? | +何{なに}_を verb +か
+何 (nani) asks about the thing an action is done to. Before です (desu) it is said なん (nan).
+What will you do on Saturday? | -土曜日{どようび}>Saturday に 何{なに}[だれ,どんな]*>What *を します>do か
+What do you eat in the morning? | -朝{あさ}>in_the_morning 何{なに}[いつ,どんな]*>What *を 食{た}べます>eat か
+What did you read yesterday? | -昨日{きのう}>yesterday 何{なに}[どこ,いつ]*>What *を 読{よ}みました>read か
 ## masen-ka | Won't you …? | verb_stem +ませんか
 ませんか (masen ka) invites someone politely and leaves them free to say no. It is often used with 一緒に (issho ni), together.
 Won't you have some tea with me? | -一緒{いっしょ}_に>with_me お茶{ちゃ}>some_tea を 飲{の}みませんか[飲{の}みましたか,飲{の}みました]*>Won't_you_have
@@ -135,6 +165,11 @@ Let's eat together. | 一緒{いっしょ}_に>together 食{た}べましょう[
 I cut paper with scissors. | はさみ>scissors *で[を,が,へ]>with / 紙{かみ}>paper を / 切{き}ります>cut
 I eat with chopsticks. | はし>chopsticks *で[を,が,へ]>with 食{た}べます>eat
 I wrote a report in Japanese. | 日本語{にほんご}>Japanese *で[を,へ,と]>in / レポート>a_report を / 書{か}きました>wrote
+## go-de | In English, in Japanese | word +は! language +で +何{なん}_ですか
+A language plus で (de) means “in that language”. Use it to ask how to say a word.
+What is “sayounara” in English? | -「さようなら」>“sayounara” は 英語{えいご}>English *で[に,を,が]>in 何{なん}>What です>is か
+I write letters in Japanese. | 日本語{にほんご}>Japanese *で[が,へ]>in / 手紙{てがみ}>letters を / 書{か}きます>write
+I read the report in English. | 英語{えいご}>English *で[に,が]>in / レポート>the_report を / 読{よ}みました>read
 ## ni-agemasu | Give to someone | person +に thing +を +あげます
 に (ni) marks the person who receives, and あげます (agemasu) is “give”. Verbs like 貸します (kashimasu, lend) and 教えます (oshiemasu, teach) work the same way.
 I gave my mother flowers. | 母{はは}>my_mother *に[を,で,が] / 花{はな}>flowers を / *あげました[もらいました,借{か}りました]>gave
@@ -239,6 +274,11 @@ A length of time goes before the verb with no に (ni). どのくらい (dono ku
 I studied Japanese for six months. | 日本語{にほんご}>Japanese を / *六か月{ろっかげつ}[六月{ろくがつ},六日{むいか}_に]>six_months / 勉強{べんきょう}しました>studied
 I slept for eight hours last night. | 昨日{きのう}_の_晩{ばん}>last_night / *八時間{はちじかん}[八時{はちじ},八時{はちじ}_に]>eight_hours / 寝{ね}ました>slept
 How long are you staying in Japan? | ^日本{にほん}>Japan に>in / *どのくらい[いくら,いつ,どこ]>How_long / います>staying か
+## gurai | About, roughly | number +ぐらい
+ぐらい (gurai) after a number or a length of time means “about”.
+It takes about three hours by train. | -電車{でんしゃ}>train で>by 3時間{さんじかん}>three_hours *ぐらい[に,を]>about かかります>takes
+About thirty people came. | -30人{さんじゅうにん}>thirty_people *ぐらい[を,へ]>About 来{き}ました>came
+I studied Japanese for about a year. | -日本語{にほんご}>Japanese を 1年{いちねん}>a_year *ぐらい[へ,が]>about 勉強{べんきょう}しました>studied
 ## frequency | Three times a week | period +に number +回{かい} verb
 Put に (ni) after the period, then the number of times with 回 (kai).
 I swim twice a week. | -一週間{いっしゅうかん}>a_week *に[を,が,で] *二回{にかい}>twice 泳{およ}ぎます>swim
@@ -300,6 +340,11 @@ What do you want to eat? | 何{なに}>What を 食{た}べたい_です[食{た
 I'm going to the department store to buy shoes. | デパート>the_department_store へ>to / 靴{くつ}>shoes を 買{か}い>buy *に[を,で,が] / *行{い}きます>going
 I went to Yokohama to have dinner. | ^横浜{よこはま}>Yokohama へ>to / 晩{ばん}ご飯{はん}>dinner を 食{た}べ>have *に[を,で,が] / *行{い}きました>went
 I came to Japan to study economics. | ^日本{にほん}>Japan へ>to / 経済{けいざい}>economics の 勉強{べんきょう}>study *に[を,で,が] / *来{き}ました>came
+## dokoka | Somewhere, something | +どこ_か +へ! verb / +何{なに}_か verb
+A question word plus か (ka) means “some”: どこか (doko ka) is “somewhere” and 何か (nani ka) is “something”.
+I want to go somewhere in the summer vacation. | -夏休{なつやす}み>the_summer_vacation に>in *どこ_か[どこ,どこ_も]>somewhere へ 行{い}きたい_です>want_to_go
+Did you eat something this morning? | -今朝{けさ}>this_morning 何{なに}_か[何{なに}_が,何{なに}_も]*>something 食{た}べました>eat か
+Shall we go somewhere tomorrow? | -明日{あした}>tomorrow *どこ_か[どこ_も,どこ_が]>somewhere へ 行{い}きません>Shall_we_go か
 
 # 14 The て (te) form
 ## te-kudasai | Please do | verb_て_(te) +ください
@@ -370,6 +415,11 @@ After I put in the money, I press the button. | -お金{かね}>the_money を �
 Ali is tall. | ^アリさん>Ali *は 背{せ}>tall *が[を,に,で] 高{たか}い です>is
 Elephants have long noses. | 象{ぞう}>Elephants *は 鼻{はな}>noses *が[を,に,で] 長{なが}い>long です
 Tokyo has a lot of people. | ^東京{とうきょう}>Tokyo *は 人{ひと}>people *が[を,に,で] 多{おお}い>a_lot_of です
+## douyatte | How do you do it? | +どうやって verb +か
+どうやって (douyatte) asks how to do something or how to get somewhere.
+How do I get to the museum? | -美術館{びじゅつかん}>the_museum へ>to *どうやって[どうして,どんな]>How 行{い}きます>get か
+How do you make this dish? | -この>this 料理{りょうり}>dish は *どうやって[どんな,だれ]>How 作{つく}ります>make か
+How do you use this machine? | -この>this 機械{きかい}>machine は *どうやって[どんな,どれ]>How 使{つか}います>use か
 
 # 17 Must and need not
 ## nai-de-kudasai | Please don't | verb_ない_(nai) +でください
@@ -399,6 +449,11 @@ Today is a holiday, so I don't have to work. | -今日{きょう}>Today は 休{
 Please come back by five. | 5時{ごじ}>five *までに[まで,から]>by 帰{かえ}って>come_back ください>Please
 I must send this by Friday. | -金曜日{きんようび}>Friday *までに[まで,から]>by これ>this を 送{おく}らなければ_なりません>must_send
 What time do I have to come by? | 何時{なんじ}>What_time *までに[まで,から]>by 来{こ}なければ_なりません>have_to_come か
+## wa-object | Talk about the object | thing +は! verb
+To make the object the topic, put it first and change を (o) to は (wa).
+Where did you buy this bag? | -この>this かばん>bag *は[が,に] どこ>Where で 買{か}いました>buy か
+Please put the luggage here. | -荷物{にもつ}>the_luggage *は[が,へ] ここ>here に 置{お}いて>put ください>Please
+I'll do my homework later. | -宿題{しゅくだい}>my_homework *は[が,に] あと_で>later します>do
 
 # 18 Can do
 ## koto-ga-dekimasu | Can do | verb_(dictionary) +ことができます
@@ -466,9 +521,9 @@ With friends and family, use the plain form instead of ます (masu). It has fou
 (casual) This town is not lively. | この>This 町{まち}>town は にぎやか>lively *じゃない[だ,くない]>is_not
 ## plain-question | Plain questions | plain_form ?
 In casual questions, drop か (ka) and let your voice rise at the end. Particles are often dropped too, and だ (da) is left out.
-(casual) Are you going to eat ice cream? | -アイスクリーム>ice_cream 食{た}べる[食{た}べます,食{た}べて]*>eat
-(casual) Did you see that movie? | -あの>that 映画{えいが}>movie 見{み}た[見{み}て,見{み}る]*>see
-(casual) Won't you come with us? | -一緒{いっしょ}_に>with_us 行{い}かない[行{い}った,行{い}かなかった]*>Won't_you_come
+(casual) Are you going to eat ice cream? | -アイスクリーム>ice_cream 食{た}べる[食{た}べます,食{た}べて]*>eat ？
+(casual) Did you see that movie? | -あの>that 映画{えいが}>movie 見{み}た[見{み}て,見{み}る]*>see ？
+(casual) Won't you come with us? | -一緒{いっしょ}_に>with_us 行{い}かない[行{い}った,行{い}かなかった]*>Won't_you_come ？
 
 # 21 What you think
 ## to-omoimasu | I think that | plain_form +と +思{おも}います
@@ -483,9 +538,14 @@ The doctor said I should rest. | -医者{いしゃ}>The_doctor は 「休{やす
 The prime minister said the economy will get better. | -首相{しゅしょう}>The_prime_minister は 経済{けいざい}>the_economy が よく なる>get_better *と[を,に,で] 言{い}*いました>said
 ## deshou | …, right? | plain_form +でしょう？
 でしょう (deshou) with a rising voice checks that the listener agrees. な (na) adjectives and nouns drop だ (da) before it.
-You're coming to the party tomorrow, right? | -明日{あした}>tomorrow パーティー>the_party に>to 来{く}る[来{き}た,来{き}て]*>coming *でしょう>right
-It's cold in Hokkaido, right? | -^北海道{ほっかいどう}>Hokkaido は 寒{さむ}い[寒{さむ}いだ,寒{さむ}く]*>cold *でしょう>right
-That movie was good, right? | -あの>That 映画{えいが}>movie は よかった>was_good *でしょう[ましょう,ください]>right
+You're coming to the party tomorrow, right? | -明日{あした}>tomorrow パーティー>the_party に>to 来{く}る[来{き}た,来{き}て]*>coming *でしょう>right ？
+It's cold in Hokkaido, right? | -^北海道{ほっかいどう}>Hokkaido は 寒{さむ}い[寒{さむ}いだ,寒{さむ}く]*>cold *でしょう>right ？
+That movie was good, right? | -あの>That 映画{えいが}>movie は よかった>was_good *でしょう[ましょう,ください]>right ？
+## de-event | An event at a place | place +で event +が +あります
+When あります (arimasu) is about an event, the place takes で (de), not に (ni).
+There's a festival in Kyoto tomorrow. | -明日{あした}>tomorrow ^京都{きょうと}>Kyoto *で[に,を]>in お祭{まつ}り>a_festival が *あります>There's
+There was an earthquake in Hokkaido. | -^北海道{ほっかいどう}>Hokkaido *で[に,を]>in 地震{じしん}>an_earthquake が *ありました>There_was
+There is a meeting in this room at three. | -3時{さんじ}>three に>at この>this 部屋{へや}>room *で[に,へ]>in 会議{かいぎ}>a_meeting が *あります>There_is
 
 # 22 Describing with a sentence
 ## clause-noun | The person who …, the thing that … | plain_form noun
@@ -520,6 +580,11 @@ When I went to Kyoto, I bought this there. | -^京都{きょうと}>Kyoto へ>to
 When you press this button, tea comes out. | -この>this ボタン>button を 押{お}す[押{お}した,押{お}して]*>press *と、>When お茶{ちゃ}>tea が 出{で}ます>comes_out
 If you turn right, there is a bank. | -右{みぎ}>right へ 曲{ま}がる>turn *と[を,まで,の]、>If 銀行{ぎんこう}>a_bank が あります>there_is
 When spring comes, the flowers bloom. | -春{はる}>spring に なる[なった,なって]*>comes *と、>When 花{はな}>the_flowers が 咲{さ}きます>bloom
+## o-move | Cross it, walk along it | place +を +渡{わた}ります
+を (o) marks the place you move through, with verbs like 渡る (wataru, cross) and 歩く (aruku, walk).
+Please cross that bridge. | -あの>that 橋{はし}>bridge *を[で,に] 渡{わた}って>cross ください>Please
+I walk through the park every morning. | 毎朝{まいあさ}>every_morning / 公園{こうえん}>the_park *を[に,が]>through / 歩{ある}きます>walk
+Please turn right at the second corner. | -二{ふた}つ目{め}>the_second の 角{かど}>corner *を[が,へ]>at 右{みぎ}>right へ 曲{ま}がって>turn ください>Please
 
 # 24 Doing favours
 ## kuremasu | Someone gives me | person +が thing +を +くれます

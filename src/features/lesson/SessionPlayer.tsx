@@ -43,6 +43,8 @@ export interface SessionPlayerProps {
   env: ExerciseEnv;
   /** Fires once per card per session, on its first (graded) answer. */
   onAnswer?: (ex: Exercise, r: ExerciseResult, ms: number) => void;
+  /** Fires on the first try of every question, also when a card is asked more than once. */
+  onFirstTry?: (ex: Exercise, correct: boolean) => void;
   /** Called when the last exercise is done; may save data. Its result fills the summary. */
   onFinish: (stats: SessionStats) => Promise<FinishInfo | void> | FinishInfo | void;
   onQuit: () => void;
@@ -77,7 +79,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, quitNote = 'Your progress in this session will be lost.', requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFirstTry, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, quitNote = 'Your progress in this session will be lost.', requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -164,6 +166,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       if (ex.cardId && !isRequeue) {
         // Accuracy, perfect and combos count every first-try exercise answer.
         firstTry.current.push(r.correct);
+        onFirstTry?.(ex, r.correct);
         const ms = Date.now() - startedAt.current;
         // Only the first answer per card per session is logged and may change its SRS stage.
         if (!counted.current.has(ex.cardId)) {
@@ -195,7 +198,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       blurAnswer();
       setPhase('feedback');
     },
-    [ex, env, next, onAnswer, requeueMissed, retypeWrong, showToast],
+    [ex, env, next, onAnswer, onFirstTry, requeueMissed, retypeWrong, showToast],
   );
 
   const primary = useCallback(() => {

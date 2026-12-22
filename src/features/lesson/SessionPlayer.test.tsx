@@ -45,6 +45,19 @@ describe('SessionPlayer', () => {
     expect(onFinish.mock.calls[0]![0]).toMatchObject({ total: 1, right: 0, perfect: false });
   });
 
+  it('tells the caller about every first try, also when one card is asked twice', () => {
+    const onFirstTry = vi.fn(), onAnswer = vi.fn();
+    const again = { ...choice('a'), key: 'a2' } as Exercise;
+    render(<MemoryRouter><SessionPlayer exercises={[choice('a'), again]} env={env} onAnswer={onAnswer} onFirstTry={onFirstTry} onFinish={() => {}} onQuit={() => {}} onContinue={() => {}} /></MemoryRouter>);
+    for (const pick of ['sun', 'moon']) {
+      fireEvent.click(screen.getByText(pick));
+      fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    }
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    expect(onFirstTry.mock.calls.map((c) => c[1])).toEqual([true, false]);
+  });
+
   it('counts the questions left, missed ones that come back included, and shows the quit note', () => {
     render(<MemoryRouter><SessionPlayer exercises={[choice('a'), choice('b')]} env={env} headerRight={(n) => `${n} left`} quitNote="Answers so far are saved." onFinish={() => {}} onQuit={() => {}} onContinue={() => {}} /></MemoryRouter>);
     expect(screen.getByText('2 left')).toBeTruthy();

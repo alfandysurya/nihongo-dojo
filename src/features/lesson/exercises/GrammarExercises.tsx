@@ -21,7 +21,7 @@ function Example({ s }: { s: GrammarSentence }) {
     <div className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2 text-left">
       <div className="min-w-0 flex-1">
         <ColoredRuby f={sentenceFuri(s)} spans={paint(sp.ja)} />
-        <p className="text-sm font-bold text-muted"><ColoredText text={romajiLine(s.c)} spans={paint(sp.r)} /></p>
+        <p className="text-sm font-bold text-muted"><ColoredText text={romajiLine(s)} spans={paint(sp.r)} /></p>
         <p className="text-sm text-muted"><ColoredText text={s.en} spans={paint(sp.en)} /></p>
       </div>
       <SpeakButton text={sentenceKana(s)} size="sm" />
@@ -109,6 +109,9 @@ function Word({ c, showRuby, className = '' }: { c: { f: Furi[]; r: string }; sh
   );
 }
 
+/** The ？ of a question with no か, lined up with the words. */
+const AsksMark = () => <Word c={{ f: [['？']], r: '\u00a0' }} showRuby={() => false} />;
+
 /** 1, 2, 3 pick an answer on a keyboard. */
 function useNumberKeys(count: number, locked: boolean, pick: (i: number) => void) {
   useEffect(() => {
@@ -145,6 +148,7 @@ export function GrammarFill({ exercise: ex, env, locked, onResult, onCanCheck, h
                 <span className="text-xs font-bold text-muted">{shown?.r ?? '\u00a0'}</span>
               </span>
             ))}
+            {ex.sentence.asks ? <AsksMark /> : null}
           </div>
           <p className="font-bold text-muted">{ex.sentence.en}</p>
         </div>
@@ -172,7 +176,7 @@ export function GrammarOrder({ exercise: ex, env, locked, onResult, onCanCheck, 
   useImperativeHandle(handle, () => ({
     check: () => {
       if (locked || picked.length !== chunks.length) return;
-      onResult({ correct: right, given, expected: sentenceText(ex.sentence), expectedRomaji: romajiLine(chunks) });
+      onResult({ correct: right, given, expected: sentenceText(ex.sentence), expectedRomaji: romajiLine(ex.sentence) });
     },
   }));
   const answerStyle = !locked ? 'border-blue bg-blue/10' : right ? 'border-primary bg-success-bg' : 'border-danger bg-danger-bg';
@@ -221,6 +225,7 @@ export function GrammarMeaning({ exercise: ex, env, locked, onResult, onCanCheck
         <p className="text-lg font-extrabold md:text-2xl">What does it mean?</p>
         <div className="flex flex-wrap items-end justify-center gap-x-1.5 gap-y-2 rounded-2xl border-2 border-border bg-surface-2 px-3 py-6">
           {ex.sentence.c.map((c, i) => <Word key={i} c={c} showRuby={env.showRuby} />)}
+          {ex.sentence.asks ? <AsksMark /> : null}
         </div>
       </div>
       <div className="mt-auto grid gap-3" role="group" aria-label="Answers">

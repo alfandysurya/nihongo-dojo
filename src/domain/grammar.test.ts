@@ -24,7 +24,12 @@ describe('grammar sentences', () => {
   it('builds text, kana and romaji from the same words', () => {
     expect(sentenceText(water)).toBe('これは水です。');
     expect(sentenceKana(water)).toBe('これはみずです。');
-    expect(romajiLine(water.c)).toBe('Kore wa mizu desu.');
+    expect(romajiLine(water)).toBe('Kore wa mizu desu.');
+  });
+
+  it('a question asked by tone ends in a question mark', () => {
+    const s = parseSentence('Will you eat? | -食{た}べる>eat ？');
+    expect([sentenceText(s), romajiLine(s)]).toEqual(['食べる？', 'Taberu?']);
   });
 
   it('colours whole English words only ("is", not the end of "This")', () => {

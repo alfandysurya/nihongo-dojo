@@ -23,6 +23,8 @@ export function computeCoverage(c: ContentIndex, best: Map<string, number>): Cov
     row('n5w', 'N5 words', c.n5.words.map((w) => w.id)),
     row('n4k', 'N4 kanji', c.n4.kanji.map((k) => k.id)),
     row('n4w', 'N4 words', c.n4.words.map((w) => w.id)),
+    row('n5g', 'N5 grammar', c.grammar.patterns.filter((p) => p.level === 'n5').map((p) => p.id)),
+    row('n4g', 'N4 grammar', c.grammar.patterns.filter((p) => p.level === 'n4').map((p) => p.id)),
   ];
 }
 
@@ -108,7 +110,7 @@ export function daysBetween(from: string, to: string): number {
 }
 
 export interface Pace { daysLeft: number; remaining: number; perDayNeeded: number; perDayNow: number; onPace: boolean }
-/** Remaining = unlearned items across N5 and N4; pace now = new items per day over the last 14 days. */
+/** Remaining = unlearned kanji, words and grammar across N5 and N4; pace now = new items per day over the last 14 days. */
 export function examPace(examDate: string, today: string, remaining: number, activity: ActivityRow[]): Pace {
   const daysLeft = daysBetween(today, examDate);
   const since = addDays(today, -13);

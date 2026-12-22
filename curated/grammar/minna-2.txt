@@ -31,6 +31,11 @@ I can't eat spicy food. | 辛{から}い>spicy 物{もの}>food が 食{た}べ�
 You can see the sea from this window. | -この>this 窓{まど}>window から>from 海{うみ}>the_sea *が[を,で] *見{み}えます>can_see
 I can hear birds singing. | 鳥{とり}>birds の 声{こえ}>singing *が[を,で] *聞{き}こえます>can_hear
 I can't see the letters well. | 字{じ}>the_letters が / よく>well / *見{み}えません[見{み}ません,見{み}ました]>can't_see
+## wa-contrast | This one yes, that one no | A +は! verb +が B +は! verb
+は (wa) on both things sets them against each other. It takes the place of が (ga) and を (o).
+I can read hiragana, but I can't read kanji. | -ひらがな>hiragana *は[に,で] 読{よ}めます>can_read が、>but 漢字{かんじ}>kanji *は[に,で] 読{よ}めません>can't_read
+I drink coffee, but I don't drink tea. | -コーヒー>coffee *は[に,で] 飲{の}みます>drink が、>but お茶{ちゃ}>tea *は[に,へ] 飲{の}みません>don't_drink
+You can see the mountain, but not the sea. | -山{やま}>the_mountain *は[を,で] 見{み}えます>can_see が、>but 海{うみ}>the_sea *は[を,で] 見{み}えません>not
 ## dekimasu-built | Be built, be ready | place +に thing +が +できます
 できます (dekimasu) also means that something new is built, made or finished.
 A new library was built in front of the station. | -駅{えき}>the_station の 前{まえ}>in_front_of に 新{あたら}しい>new 図書館{としょかん}>library *が[を,へ] *できました>was_built
@@ -158,6 +163,11 @@ The dictionary form plus な (na) is a strong “don't”. It appears on signs a
 Don't touch! | -さわる[さわり,さわって]*>touch *な>Don't
 Don't enter here! | -ここ>here に 入{はい}る>enter *な[か,よ]>Don't
 Don't be late! | 絶対{ぜったい}_に 遅{おく}れる[遅{おく}れて,遅{おく}れた]*>be_late *な>Don't
+## to-yomimasu | It says …, it is read … | “…” +と +書{か}いて_あります / “…” +と +読{よ}みます
+と (to) marks the exact words when you say what a sign says or how something is read.
+It says “No parking” there. | -あそこ>there に 「駐車禁止{ちゅうしゃきんし}」>“No_parking” *と[を,が] 書{か}いて_あります[書{か}いて_おきます,書{か}きます]*>It_says
+How do you read this kanji? | -この>this 漢字{かんじ}>kanji は 何{なん}>How *と[を,が] *読{よ}みます>read か
+That is read “deguchi”. | -あれ>That は 「でぐち」>“deguchi” *と[を,に] *読{よ}みます>is_read
 ## to-iu-imi | It means … | word +は “…” +と +いう +意味{いみ}です
 という意味です (to iu imi desu) explains what a word or sign means.
 This mark means “you can wash it”. | -この>This マーク>mark は 「洗{あら}えます>you_can_wash_it」 *と[を,が] *いう *意味{いみ}_です>means
@@ -168,6 +178,10 @@ What does this kanji mean? | この>this 漢字{かんじ}>kanji は どう *い
 Tanaka said he would take tomorrow off. | -^田中{たなか}さん>Tanaka は 明日{あした}>tomorrow 休{やす}む[休{やす}み,休{やす}んで]*>take *と *言{い}って_いました>said
 Emma said the party was fun. | -^エマさん>Emma は パーティー>the_party は 楽{たの}しかった>was_fun *と[を,で] *言{い}って_いました>said
 Please tell Mori that the meeting is at three. | -^森{もり}さん>Mori に 会議{かいぎ}>the_meeting は 3時{さんじ}>three から だ>is *と[を,が] *伝{つた}えて>tell ください>Please
+## to-tsutaete | Could you tell them that …? | plain_form +と +伝{つた}えて +いただけませんか
+Use と伝えていただけませんか (to tsutaete itadakemasen ka) to leave a message for someone. The message goes in the plain form.
+Could you tell Mori that I'll be late? | -^森{もり}さん>Mori に 遅{おく}れる[遅{おく}れ,遅{おく}れて]>I'll_be_late *と>that *伝{つた}えて>tell *いただけません>Could_you か
+Could you tell Tanaka that the meeting starts at two? | -^田中{たなか}さん>Tanaka に 会議{かいぎ}>the_meeting は 2時{にじ}>two から>starts だ *と[を,が]>that *伝{つた}えて>tell *いただけません>Could_you か
 
 # 34 In this way, in this order
 ## toori-ni | Just as | verb_(dictionary,_ta) +とおりに / noun +の +とおりに
@@ -224,6 +238,12 @@ Please speak in a loud voice so that everyone can hear. | -みんな>everyone �
 I have become able to read kanji. | 漢字{かんじ}>kanji が 読{よ}める[読{よ}んで,読{よ}め]*>able_to_read *ように *なりました>have_become
 My child has learned to ride a bicycle. | -子{こ}ども>My_child は 自転車{じてんしゃ}>a_bicycle に 乗{の}れる>ride *ように[ために,までに] *なりました>has_learned_to
 If you practise, you will be able to swim. | -練習{れんしゅう}すれば、>If_you_practise 泳{およ}げる[泳{およ}いで,泳{およ}げ]*>able_to_swim *ように *なります>will_be
+## naku-naru | No longer | verb_ない_(nai) +なく +なります
+Change ない (nai) to なくなります (naku narimasu) when something that used to happen stops.
+= 読{よ}めない -> 読{よ}めなく_なります
+I can no longer read small letters. | -小{ちい}さい>small 字{じ}>letters が 読{よ}めなく[読{よ}めない,読{よ}めなくて]*>read *なりました>no_longer
+My younger brother stopped eating vegetables. | -弟{おとうと}>My_younger_brother は 野菜{やさい}>vegetables を 食{た}べなく[食{た}べない,食{た}べなくて]*>eating *なりました>stopped
+Rina no longer comes to this class. | -^リナさん>Rina は この>this クラス>class に>to 来{こ}なく[来{こ}ない,来{こ}なくて]*>comes *なりました>no_longer
 ## you-ni-suru | Make a point of | verb_(dictionary,_nai) +ように +して +います
 ようにしています (you ni shite imasu) says you try to keep a habit. ようにしてください (you ni shite kudasai) asks someone else to.
 I try to walk every day. | 毎日{まいにち}>every_day 歩{ある}く[歩{ある}いて,歩{ある}き]*>walk *ように *して_います>I_try_to
@@ -316,6 +336,14 @@ I'm worried about whether I can pass. | -合格{ごうかく}できる[合格{�
 I'll try on these shoes. | -この>these 靴{くつ}>shoes を はいて[はき,はいた]*>try_on *みます
 May I try eating it? | 食{た}べて>eating *みて[おいて,しまって]>try も_いい_です>May_I か
 I want to try riding a horse. | -馬{うま}>a_horse に 乗{の}って[乗{の}り,乗{の}った]*>riding *みたい_です>want_to_try
+## sa | How high, how long | い_(i) +さ
+Change い (i) to さ (sa) and the adjective becomes a noun for how much. So 高い (takai, high) gives 高さ (takasa, height).
+= 高{たか}い -> 高{たか}さ
+= 長{なが}い -> 長{なが}さ
+= 重{おも}い -> 重{おも}さ
+Do you know the height of this mountain? | -この>this 山{やま}>mountain の>of 高{たか}さ[高{たか}い,高{たか}く]*>the_height を 知{し}って_います>know か
+I measured the length of the table. | -テーブル>the_table の>of 長{なが}さ[長{なが}い,長{なが}く]*>the_length を 測{はか}りました>measured
+What is the weight of this bag? | -この>this かばん>bag の>of 重{おも}さ[重{おも}い,重{おも}くて]*>the_weight は どのくらい>What です>is か
 
 # 41 Polite giving and getting
 ## itadakimasu | Receive, give (respectful) | person +に +いただきます / person +が +くださいます
@@ -333,6 +361,11 @@ I had a doctor examine me. | -医者{いしゃ}>a_doctor に みて>examine *い
 My teacher taught me kanji. | -先生{せんせい}>My_teacher が 漢字{かんじ}>kanji を 教{おし}えて>taught *くださいました[いただきました,やりました]
 The manager drove me to the station. | -部長{ぶちょう}>The_manager *が[を,へ] 駅{えき}>the_station まで>to 送{おく}って>drove *くださいました
 Would you please close the window for me? | 窓{まど}>the_window を 閉{し}めて>close *くださいません[いただきません,やりません]>Would_you_please か
+## te-kudasaimasen-ka | Would you kindly …? | verb_て_(te) +くださいませんか
+てくださいませんか (te kudasaimasen ka) is a polite request, softer than てください (te kudasai).
+Would you read this letter for me? | -この>this 手紙{てがみ}>letter を 読{よ}んで>read *くださいません[いただきません,あげません]>Would_you か
+Would you show me the photos? | -写真{しゃしん}>the_photos を 見{み}せて[見{み}せ,見{み}せる]*>show *くださいません>Would_you か
+Would you wait a little? | -ちょっと>a_little 待{ま}って[待{ま}ち,待{ま}つ]*>wait *くださいません>Would_you か
 ## te-yaru | Do it for a child or pet | person +に verb_て_(te) +やります
 てやります (te yarimasu) is てあげます (te agemasu) for children, younger family and animals.
 I read my son a picture book. | -息子{むすこ}>my_son に 絵本{えほん}>a_picture_book を 読{よ}んで>read *やりました[いただきました,くださいました]
@@ -438,6 +471,11 @@ I heard that this restaurant is famous. | -この>this レストラン>restauran
 It seems there was an accident. | -事故{じこ}>an_accident が あった[あって,あり]*>there_was *よう_です>It_seems
 It seems nobody is in the room. | -部屋{へや}>the_room に>in だれ_も>nobody いない[いなくて,いなく]*>is *よう_です>It_seems
 That person seems to be a teacher. | あの>That 人{ひと}>person は 先生{せんせい}>a_teacher *の[だ,を] *よう_です>seems_to_be
+## ga-shimasu | I can hear, smell, taste | sound_/_smell_/_taste +が +します
+がします (ga shimasu) says that you notice a sound, a voice, a smell or a taste.
+There's a nice smell. | いい>a_nice におい>smell *が[を,で] *します>There's
+I can hear a child's voice. | 子{こ}ども_の>a_child's 声{こえ}>voice *が[を,に] *します>I_can_hear
+This soup has a strange taste. | -この>This スープ>soup は 変{へん}_な>a_strange 味{あじ}>taste *が[を,に] *します>has
 
 # 48 Making and letting
 ## causative-make | Make someone do | person +に / +を verb_(causative)

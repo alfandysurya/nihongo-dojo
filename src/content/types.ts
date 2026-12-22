@@ -111,6 +111,7 @@ export interface GrammarChunk {
 export interface GrammarSentence {
   en: string;
   c: GrammarChunk[];
+  asks?: true; // a question asked by tone alone (no か): it ends in ？, not 。
   order?: true; // can be asked as "put the words in order"
   groups?: number[]; // sizes of the parts that may trade places (the last stays last); absent = one fixed order
 }
