@@ -10,6 +10,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Colours in example sentences now mean something: verbs are purple, particles orange and adjectives green, in the Japanese,
   the romaji and the English. Other words stay plain, and what you are studying keeps its blue box. A small key under the
   sentences says which is which.
+- The Learn path says in English what each group and lesson teaches. Word lessons list English, Japanese and romaji beside the
+  circle, and folded groups show the first meanings.
 - The N5 and N4 paths now follow Minna no Nihongo: N5 is lessons 1 to 25 (book I) and N4 is lessons 26 to 50 (book II), each
   ending with the JLPT words and kanji the book leaves out. Reviews, levels, XP and streaks are unchanged, and lessons whose
   words you already know show as done.
