@@ -1,5 +1,7 @@
 // Japanese pronunciation with the device's built-in text-to-speech (free, works offline on iPhone).
 import type { Item } from '../domain/model';
+import { spokenText } from '../domain/karaoke';
+import { followSpeech, stopFollowing } from './karaoke';
 import { soundOn } from './sound';
 
 let voice: SpeechSynthesisVoice | null | undefined;
@@ -31,7 +33,7 @@ export function speak(text: string, rate = 0.85): void {
   if (s.paused) s.resume();
   // Only cancel when something is playing: cancel() right before speak() can make Safari drop the new utterance.
   if (s.speaking || s.pending) s.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[.\-～〜]/g, ''));
+  const u = new SpeechSynthesisUtterance(spokenText(text));
   u.lang = 'ja-JP';
   u.rate = rate;
   const v = jaVoice();
@@ -44,8 +46,10 @@ export function speak(text: string, rate = 0.85): void {
     const again = new SpeechSynthesisUtterance(u.text);
     again.lang = 'ja-JP';
     again.rate = rate;
+    followSpeech(again);
     s.speak(again);
   };
+  followSpeech(u);
   s.speak(u);
 }
 
@@ -61,6 +65,7 @@ export function autoSpeak(text: string, delayMs = 0): void {
 /** Stop anything being said or about to be said (moving to the next question), so a word never plays over the next one. */
 export function stopSpeaking(): void {
   clearTimeout(pending);
+  stopFollowing();
   if (canSpeak()) window.speechSynthesis.cancel();
 }
 

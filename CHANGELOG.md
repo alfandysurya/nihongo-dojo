@@ -8,6 +8,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Added
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
+- Example sentences glow word by word while they play, like karaoke, in the Japanese and the romaji.
 
 ### Fixed
 - Writing stroke by stroke: tracing the blue guide now counts as right, also when your earlier strokes were small or off to one
