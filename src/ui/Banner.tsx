@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 export type BannerKind = 'success' | 'error' | 'hint' | 'info';
 
 const styles: Record<BannerKind, { box: string; icon: string; label: string }> = {
-  success: { box: 'bg-success-bg text-primary-text', icon: 'bg-primary-fill text-white', label: 'Correct' },
+  success: { box: 'bg-success-bg text-primary-text', icon: 'bg-primary text-white', label: 'Correct' },
   error: { box: 'bg-danger-bg text-danger-dark', icon: 'bg-danger text-white', label: 'Incorrect' },
   hint: { box: 'bg-warning/20 text-text', icon: 'bg-warning text-text', label: 'Hint' },
-  info: { box: 'bg-surface-2 text-text', icon: 'bg-blue-fill text-white', label: 'Info' },
+  info: { box: 'bg-surface-2 text-text', icon: 'bg-blue text-white', label: 'Info' },
 };
 
 function Icon({ kind }: { kind: BannerKind }) {

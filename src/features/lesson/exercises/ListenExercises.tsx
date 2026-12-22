@@ -22,7 +22,7 @@ function ListenPrompt({ audio, instruction }: { audio: string; instruction: stri
           type="button"
           aria-label="Play the word"
           onClick={() => speak(audio)}
-          className="grid h-24 w-24 place-items-center rounded-full border-2 border-b-4 border-blue-edge bg-blue-fill text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue/40 md:h-28 md:w-28 short:h-16 short:w-16"
+          className="grid h-24 w-24 place-items-center rounded-full border-2 border-b-4 border-blue-dark bg-blue text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue/40 md:h-28 md:w-28 short:h-16 short:w-16"
         >
           <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor" />

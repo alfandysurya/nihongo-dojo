@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
+### Changed
+- Buttons are back to the brighter green, blue and purple they had before 0.4.0.
+
 ## [0.4.0] - 2026-12-22
 
 Key changes: a slimmer answer screen that keeps the right answer in view, shorter Kanji, Learn and Home pages, and Back buttons
