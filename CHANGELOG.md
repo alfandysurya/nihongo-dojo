@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Changed
+- The Learn path says in English what each group and lesson teaches. Word lessons list English, Japanese and romaji beside the
+  circle, and folded groups show the first meanings.
 - The N5 and N4 paths now follow Minna no Nihongo: N5 is lessons 1 to 25 (book I) and N4 is lessons 26 to 50 (book II), each
   ending with the JLPT words and kanji the book leaves out. Reviews, levels, XP and streaks are unchanged, and lessons whose
   words you already know show as done.
@@ -20,9 +22,12 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   grammar and reading (22 questions, 40 minutes) are ready, with listening to follow. Pick "Real exam" (no romaji) or "With
   romaji". Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
-- A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
+- One line joins the whole Learn path, from group to group and from one lesson to the next: it draws itself through finished
+  lessons, and dots move on from the current one.
   Lesson names sit beside the circles.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
+- Example sentences follow the voice while they play, like karaoke: a line runs under the word being said, in the Japanese and
+  the romaji, and the words to come are faded.
 
 ### Fixed
 - Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.

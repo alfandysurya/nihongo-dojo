@@ -2,11 +2,12 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChartIcon } from '../../ui/ChartIcon';
 import { useContent, type ContentIndex } from '../../content/load';
-import type { Lesson, Skill, Track } from '../../content/types';
+import type { Skill, Track } from '../../content/types';
 import type { Card } from '../../domain/model';
 import { skillStrength } from '../../domain/srs';
 import { useCards, useDoneLessons, useToday } from '../../data/queries';
 import { Card as Panel } from '../../ui/Card';
+import { romaji } from '../../domain/romaji';
 import { PathLine } from './PathLine';
 import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
 
@@ -23,6 +24,25 @@ function kanjiMeanings(content: ContentIndex, ids: string[]): { char: string; me
   return ids.flatMap((id) => {
     const k = content.kanjiById.get(id);
     return k ? [{ char: k.char, meaning: k.primaryMeaning || k.meanings[0] || '' }] : [];
+  });
+}
+/** One thing a lesson teaches, as shown beside its circle: English, plus the Japanese and its romaji where they fit. */
+interface Taught { en: string; ja?: string; roma?: string }
+/** Beside a circle there is room for this many words; the rest become "+2 more". */
+const SHOWN = 3;
+
+/** "South Korea, Korea" -> "South Korea": the first meaning, with its capitals. Commas inside brackets do not split. */
+const firstMeaning = (meaning: string) => meaning.split(/[;,](?![^(]*\))/)[0]!.trim();
+
+/** What a lesson or group teaches, in English first. Empty for practice lessons. */
+function taught(content: ContentIndex, ids: string[]): Taught[] {
+  return ids.flatMap((id): Taught[] => {
+    const it = content.item(id);
+    if (it?.kind === 'word') return [{ en: firstMeaning(it.data.meaning), ja: it.data.written, roma: romaji(it.data.reading) }];
+    if (it?.kind === 'kanji') return [{ en: it.data.primaryMeaning || it.data.meanings[0] || '', ja: it.data.char }];
+    if (it?.kind === 'kana') return [{ en: it.data.romaji, ja: it.data.char }];
+    const g = content.grammarById.get(id);
+    return g ? [{ en: g.meaning }] : [];
   });
 }
 const WIND = [0, 36, 56, 36, 0, -36, -56, -36];
@@ -56,11 +76,11 @@ const nodeStyle: Record<NodeState, string> = {
   locked: 'bg-border border-border text-muted',
 };
 
-function Node({ id, title, sub, meanings, state, perfect, offset }: { id: string; title: string; sub?: string; meanings?: string[]; state: NodeState; perfect: boolean; offset: number }) {
+function Node({ id, title, items, state, perfect, offset }: { id: string; title: string; items: Taught[]; state: NodeState; perfect: boolean; offset: number }) {
   const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
   const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
-  const label = `${meanings?.join(', ') ?? title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  const label = `${items.map((t) => t.en).join(', ') || title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
   // Open the path at your next lesson instead of the top, so you don't scroll down every time.
   const ref = useRef<HTMLDivElement>(null);
   const isCurrent = state === 'current';
@@ -74,20 +94,21 @@ function Node({ id, title, sub, meanings, state, perfect, offset }: { id: string
       {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
       <div className="relative">
         {state === 'locked' ? (
-          <span role="img" aria-label={label} data-path-node className={base}>{icon}</span>
+          <span role="img" aria-label={label} data-path-stop={state} className={base}>{icon}</span>
         ) : (
-          <Link to={`/lesson/${id}`} aria-label={label} data-path-node className={base + gold}>{icon}</Link>
+          <Link to={`/lesson/${id}`} aria-label={label} data-path-stop={state} className={base + gold}>{icon}</Link>
         )}
         {/* Beside the circle, on the roomier side, so the line between lessons stays clear. */}
-        <span className={`absolute top-1/2 w-max max-w-32 -translate-y-1/2 text-xs text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
-          {meanings ? (
-            <span className="font-bold leading-snug text-text">{meanings.map((m) => <span key={m} className="block">{m}</span>)}</span>
-          ) : sub ? (
-            <>
-              <span lang="ja" className="block text-sm font-bold text-text">{title}</span>
-              <span className="line-clamp-2">{sub}</span>
-            </>
-          ) : <span className="line-clamp-2">{title}</span>}
+        <span style={{ maxWidth: 128 + Math.abs(offset) }} className={`absolute top-1/2 w-max -translate-y-1/2 text-xs leading-tight text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
+          {items.length ? items.slice(0, items.length > SHOWN + 1 ? SHOWN : SHOWN + 1).map((t, i) => t.roma ? (
+            <span key={i} className="block">
+              <span className="block truncate font-bold text-text">{t.en}</span>
+              <span className="block truncate"><span lang="ja">{t.ja}</span> {t.roma}</span>
+            </span>
+          ) : (
+            <span key={i} className={`block font-bold text-text ${t.ja ? 'truncate' : ''}`}>{t.ja ? <span lang="ja" className="text-sm">{t.ja} </span> : null}{t.en}</span>
+          )) : title}
+          {items.length > SHOWN + 1 ? <span className="block">+{items.length - SHOWN} more</span> : null}
         </span>
       </div>
     </div>
@@ -105,15 +126,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
 }) {
   const lessons = skill.lessonIds.map((id) => track.lessons.find((l) => l.id === id)).filter((l) => !!l);
   const skillKanji = skill.kind === 'kanji' ? kanjiMeanings(content, skill.itemIds) : [];
-  const lessonLabel = (l: Lesson): { title: string; sub?: string; meanings?: string[] } => {
-    if (l.kind === 'grammar') return { title: l.title, meanings: l.newItemIds.map((id) => content.grammarById.get(id)?.meaning ?? '').filter(Boolean) };
-    if (l.kind !== 'kanji' || l.newItemIds.length === 0) return { title: l.title };
-    const ks = kanjiMeanings(content, l.newItemIds);
-    if (ks.length === 0) return { title: l.title };
-    return { title: ks.map((k) => k.char).join(' '), sub: ks.map((k) => k.meaning).filter(Boolean).join(', ') };
-  };
   // Only the group you're working on is open; the rest fold to one line until tapped.
-  const lineStates = useMemo(() => skill.lessonIds.map((id) => states.get(id) ?? 'locked'), [skill, states]);
   const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -130,9 +143,11 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   if (!hasCurrent && !open) {
     const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
     const allDone = lessons.length > 0 && doneCount === lessons.length;
+    // Grammar titles already say in English what the group is about.
+    const preview = skill.kind === 'grammar' ? '' : taught(content, lessons.flatMap((l) => l.newItemIds)).map((t) => t.en).join(', ');
     return (
-      <section className="mb-2" aria-label={skill.title}>
-        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false}
+      <section className="mb-4" aria-label={skill.title}>
+        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false} data-path-stop={allDone ? 'done' : 'locked'}
           className="flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-1 text-left">
           <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
             {allDone ? <><span aria-hidden>✓</span><span className="sr-only">Completed</span></>
@@ -141,7 +156,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate font-extrabold">{skill.title}</span>
-            {skillKanji.some((k) => !skill.title.includes(k.char)) ? <span lang="ja" className="block truncate text-xs text-muted">{skillKanji.map((k) => k.char).join(' ')}</span> : null}
+            {preview ? <span className="block truncate text-xs text-muted">{preview}</span> : null}
           </span>
           <span className="shrink-0 text-xs text-muted">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span>
           {chevron}
@@ -151,7 +166,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   }
   return (
     <section className="mb-6" aria-label={skill.title}>
-      <div className="mb-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
+      <div data-path-stop={(states.get(skill.lessonIds[0] ?? '') ?? 'locked') === 'locked' ? 'locked' : 'done'} className="mb-4 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-base font-extrabold">
             {hasCurrent ? skill.title : (
@@ -171,10 +186,9 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
           </p>
         ) : null}
       </div>
-      <div className="relative isolate flex flex-col items-center gap-8">
-        <PathLine states={lineStates} />
+      <div className={`flex flex-col items-center ${skill.kind === 'vocab' ? 'gap-14 py-4' : 'gap-8'}`}>
         {lessons.map((l, i) => (
-          <Node key={l.id} id={l.id} {...lessonLabel(l)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
+          <Node key={l.id} id={l.id} title={l.title} items={taught(content, l.newItemIds)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
         ))}
       </div>
     </section>
@@ -268,9 +282,11 @@ export default function PathMap() {
         </div>
       )}
 
+      <div className="relative isolate">
+      <PathLine key={tab} states={states} />
       {track.units.map((u) => (
         <div key={u.id}>
-          <h2 className="mb-3 mt-2 text-xl font-extrabold">{u.title}</h2>
+          <h2 className="mb-3 mt-2 text-xl font-extrabold"><span className="bg-surface pr-2">{u.title}</span></h2>
           {u.skillIds.map((sid) => {
             const s = content.skillById.get(sid) ?? track.skills.find((x) => x.id === sid);
             if (!s) return null;
@@ -278,6 +294,7 @@ export default function PathMap() {
           })}
         </div>
       ))}
+      </div>
 
       {tab === 'n5' && (
         <Link to="/exam/n5" className="mb-4 flex items-center gap-3 rounded-2xl border-2 border-b-4 border-border bg-surface p-4 hover:bg-surface-2">
