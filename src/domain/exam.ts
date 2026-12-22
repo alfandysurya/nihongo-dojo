@@ -76,9 +76,10 @@ export const TYPE_INFO: Record<QuestionType, { ask: string; label: string }> = {
 };
 
 const PARTICLES: Record<string, string> = { は: 'wa', を: 'o', へ: 'e' };
-/** Romaji of a short option: word by word, with は, を and へ on their own read as particles. */
+/** Romaji of a short option: word by word, with は, を and へ on their own read as particles, and です, でした and the か of
+ *  ませんか set apart as in the lessons (tabemasen deshita). */
 export function optionRomaji(o: string): string {
-  return o.split(' ').map((w) => PARTICLES[w] ?? romaji(w)).join(' ');
+  return o.split(' ').map((w) => PARTICLES[w] ?? romaji(w).replace(/(?<=.)(desu|deshita)$/, ' $1').replace(/masenka$/, 'masen ka')).join(' ');
 }
 
 /** Mixes the options. The same question always gets the same order, so a reopened part and its answers line up. */

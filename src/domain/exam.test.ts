@@ -4,7 +4,7 @@ import n5 from '../../public/content/n5.json';
 import { N5_EXAMS } from '../content/exams/n5';
 import { findWord } from '../features/exam/exams';
 import grammar from '../../public/content/grammar.json';
-import { answeredRomaji, bandOf, clock, EXAM_PARTS, parseStem, prepareQuestion, scorePart, stemRomaji } from './exam';
+import { answeredRomaji, bandOf, clock, EXAM_PARTS, optionRomaji, parseStem, prepareQuestion, scorePart, stemRomaji } from './exam';
 
 describe('N5 exam content', () => {
   it.each(N5_EXAMS.map((e, i) => [i + 1, e.vocab!] as const))('exam %i matches the real vocabulary part', (_, qs) => {
@@ -53,6 +53,9 @@ describe('N5 grammar and reading content', () => {
 });
 
 describe('exam rules', () => {
+  it('spaces option romaji like the lessons do', () => {
+    expect(['は', 'たべませんか', 'たべませんでした', 'つくりたいです', 'して います', 'ひと'].map(optionRomaji)).toEqual(['wa', 'tabemasen ka', 'tabemasen deshita', 'tsukuritai desu', 'shite imasu', 'hito']);
+  });
   const src = N5_EXAMS[0]!.vocab![0]!;
   it('mixes options the same way every time and keeps the answer', () => {
     const a = prepareQuestion(src);

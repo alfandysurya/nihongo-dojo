@@ -59,7 +59,7 @@ export const grammar1: ExamQuestionSource[] = [
   { type: 'form', grammar: g('ga-but'), ja: 'にほんごは むずかしいです＿＿、おもしろいです。', r: 'Nihongo wa muzukashii desu ___, omoshiroi desu.', en: 'Japanese is difficult, but interesting.', options: ['が', 'か', 'の', 'も'] },
   { type: 'form', grammar: g('doko-e-mo'), ja: 'けさは なに＿＿ たべませんでした。', r: 'Kesa wa nani ___ tabemasen deshita.', en: 'I did not eat anything this morning.', options: ['も', 'を', 'が', 'に'] },
   { type: 'form', grammar: g('masen-ka'), ja: 'A「いっしょに ひるごはんを ＿＿。」B「ええ、いいですね。」', r: 'A: "Issho ni hirugohan o ___." B: "Ee, ii desu ne."', en: 'A: "Shall we have lunch together?" B: "Yes, that sounds good."', options: ['たべませんか', 'たべました', 'たべて います', 'たべませんでした'] },
-  { type: 'form', grammar: g('te-wa-ikemasen'), ja: 'ここで しゃしんを ＿＿ いけません。', r: 'Koko de shashin o ___ ikemasen.', en: 'You must not take photos here.', options: ['とっては', 'とっても', 'とって', 'とらないで'], optionsR: ['totte wa', 'totte mo', 'totte', 'toranaide'] },
+  { type: 'form', grammar: g('te-wa-ikemasen'), ja: 'ここで しゃしんを ＿＿ いけません。', r: 'Koko de shashin o ___ ikemasen.', en: 'You must not take photos here.', options: ['とっては', 'とった', 'とって', 'とらないで'], optionsR: ['totte wa', 'totta', 'totte', 'toranaide'] },
   { type: 'form', grammar: g('mou-mashita'), ja: 'A「もう しゅくだいを ＿＿か。」B「はい、しました。」', r: 'A: "Mou shukudai o ___ ka." B: "Hai, shimashita."', en: 'A: "Have you done your homework yet?" B: "Yes, I have."', options: ['しました', 'して います', 'しましょう', 'したいです'] },
   { type: 'form', grammar: g('ta-koto'), ja: 'わたしは にほんへ ＿＿ ことが あります。', r: 'Watashi wa Nihon e ___ koto ga arimasu.', en: 'I have been to Japan.', options: ['いった', 'いって', 'いき', 'いきます'] },
 
@@ -131,10 +131,10 @@ export const grammar2: ExamQuestionSource[] = [
   { type: 'form', grammar: g('o-move'), ja: 'あの はし＿＿ わたって ください。', r: 'Ano hashi ___ watatte kudasai.', en: 'Please cross that bridge.', options: ['を', 'に', 'が', 'と'] },
   { type: 'form', grammar: g('kara-reason'), ja: 'くるまが ありません＿＿、バスで いきます。', r: 'Kuruma ga arimasen ___, basu de ikimasu.', en: 'I do not have a car, so I go by bus.', options: ['から', 'まで', 'より', 'や'] },
   { type: 'form', grammar: g('kara-made'), ja: 'にほんごの クラスは 9じから 12じ＿＿です。', r: 'Nihongo no kurasu wa kuji kara juuniji ___ desu.', en: 'The Japanese class is from 9 to 12.', options: ['まで', 'に', 'で', 'を'] },
-  { type: 'form', grammar: g('past-neg'), ja: 'きのうの テストは ＿＿。', r: 'Kinou no tesuto wa ___.', en: "Yesterday's test was not difficult.", options: ['むずかしくなかったです', 'むずかしいじゃ なかったです', 'むずかしくないでした', 'むずかしいでした'] },
+  { type: 'form', grammar: g('past-neg'), ja: 'きのうの テストは ＿＿。', r: 'Kinou no tesuto wa ___.', en: "Yesterday's test was not difficult.", options: ['むずかしくなかったです', 'むずかしいじゃ なかったです', 'むずかしくないでした', 'むずかしいでした'], optionsR: ['muzukashikunakatta desu', 'muzukashii ja nakatta desu', 'muzukashikunai deshita', 'muzukashii deshita'] },
   { type: 'form', grammar: g('te-kudasai'), ja: 'すみません。ちょっと ＿＿ ください。', r: 'Sumimasen. Chotto ___ kudasai.', en: 'Excuse me. Please wait a moment.', options: ['まって', 'まつ', 'まち', 'まった'] },
-  { type: 'form', grammar: g('nakereba'), ja: 'あしたは はやく ＿＿ なりません。', r: 'Ashita wa hayaku ___ narimasen.', en: 'I have to get up early tomorrow.', options: ['おきなければ', 'おきないで', 'おきなくても', 'おきて'] },
-  { type: 'form', grammar: g('mae-ni'), ja: 'ねる ＿＿、はを みがきます。', r: 'Neru ___, ha o migakimasu.', en: 'I brush my teeth before I go to bed.', options: ['まえに', 'のまえに', 'あとで', 'てから'] },
+  { type: 'form', grammar: g('nakereba'), ja: 'あしたは はやく ＿＿ なりません。', r: 'Ashita wa hayaku ___ narimasen.', en: 'I have to get up early tomorrow.', options: ['おきなければ', 'おきないで', 'おきなくても', 'おきて'], optionsR: ['okinakereba', 'okinaide', 'okinakute mo', 'okite'] },
+  { type: 'form', grammar: g('mae-ni'), ja: 'ねる ＿＿、はを みがきます。', r: 'Neru ___, ha o migakimasu.', en: 'I brush my teeth before I go to bed.', options: ['まえに', 'のまえに', 'あとで', 'てから'], optionsR: ['mae ni', 'no mae ni', 'ato de', 'te kara'] },
   { type: 'form', grammar: g('te-imasu'), ja: 'A「やまださんは どこですか。」B「あそこで でんわを ＿＿。」', r: 'A: "Yamada-san wa doko desu ka." B: "Asoko de denwa o ___."', en: 'A: "Where is Yamada?" B: "Over there, on the phone."', options: ['して います', 'しません', 'しましょう', 'して ください'] },
 
   { type: 'order', grammar: g('koto-ga-dekimasu'), ja: 'わたしは ◇ できます。', r: 'Watashi wa ◇ dekimasu.', en: 'I can read kanji.', order: ['かんじを', 'よむ', 'こと', 'が'], orderR: ['kanji o', 'yomu', 'koto', 'ga'] },
