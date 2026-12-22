@@ -163,10 +163,10 @@ export function SessionPlayer({ exercises, env, onAnswer, onFirstTry, onFinish, 
       setSoftHint(null);
       if (r.soft) r = { ...r, soft: undefined };
       const isRequeue = ex.key.endsWith(REQUEUE_SUFFIX);
+      if (!isRequeue) onFirstTry?.(ex, r.correct);
       if (ex.cardId && !isRequeue) {
         // Accuracy, perfect and combos count every first-try exercise answer.
         firstTry.current.push(r.correct);
-        onFirstTry?.(ex, r.correct);
         const ms = Date.now() - startedAt.current;
         // Only the first answer per card per session is logged and may change its SRS stage.
         if (!counted.current.has(ex.cardId)) {

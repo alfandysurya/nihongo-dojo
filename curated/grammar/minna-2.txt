@@ -243,7 +243,7 @@ Change ない (nai) to なくなります (naku narimasu) when something that us
 = 読{よ}めない -> 読{よ}めなく_なります
 I can no longer read small letters. | -小{ちい}さい>small 字{じ}>letters が 読{よ}めなく[読{よ}めない,読{よ}めなくて]*>read *なりました>no_longer
 My younger brother stopped eating vegetables. | -弟{おとうと}>My_younger_brother は 野菜{やさい}>vegetables を 食{た}べなく[食{た}べない,食{た}べなくて]*>eating *なりました>stopped
-Rina no longer comes to this class. | -^リナさん>Rina は この>this クラス>class に>to 来{こ}なく[来{こ}ない,来{こ}なくて]*>comes *なりました>no_longer
+Lina no longer comes to this class. | -^リナさん>Lina は この>this クラス>class に>to 来{こ}なく[来{こ}ない,来{こ}なくて]*>comes *なりました>no_longer
 ## you-ni-suru | Make a point of | verb_(dictionary,_nai) +ように +して +います
 ようにしています (you ni shite imasu) says you try to keep a habit. ようにしてください (you ni shite kudasai) asks someone else to.
 I try to walk every day. | 毎日{まいにち}>every_day 歩{ある}く[歩{ある}いて,歩{ある}き]*>walk *ように *して_います>I_try_to
@@ -272,9 +272,9 @@ This temple was built 500 years ago. | -この>This お寺{てら}>temple は 50
 Genji Monogatari was written by Murasaki Shikibu. | -「源氏物語{げんじものがたり}」>Genji_Monogatari は ^紫式部{むらさきしきぶ}>Murasaki_Shikibu *に_よって[を,から_まで]>by 書{か}かれました*>was_written
 ## kara-tsukuru | Made from, made of | thing +は material +から・で +作{つく}られます
 から (kara) is for a material you can no longer see, and で (de) is for one you can still see.
-Beer is made from barley. | ビール>Beer は 麦{むぎ}>barley *から[まで,を]>from *作{つく}られます>is_made
-This desk is made of wood. | この>This 机{つくえ}>desk は 木{き}>wood *で[へ,を]>of *作{つく}られて_います>is_made
-Sake is made from rice. | お酒{さけ}>Sake は 米{こめ}>rice *から[まで,に]>from 作{つく}られます>is_made
+Beer is made from barley. | ビール>Beer は / 麦{むぎ}>barley *から[まで,を]>from / *作{つく}られます>is_made
+This desk is made of wood. | この>This 机{つくえ}>desk は / 木{き}>wood *で[へ,を]>of / *作{つく}られて_います>is_made
+Sake is made from rice. | お酒{さけ}>Sake は / 米{こめ}>rice *から[まで,に]>from / 作{つく}られます>is_made
 
 # 38 Turning actions into things
 ## no-wa | Doing … is … | verb_(dictionary) +のは! adjective +です
@@ -382,7 +382,7 @@ I came to Japan to become a nurse. | -看護師{かんごし}>a_nurse に なる
 のに (no ni) says what something is used for, or what it takes. The verbs after it are often 使う (tsukau, use) and かかる (kakaru, take).
 This knife is used for cutting bread. | -この>This ナイフ>knife は パン>bread を 切{き}る[切{き}り,切{き}って]*>cutting *のに>for 使{つか}います>is_used
 It took two years to build this house. | -この>this 家{いえ}>house を 建{た}てる>build *のに[のを,のが]>to 二年{にねん}>two_years かかりました>took
-This bag is handy for travel. | この>This かばん>bag は 旅行{りょこう}>travel *に[を,が]>for 便利{べんり}>handy です>is
+This bag is handy for travel. | この>This かばん>bag は / 旅行{りょこう}>travel *に[を,が]>for / 便利{べんり}>handy です>is
 
 # 43 How it looks
 ## sou-verb | About to, likely to | verb_stem +そうです

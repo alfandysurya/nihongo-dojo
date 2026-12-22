@@ -83,7 +83,7 @@ It's half past nine now. | -今{いま}>now *9時半{くじはん}[半9時{は�
 に (ni) marks the clock time when something happens. Words like 今日 (kyou, today) and 毎日 (mainichi, every day) take no に.
 I wake up at six. | 6時{ろくじ}>six *に[を,は,へ]>at 起{お}きます>wake_up
 I go to bed at eleven. | 11時{じゅういちじ}>eleven *に[を,へ,の]>at 寝{ね}ます>go_to_bed
-What time does the bank open? | 銀行{ぎんこう}>the_bank は / 何時{なんじ}>What_time *に 開{あ}きます>open か
+What time does the bank open? | 銀行{ぎんこう}>the_bank は / 何時{なんじ}>What_time *に / 開{あ}きます>open か
 ## masu | Do, don't do | verb_stem +ます・ません
 ます (masu) says what you do regularly or will do. For “don't” or “won't”, change it to ません (masen).
 I work every day. | 毎日{まいにち}>every_day 働{はたら}き*ます>work
@@ -268,7 +268,7 @@ The number and its counter go right before the verb, with no particle after them
 = 一枚{いちまい} -> 二枚{にまい}
 I bought two apples. | りんご>apples を / *二{ふた}つ[二人{ふたり},二枚{にまい},二台{にだい}]>two / 買{か}いました>bought
 There are three students in the room. | -部屋{へや}>the_room に>in 学生{がくせい}>students が *三人{さんにん}[三{みっ}つ,三枚{さんまい},三台{さんだい}]>three います>There_are
-Five 100-yen stamps, please. | 100円{ひゃくえん}>100-yen の 切手{きって}>stamps を *五枚{ごまい}[五人{ごにん},五台{ごだい}]>Five ください>please
+Five 100-yen stamps, please. | 100円{ひゃくえん}>100-yen の 切手{きって}>stamps を / *五枚{ごまい}[五人{ごにん},五台{ごだい}]>Five / ください>please
 ## duration | For how long | length_of_time verb
 A length of time goes before the verb with no に (ni). どのくらい (dono kurai) asks how long.
 I studied Japanese for six months. | 日本語{にほんご}>Japanese を / *六か月{ろっかげつ}[六月{ろくがつ},六日{むいか}_に]>six_months / 勉強{べんきょう}しました>studied
