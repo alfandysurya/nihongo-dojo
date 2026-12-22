@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toRomaji } from 'wanakana';
+import { useFuriganaHidden } from '../app/furiganaPref';
 import { loadSentences, type ExampleSentence } from '../content/load';
 import { SentenceRow } from './SentenceRow';
 import { sentenceSpans } from './SentenceColors';
@@ -31,13 +32,14 @@ export function useSentences(wordId: string): ExampleSentence[] | undefined {
 /** Example sentences with furigana, translation and a speaker button (reads the kana, so TTS gets it right). */
 export function ExampleSentences({ wordId, max = 2, title = 'Example', card = false }: { wordId: string; max?: number; title?: string; card?: boolean }) {
   const list = useSentences(wordId);
+  const hidden = useFuriganaHidden();
   if (!list?.length) return null;
   return (
     <div className={card ? 'space-y-2 rounded-2xl border-2 border-border bg-surface p-3 text-left' : 'space-y-2 text-left'}>
       <h3 className={card ? 'text-center text-sm font-extrabold' : 'text-sm font-extrabold uppercase tracking-wide text-muted'}>{title}</h3>
       {list.slice(0, max).map((s, i) => {
         const sp = sentenceSpans(s);
-        return <SentenceRow key={i} f={s.f} romaji={s.r ?? sentenceRomaji(s.f)} en={s.en} spans={s.r ? sp : { ...sp, r: [] }} />;
+        return <SentenceRow key={i} f={s.f} romaji={s.r ?? sentenceRomaji(s.f)} en={s.en} spans={s.r ? sp : { ...sp, r: [] }} furigana={!!s.a?.length || !hidden} />;
       })}
       <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>
     </div>

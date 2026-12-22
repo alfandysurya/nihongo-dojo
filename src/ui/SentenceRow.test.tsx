@@ -43,3 +43,25 @@ it('still glows, and still stops, when the phone sends no events', () => {
   speech.speaking = false; wait(80);
   expect(lit()).toBe('');
 });
+
+it('counts from the real start when the voice is slow to begin', () => {
+  show();
+  fireEvent.click(screen.getByRole('button'));
+  wait(1200);
+  send('start'); wait(80);
+  expect(lit()).toBe('私 Watashi');
+});
+
+it('goes out when the app is hidden, or when a paused voice never ends', () => {
+  show();
+  fireEvent.click(screen.getByRole('button'));
+  send('start'); wait(8000);
+  expect(lit()).toBe('');
+  fireEvent.click(screen.getByRole('button'));
+  send('start'); wait(80);
+  expect(lit()).toBe('私 Watashi');
+  const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  hidden.mockRestore();
+  expect(lit()).toBe('');
+});

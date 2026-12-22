@@ -72,7 +72,7 @@ export function ColoredText({ text, spans, glow }: { text: string; spans: Span[]
 
 /** Furigana sentence with coloured words. The main word gets one box across its characters (even when its furigana is
  *  split over several kanji), and `strong(ch)` underlines the characters you're studying inside it. */
-export function ColoredRuby({ f, spans, strong, glow }: { f: ExampleSentence['f']; spans: Span[]; strong?: (ch: string) => boolean; glow?: Glow }) {
+export function ColoredRuby({ f, spans, strong, furigana = true, glow }: { f: ExampleSentence['f']; spans: Span[]; strong?: (ch: string) => boolean; furigana?: boolean; glow?: Glow }) {
   const spanAt = (i: number) => spans.find(([a, b]) => i >= a && i < b)
   let pos = 0
   return (
@@ -99,7 +99,7 @@ export function ColoredRuby({ f, spans, strong, glow }: { f: ExampleSentence['f'
           }
           return wrap(j, sung(text, from, glow), span?.[2])
         })
-        return r ? <ruby key={si}>{pieces}<rt className="sung text-[0.45em] font-normal" data-sung={rubyState(start, start + t.length, glow)}>{r}</rt></ruby> : <span key={si}>{pieces}</span>
+        return r && furigana ? <ruby key={si}>{pieces}<rt className="sung text-[0.45em] font-normal" data-sung={rubyState(start, start + t.length, glow)}>{r}</rt></ruby> : <span key={si}>{pieces}</span>
       })}
     </span>
   )

@@ -25,30 +25,41 @@ export function followSpeech(u: SpeechSynthesisUtterance): void {
   const asked = performance.now();
   let started = 0;
   let clock: KaraokeClock | null = null;
-  const begin = () => { clock ??= new KaraokeClock(text, beatMs.get() / u.rate, performance.now()); };
+  let giveUp = Infinity;
+  const msPerBeat = beatMs.get() / u.rate;
+  const total = beats(text).at(-1)!;
+  const begin = () => {
+    giveUp = performance.now() + total * msPerBeat * 2 + 2000;
+    return (clock = new KaraokeClock(text, msPerBeat, performance.now()));
+  };
   const timer = setInterval(() => {
     const ms = performance.now();
     const talking = window.speechSynthesis.speaking;
     if (!clock) {
       if (ms - asked < NO_START_MS) return;
       if (!talking) { if (ms - asked > 3000) finish(); return; }
-      begin();
     }
-    if (!talking && clock!.done(ms)) { finish(); return; } // the end event can go missing too
-    const pos = clock!.position(ms);
+    const c = clock ?? begin();
+    // The end event can go missing too, and a paused voice says it is still talking: give up well after the end is due.
+    if (c.done(ms) && (!talking || ms > giveUp)) { finish(); return; }
+    const pos = c.position(ms);
     if (now?.text !== text || now.pos !== pos) { now = { text, pos }; emit(); }
   }, TICK_MS);
   const finish = () => {
     clearInterval(timer);
+    document.removeEventListener('visibilitychange', onHide);
     if (stop !== finish) return; // a newer sentence took over
     stop = () => {};
     if (now) { now = null; emit(); }
   };
+  // iPhone cuts the voice off when the app goes to the background.
+  const onHide = () => { if (document.visibilityState === 'hidden') finish(); };
+  document.addEventListener('visibilitychange', onHide);
   stop = finish;
+  // A slow voice can start after the count did: count again from the real start.
   u.addEventListener('start', () => { started = performance.now(); begin(); });
-  u.addEventListener('boundary', (e) => { if (e.name !== 'sentence') { begin(); clock!.report(e.charIndex, performance.now()); } });
+  u.addEventListener('boundary', (e) => { if (e.name !== 'sentence') { (clock ?? begin()).report(e.charIndex, performance.now()); } });
   u.addEventListener('end', () => {
-    const total = beats(text).at(-1)!;
     // Move halfway to what was just measured, so one odd sentence can't throw it off.
     const measured = ((performance.now() - started) * u.rate) / total;
     if (stop === finish && started && total >= MIN_BEATS && measured >= 60 && measured <= 300) beatMs.set(Math.round((beatMs.get() + measured) / 2));
