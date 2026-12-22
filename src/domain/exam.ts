@@ -1,28 +1,55 @@
 // Practice exams in the format of the real JLPT: parts, timing, answers and an honest estimate. Pure functions.
+import { romaji } from './romaji';
 import { hashString, makeRng, shuffle } from './rng';
 
 export type ExamLevel = 'n5';
 export type ExamPartId = 'vocab' | 'grammar' | 'listening';
-export type QuestionType = 'kanji' | 'spelling' | 'context' | 'paraphrase';
+export type QuestionType = 'kanji' | 'spelling' | 'context' | 'paraphrase' | 'form' | 'order' | 'text' | 'short' | 'medium' | 'notice';
+type Four = [string, string, string, string];
 
-/** One question as written in src/content/exams. The right answer is always options[0]; the order shown is mixed later. */
-export interface ExamQuestionSource {
-  type: QuestionType;
-  /** Kana with spaces, as on the N5 paper. [水|みず] is the underlined word, ＿＿ the gap to fill. */
+/** Kana with spaces, as on the N5 paper, with romaji and English. ［1］ is a numbered gap. value: right column of a notice. */
+export interface PassageLine { ja: string; r: string; en: string; value?: string }
+export interface ExamPassage { title?: PassageLine; lines: PassageLine[] }
+
+/** One question as written in src/content/exams. The order the options show in is mixed later. */
+interface Source {
+  /** Kana with spaces. [水|みず] is the underlined word, ＿＿ the gap to fill, ◇ the four pieces to put in order. */
   ja: string;
-  /** Romaji of `ja`. {mizu} is the underlined word, ___ the gap. */
+  /** Romaji of `ja`. {mizu} is the underlined word, ___ the gap, ◇ the pieces. */
   r: string;
   en: string;
-  options: [string, string, string, string];
-  /** Romaji of each option, same order. Only for whole-sentence options; single words are converted. */
-  optionsR?: [string, string, string, string];
-  /** The course word this question tests: written form, or written/reading when two words share it. */
-  word: string;
+  /** options[0] is the right answer. */
+  options: Four;
+  /** Romaji of each option, same order. Needed only when optionRomaji gets it wrong (particles inside a phrase). */
+  optionsR?: Four;
 }
-export interface ExamQuestion extends Omit<ExamQuestionSource, 'options' | 'optionsR'> {
+export type ExamQuestionSource =
+  /** word: the course word tested: written form, or written/reading when two words share it. */
+  | (Source & { type: 'kanji' | 'spelling' | 'context' | 'paraphrase'; word: string })
+  | (Source & { type: 'form'; grammar: string })
+  /** order: the pieces as they belong. The third one is asked for (★), as the real test mostly does. */
+  | (Omit<Source, 'options' | 'optionsR'> & { type: 'order'; grammar: string; order: Four; orderR?: Four })
+  | (Pick<Source, 'options' | 'optionsR'> & { type: 'text'; grammar: string; passage: ExamPassage; gap: number })
+  | (Source & { type: 'short' | 'medium' | 'notice'; passage: ExamPassage; optionsEn: Four });
+
+export const STAR = 2;
+/** A question ready to show. */
+export interface ExamQuestion {
+  type: QuestionType;
+  ja: string;
+  r: string;
+  en: string;
   options: string[];
-  optionsR?: string[];
+  optionsR: string[];
+  optionsEn?: string[];
   answer: number;
+  word?: string;
+  grammar?: string;
+  passage?: ExamPassage;
+  gap?: number;
+  /** The four pieces in the right order. */
+  order?: string[];
+  orderR?: string[];
 }
 
 export interface PartInfo { id: ExamPartId; title: string; questions: number; minutes: number; note?: string }
@@ -40,12 +67,52 @@ export const TYPE_INFO: Record<QuestionType, { ask: string; label: string }> = {
   spelling: { ask: 'How is the underlined word written?', label: 'Pick the right spelling' },
   context: { ask: 'Which word fits the gap?', label: 'Pick the word that fits' },
   paraphrase: { ask: 'Which sentence means about the same?', label: 'Pick the same meaning' },
+  form: { ask: 'What fits the gap?', label: 'Fill in the grammar' },
+  order: { ask: 'Put the four pieces in order. Which one goes at ★?', label: 'Put the sentence in order' },
+  text: { ask: 'What fits the blue gap?', label: 'Fill the gaps in a text' },
+  short: { ask: 'Read the text and answer', label: 'Short texts' },
+  medium: { ask: 'Read the text and answer', label: 'Longer texts' },
+  notice: { ask: 'Find the answer in the notice', label: 'Find facts in a notice' },
 };
+
+const PARTICLES: Record<string, string> = { は: 'wa', を: 'o', へ: 'e' };
+/** Romaji of a short option: word by word, with は, を and へ on their own read as particles, and です, でした and the か of
+ *  ませんか set apart as in the lessons (tabemasen deshita). */
+export function optionRomaji(o: string): string {
+  return o.split(' ').map((w) => PARTICLES[w] ?? romaji(w).replace(/(?<=.)(desu|deshita)$/, ' $1').replace(/masenka$/, 'masen ka')).join(' ');
+}
 
 /** Mixes the options. The same question always gets the same order, so a reopened part and its answers line up. */
 export function prepareQuestion(q: ExamQuestionSource): ExamQuestion {
-  const order = shuffle([0, 1, 2, 3], makeRng(hashString(q.ja + q.options[0])));
-  return { ...q, options: order.map((i) => q.options[i]!), optionsR: q.optionsR && order.map((i) => q.optionsR![i]!), answer: order.indexOf(0) };
+  let options: string[], optionsR: string[], seed: string;
+  let { ja, r, en } = { ja: '', r: '', en: '' };
+  if (q.type === 'order') {
+    const rs = q.orderR ?? q.order.map(optionRomaji);
+    const first = [STAR, 0, 1, 3];
+    options = first.map((i) => q.order[i]!);
+    optionsR = first.map((i) => rs[i]!);
+    seed = q.ja;
+  } else {
+    options = q.options;
+    optionsR = q.optionsR ?? q.options.map(optionRomaji);
+    seed = q.type === 'text' ? q.passage.lines[0]!.ja + q.gap : q.ja;
+  }
+  if (q.type === 'text') {
+    // Shown with the answers: the sentence of the text that holds this gap.
+    const line = q.passage.lines.find((l) => l.ja.includes(`［${q.gap}］`))!;
+    ({ ja, r, en } = line);
+  } else ({ ja, r, en } = q);
+  const mix = shuffle([0, 1, 2, 3], makeRng(hashString(seed + options[0])));
+  const put = <T,>(xs: readonly T[]): T[] => mix.map((i) => xs[i]!);
+  return {
+    type: q.type, ja, r, en, options: put(options), optionsR: put(optionsR), answer: mix.indexOf(0),
+    ...('optionsEn' in q ? { optionsEn: put(q.optionsEn) } : {}),
+    ...('word' in q ? { word: q.word } : {}),
+    ...('grammar' in q ? { grammar: q.grammar } : {}),
+    ...('passage' in q ? { passage: q.passage } : {}),
+    ...(q.type === 'text' ? { gap: q.gap } : {}),
+    ...(q.type === 'order' ? { order: [...q.order], orderR: q.orderR ? [...q.orderR] : q.order.map(optionRomaji) } : {}),
+  };
 }
 
 /** `ja` split around the underlined word or gap. */
@@ -59,8 +126,17 @@ export function parseStem(ja: string): Stem {
 }
 
 /** Romaji of the sentence while answering: the underlined kanji's reading stays hidden, because it is the answer. */
-export function stemRomaji(q: Pick<ExamQuestionSource, 'type' | 'r'>, answered = false): string {
-  return q.r.replace(/\{([^}]+)\}/, (_, w: string) => (q.type === 'kanji' && !answered ? '___' : w));
+export function stemRomaji(q: Pick<ExamQuestion, 'type' | 'r'>): string {
+  return q.r.replace(/\{([^}]+)\}/, (_, w: string) => (q.type === 'kanji' ? '___' : w)).replace('◇', '___ ___ ★ ___');
+}
+
+const FILL_GAP = /［(\d+)］/g;
+/** The finished sentence in romaji: every gap filled with the right answer. fills: answers of all gaps of a text, from 1. */
+export function answeredRomaji(q: ExamQuestion, fills: Record<number, string> = {}): string {
+  const right = q.optionsR[q.answer]!;
+  const s = q.r.replace(/[{}]/g, '').replace('___', right).replace('◇', q.orderR?.join(' ') ?? '')
+    .replace(FILL_GAP, (_, n: string) => (Number(n) === q.gap ? right : fills[Number(n)] ?? '___'));
+  return s.replace(/^./, (c) => c.toUpperCase()).replace(/([.!?] )([a-z])/g, (_, a: string, c: string) => a + c.toUpperCase());
 }
 
 export type Picks = (number | null)[];

@@ -18,9 +18,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   (book I = N5, book II = N4). Each pattern has a card with how to build it and two example sentences, then questions: fill in the
   blank, put the words in order, pick the meaning. Patterns come back in Review like words and kanji. The explanations and
   sentences are our own. Home progress and the exam pace count grammar too.
-- N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. The vocabulary part is ready (21
-  questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
-  Right and wrong only show at the end, with your score by question type and a round on what you missed.
+- N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. Vocabulary (21 questions, 20 minutes) and
+  grammar and reading (22 questions, 40 minutes) are ready, with listening to follow. Pick "Real exam" (no romaji) or "With
+  romaji". Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
 - One line joins the whole Learn path, from group to group and from one lesson to the next: it draws itself through finished
   lessons, and dots move on from the current one.
