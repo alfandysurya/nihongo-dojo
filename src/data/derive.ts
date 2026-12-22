@@ -56,7 +56,7 @@ export function bankToItem(b: BankRow): Item {
 
 export function applyOverride(item: Item, o: OverrideRow | undefined): Item {
   if (!o || o.deletedAt) return item;
-  if (item.kind === 'kana') return item;
+  if (item.kind === 'kana' || item.kind === 'grammar') return item;
   if (item.kind === 'kanji') {
     const d: Kanji = { ...item.data };
     if (o.meanings?.length) { d.meanings = o.meanings; d.primaryMeaning = o.meanings[0]; }

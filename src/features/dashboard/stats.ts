@@ -46,7 +46,7 @@ export function accuracyByFacet(answers: AnswerRow[], now: number, days: number)
   const since = now - days * DAY_MS;
   const out = { meaning: { right: 0, total: 0 }, reading: { right: 0, total: 0 } };
   for (const a of answers) {
-    if (a.at < since) continue;
+    if (a.at < since || a.cardId.startsWith('grammar:')) continue; // grammar's card is filed under 'meaning'
     const facet = a.cardId.split('#')[1];
     if (facet !== 'meaning' && facet !== 'reading') continue;
     out[facet].total++;

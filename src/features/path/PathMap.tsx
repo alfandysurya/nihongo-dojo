@@ -9,11 +9,12 @@ import { useCards, useLessons, useToday } from '../../data/queries';
 import { Card as Panel } from '../../ui/Card';
 import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
 
-type TabId = 'kana' | 'n5' | 'n4';
+type TabId = 'kana' | 'n5' | 'n4' | 'grammar';
 const TABS: { id: TabId; label: string }[] = [
   { id: 'kana', label: 'Kana' },
   { id: 'n5', label: 'N5' },
   { id: 'n4', label: 'N4' },
+  { id: 'grammar', label: 'Grammar' },
 ];
 
 /** Kanji with their primary meaning for the given item ids. */
@@ -54,11 +55,11 @@ const nodeStyle: Record<NodeState, string> = {
   locked: 'bg-border border-border text-muted',
 };
 
-function Node({ id, title, sub, state, perfect, offset }: { id: string; title: string; sub?: string; state: NodeState; perfect: boolean; offset: number }) {
+function Node({ id, title, sub, meanings, state, perfect, offset }: { id: string; title: string; sub?: string; meanings?: string[]; state: NodeState; perfect: boolean; offset: number }) {
   const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
   const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
-  const label = `${title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  const label = `${meanings?.join(', ') ?? title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
   // Open the path at your next lesson instead of the top, so you don't scroll down every time.
   const ref = useRef<HTMLDivElement>(null);
   const isCurrent = state === 'current';
@@ -75,7 +76,9 @@ function Node({ id, title, sub, state, perfect, offset }: { id: string; title: s
       ) : (
         <Link to={`/lesson/${id}`} aria-label={label} className={base + gold}>{icon}</Link>
       )}
-      {sub ? (
+      {meanings ? (
+        <span className="mt-1 max-w-52 text-center text-sm font-bold leading-snug">{meanings.map((m) => <span key={m} className="block">{m}</span>)}</span>
+      ) : sub ? (
         <span className="mt-1 max-w-40 text-center text-xs text-muted">
           <span lang="ja" className="block text-sm font-bold text-text">{title}</span>
           <span className="line-clamp-2">{sub}</span>
@@ -98,7 +101,8 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
 }) {
   const lessons = skill.lessonIds.map((id) => track.lessons.find((l) => l.id === id)).filter((l) => !!l);
   const skillKanji = skill.kind === 'kanji' ? kanjiMeanings(content, skill.itemIds) : [];
-  const lessonLabel = (l: Lesson): { title: string; sub?: string } => {
+  const lessonLabel = (l: Lesson): { title: string; sub?: string; meanings?: string[] } => {
+    if (l.kind === 'grammar') return { title: l.title, meanings: l.newItemIds.map((id) => content.grammarById.get(id)?.meaning ?? '').filter(Boolean) };
     if (l.kind !== 'kanji' || l.newItemIds.length === 0) return { title: l.title };
     const ks = kanjiMeanings(content, l.newItemIds);
     if (ks.length === 0) return { title: l.title };
@@ -183,10 +187,10 @@ export default function PathMap() {
   const defaultTab = useMemo<TabId>(() => {
     if (!content) return 'kana';
     const n = nextLesson(content, done);
-    return n?.id.startsWith('lesson:n4') ? 'n4' : n?.id.startsWith('lesson:n5') ? 'n5' : 'kana';
+    return n?.id.startsWith('lesson:n4') ? 'n4' : n?.id.startsWith('lesson:n5') ? 'n5' : n?.kind === 'grammar' ? 'grammar' : 'kana';
   }, [content, done]);
   const q = params.get('track');
-  const tab: TabId = q === 'kana' || q === 'n5' || q === 'n4' ? q : defaultTab;
+  const tab: TabId = TABS.find((t) => t.id === q)?.id ?? defaultTab;
 
   const byItem = useMemo(() => {
     const m = new Map<string, Card[]>();
@@ -236,7 +240,7 @@ export default function PathMap() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setParams({ track: t.id }, { replace: true })}
-            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-dark bg-blue text-white' : 'border-border bg-surface text-text'}`}
+            className={`min-h-11 flex-auto rounded-xl px-1 border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-dark bg-blue text-white' : 'border-border bg-surface text-text'}`}
           >
             {t.label}
           </button>
@@ -252,7 +256,7 @@ export default function PathMap() {
         </div>
       )}
 
-      {tab !== 'kana' && (
+      {(tab === 'n5' || tab === 'n4') && (
         <div className="mb-4 text-center text-sm font-extrabold">
           <Link to="/kanji-chart" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-4 py-2"><ChartIcon className="h-4 w-4" />Kanji chart</Link>
         </div>
@@ -269,7 +273,7 @@ export default function PathMap() {
         </div>
       ))}
 
-      {tab !== 'kana' && (
+      {(tab === 'n5' || tab === 'n4') && (
         <Panel className="mb-8 text-center">
           <div className="flex justify-center">
             {complete ? (

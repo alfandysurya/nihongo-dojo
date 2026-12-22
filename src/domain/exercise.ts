@@ -1,7 +1,6 @@
 // Exercises produced by the session builder and rendered by the lesson player.
 // Each type maps to one component in features/lesson/exercises (exerciseRegistry), so grammar types plug in later.
-import type { Furi } from '../content/types';
-import type { GrammarPattern, GrammarSentence } from './grammar';
+import type { Furi, GrammarPattern, GrammarSentence } from '../content/types';
 import type { Facet } from './model';
 
 export interface Prompt {
@@ -38,9 +37,11 @@ export type Exercise =
   /** Grammar study card: how to build the pattern, a tip and examples. */
   | (Base & { type: 'grammar-intro'; pattern: GrammarPattern })
   /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result. */
-  | (Base & { type: 'grammar-fill'; sentence: GrammarSentence; blank: number; options: { ja: string; r: string }[]; answer: number; why: string })
+  | (Base & { type: 'grammar-fill'; sentence: GrammarSentence; blank: number; options: { f: Furi[]; r: string }[]; answer: number; why: string })
   /** Put the words in order. tiles = chunk indexes in the order shown. */
-  | (Base & { type: 'grammar-order'; sentence: GrammarSentence; tiles: number[]; why?: string })
+  | (Base & { type: 'grammar-order'; sentence: GrammarSentence; tiles: number[] })
+  /** Read the sentence, pick what it means. */
+  | (Base & { type: 'grammar-meaning'; sentence: GrammarSentence; options: string[]; answer: number })
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
 

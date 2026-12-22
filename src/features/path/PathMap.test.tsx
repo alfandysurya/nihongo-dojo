@@ -14,7 +14,8 @@ const kana = {
   lessons: [...finished.lessons, ...base.lessons],
   kana: [],
 };
-vi.mock('../../content/load', () => ({ useContent: () => ({ kana, n5: empty, n4: { ...empty, id: 'n4' }, skillById: new Map() }) }));
+const grammar = { ...lessons(['g-l1']), id: 'grammar', lessons: [{ id: 'g-l1', kind: 'grammar', title: 'Who you are', skillId: 's1', newItemIds: ['g1', 'g2'], itemIds: [] }] };
+vi.mock('../../content/load', () => ({ useContent: () => ({ kana, n5: empty, n4: { ...empty, id: 'n4' }, grammar, grammarById: new Map([['g1', { meaning: 'X is Y' }], ['g2', { meaning: 'X is not Y' }]]), skillById: new Map() }) }));
 vi.mock('../../domain/srs', () => ({ skillStrength: () => 3 }));
 vi.mock('../../data/queries', () => ({
   useCards: () => [],
@@ -34,6 +35,13 @@ describe('PathMap', () => {
     expect(screen.getByLabelText('Lesson l3, locked')).toBeTruthy();
     expect(screen.getByText(/Review first/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Memory strength 0 of 5/ })).toBeTruthy();
+  });
+
+  it('the Grammar tab names the patterns of a lesson and has no level test', () => {
+    render(<MemoryRouter initialEntries={['/learn?track=grammar']}><PathMap /></MemoryRouter>);
+    expect(screen.getByRole('tab', { name: 'Grammar' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('link', { name: 'X is Y, X is not Y, start' })).toBeTruthy();
+    expect(screen.queryByText(/level test/)).toBeNull();
   });
 
   it('folds a finished group and expands it on click', () => {

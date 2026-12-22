@@ -376,8 +376,6 @@ const files: Record<string, string> = {
   'kana.json': stable(kanaContent),
   'n5.json': stable(n5c),
   'n4.json': stable(n4c),
-  'grammar-n5.json': '[]',
-  'grammar-n4.json': '[]',
 }
 for (const [f, text] of Object.entries(files)) writeFileSync(join(OUT, f), text)
 

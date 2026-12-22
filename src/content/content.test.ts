@@ -6,16 +6,17 @@ import Papa from 'papaparse'
 import { describe, expect, it } from 'vitest'
 import { buildIndex } from './load'
 import { shardBucket } from './shard'
-import type { KanaContent, LevelContent, LookupKanji, Manifest } from './types'
+import type { GrammarContent, KanaContent, LevelContent, LookupKanji, Manifest } from './types'
 
 const dir = join(process.cwd(), 'public/content')
 const read = <T>(f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as T
 const kana = read<KanaContent>('kana.json')
 const n5 = read<LevelContent>('n5.json')
 const n4 = read<LevelContent>('n4.json')
+const grammar = read<GrammarContent>('grammar.json')
 const manifest = read<Manifest>('manifest.json')
 const csvRows = (f: string) => Papa.parse(readFileSync(join(process.cwd(), 'sources', f), 'utf8'), { header: true, skipEmptyLines: true }).data.length
-const idx = buildIndex({ kana, n5, n4 })
+const idx = buildIndex({ kana, n5, n4, grammar })
 
 describe('counts', () => {
   it('word counts equal source rows', () => {

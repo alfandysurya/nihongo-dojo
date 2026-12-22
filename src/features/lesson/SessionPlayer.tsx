@@ -230,6 +230,9 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     if (phase !== 'question' && phase !== 'retype') blurAnswer();
   }, [phase]);
 
+  // Every question starts at its top, however far down the last one was.
+  useLayoutEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [index]);
+
   // The result panel takes room from the options: bring your pick, then the right answer, back into view.
   useLayoutEffect(() => {
     if (phase !== 'feedback') return;

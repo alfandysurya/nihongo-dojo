@@ -77,7 +77,7 @@ function validate(exs: Exercise[]) {
       expect(new Set(ex.options.map(norm)).size).toBe(ex.options.length);
       ex.options.forEach((o, i) => {
         if (i === ex.answer) return;
-        if (ex.optionLang === 'en' && item.kind !== 'kana') {
+        if (ex.optionLang === 'en' && item.kind !== 'kana' && item.kind !== 'grammar') {
           const mine = item.kind === 'kanji' ? item.data.meanings : item.data.meanings;
           expect(gradeMeaning(o, mine)).toBe(false);
         }
