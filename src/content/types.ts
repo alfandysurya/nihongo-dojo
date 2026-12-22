@@ -53,6 +53,9 @@ export interface Word {
   showFurigana?: boolean;
 }
 
+/** Words added from the textbook that are not on the JLPT word lists have ids that start with this. */
+export const BOOK_WORD_PREFIX = 'word:book:';
+
 export type LessonKind = 'kana' | 'kanji' | 'vocab' | 'grammar';
 
 export interface Lesson {

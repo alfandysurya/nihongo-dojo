@@ -9,10 +9,11 @@ import { SpeakButton } from '../../ui/SpeakButton';
 import { ExampleSentences } from '../../ui/ExampleSentences';
 import { spokenReading } from '../../ui/speak';
 import { toRomaji } from 'wanakana';
+import { asSaid } from '../../domain/romaji';
 
 const showAll = () => true;
 /** Romaji for a kana reading. Kanji readings can hold several (、) and okurigana dots, which are kept readable. */
-const romajiOf = (reading: string) => reading.split('、').map((r) => toRomaji(r.replace(/\./g, ''))).join(', ');
+const romajiOf = (reading: string) => reading.split('、').map((r) => toRomaji(asSaid(r.replace(/\./g, '')))).join(', ');
 
 export function VocabOfDayCard() {
   const navigate = useNavigate();

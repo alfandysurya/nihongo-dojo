@@ -6,13 +6,25 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- The N5 and N4 paths now follow Minna no Nihongo: N5 is lessons 1 to 25 (book I) and N4 is lessons 26 to 50 (book II), each
+  ending with the JLPT words and kanji the book leaves out. Reviews, levels, XP and streaks are unchanged, and lessons whose
+  words you already know show as done.
+
 ### Added
 - N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. The vocabulary part is ready (21
   questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
   Right and wrong only show at the end, with your score by question type and a round on what you missed.
+- 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
+- A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
+  Lesson names sit beside the circles.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 
 ### Fixed
+- Example sentences no longer match a katakana word inside a longer one (カーペット for ペット).
+- Example sentences now always read the word the way it is taught (金 as きん, not お金 as おかね). A few words lose sentences that
+  showed another reading.
+- The particle は is written "wa" in the romaji of set words such as 実は and それでは, and typing わ counts as right.
 - Writing stroke by stroke: tracing the blue guide now counts as right, also when your earlier strokes were small or off to one
   side.
 

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link, useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
 import { checkStreakFreeze, saveSettings } from '../../data/repo';
-import { useActivity, useAnswers, useBank, useCards, useLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
+import { useActivity, useAnswers, useBank, useCards, useDoneLessons, useSettings, useToday, useVocabOfDayHistory } from '../../data/queries';
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
 import { isServed } from '../../domain/srs';
 import { writingPref } from '../../app/writingPref';
@@ -36,7 +36,7 @@ export default function Dashboard() {
   const content = useContent();
   const settings = useSettings();
   const cards = useCards();
-  const lessons = useLessons();
+  const lessons = useDoneLessons();
   const activity = useActivity();
   const vocab = useVocabOfDayHistory();
   const bank = useBank();
