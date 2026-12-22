@@ -13,6 +13,15 @@ describe('romaji', () => {
   });
 });
 
+describe('the particle は', () => {
+  it('reads wa at the end of set words, and ha or ba everywhere else', () => {
+    expect(romaji('じつは')).toBe('jitsuwa');
+    expect(romaji('それはいけませんね')).toBe('sorewaikemasenne');
+    expect(romaji('はさみ')).toBe('hasami');
+    expect(romaji('はは')).toBe('haha');
+  });
+});
+
 describe('romaji for several readings', () => {
   it('keeps readings apart instead of running them together', () => {
     expect(romaji('いち・いつ・ひと・ひとつ')).toBe('ichi · itsu · hito · hitotsu');

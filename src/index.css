@@ -116,6 +116,11 @@ input[type='file'] { max-width: 100%; }
 .menu-morph::view-transition-new(*) { animation-duration: 260ms; }
 
 /* Timed typing challenge: the bar under the header empties over the question's time limit. */
+/* Learn path: the finished part of the line draws itself, and dots move on from the current lesson. */
+@keyframes path-line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes path-line-flow { from { stroke-dashoffset: 15; } to { stroke-dashoffset: 0; } }
+.path-line-draw { stroke-dasharray: 1; animation: path-line-draw 0.5s ease-out both; }
+@media (prefers-reduced-motion: no-preference) { .path-line-flow { animation: path-line-flow 0.9s linear infinite; } }
 @keyframes timer-shrink { from { width: 100%; } to { width: 0%; } }
 .timer-bar { animation-name: timer-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
 

@@ -1,5 +1,5 @@
 import { BackButton } from '../../ui/BackButton';
-import { toRomaji } from 'wanakana';
+import { romaji } from '../../domain/romaji';
 import { ExampleSentences } from '../../ui/ExampleSentences';
 import { SpeakButton } from '../../ui/SpeakButton';
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export default function WordDetail() {
       <Card className="text-center">
         <div className="text-5xl leading-relaxed" lang="ja">{w.furigana.length ? <Ruby segments={w.furigana} showRuby={showAll} /> : w.written}</div>
         <div lang="ja" className="text-lg text-muted">{w.reading}</div>
-        <div className="text-base font-bold text-muted">{toRomaji(w.reading)}</div>
+        <div className="text-base font-bold text-muted">{romaji(w.reading)}</div>
         <div className="mt-2 flex justify-center"><SpeakButton text={w.reading} /></div>
         <div className="mt-1 text-xl font-extrabold">{w.meaning}</div>
         <div className="mt-1 text-sm text-muted">{w.level.toUpperCase()}{w.theme ? ` · ${w.theme}` : ''}{w.affix ? ` · ${w.affix}` : ''}{w.kanaOnly ? ' · kana only' : ''}</div>

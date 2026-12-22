@@ -8,9 +8,10 @@ import Papa from 'papaparse'
 import { kana } from '../../curated/kana.ts'
 import { lookalikeTips } from '../../curated/kana-lookalikes.ts'
 import { shardBucket } from '../../src/content/shard.ts'
+import { BOOK_WORD_PREFIX } from '../../src/content/types.ts'
 import type { Kanji, KanaContent, Level, LevelContent, LookupKanji, LookupWord, Manifest, Word } from '../../src/content/types.ts'
 import { alignFurigana, clean, isKanjiChar, KANA_ONLY_RE, matchBase, parseRow, readingMap, toHira, toKata, type KanjiReadings } from './lib.ts'
-import { appendNew, itemsHash, planKana, planLevel, type CurriculumFile, type TrackPlan } from './curriculum.ts'
+import { appendNew, itemsHash, planBook, planKana, type CurriculumFile, type TrackPlan } from './curriculum.ts'
 import { seedTheme, THEMES } from './themes.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -81,12 +82,36 @@ for (const level of levels) {
     })
   }
 }
+/** Everyday words that Minna no Nihongo teaches and the JLPT lists lack, with our own short meanings. */
+const extraRows = Papa.parse<{ lesson: string; expression: string; reading: string; meaning: string }>(readFileSync(P('curated/extra-words.csv'), 'utf8'), { header: true, skipEmptyLines: true }).data
+/** Word id -> Minna no Nihongo lesson (1-25 book I, 26-50 book II). */
+const bookLesson = new Map<string, number>()
+for (const r of Papa.parse<{ id: string; lesson: string }>(readFileSync(P('curated/book-lessons.csv'), 'utf8'), { header: true, skipEmptyLines: true }).data) bookLesson.set(r.id, Number(r.lesson))
+// The kanji set and levels are counted on the JLPT lists only, so the added words never move a kanji.
+const listWords = [...words.n5, ...words.n4]
+for (const r of extraRows) {
+  const p = parseRow(r)
+  const id = `${BOOK_WORD_PREFIX}${p.written}:${p.reading}`
+  const no = Number(r.lesson)
+  const level: Level = no <= 25 ? 'n5' : 'n4'
+  bookLesson.set(id, no)
+  words[level].push({
+    id, level, written: p.written, reading: p.reading, forms: p.forms, readings: p.readings, meaning: p.meaning, meanings: p.meanings,
+    kanaOnly: p.kanaOnly, affix: p.affix, kanjiIds: [], furigana: [],
+    theme: seedTheme({ written: p.written, reading: p.reading, meaning: p.meaning, meanings: p.meanings, affix: p.affix, kanaOnly: p.kanaOnly }),
+  })
+  rowCounts[level]++
+}
 const allWords = [...words.n5, ...words.n4]
+for (const [id, no] of bookLesson) {
+  if (!(no >= 1 && no <= 50)) fail(`book lesson out of range: ${id} ${no}`)
+  if (!allWords.some(w => w.id === id)) fail(`book-lessons.csv: unknown word ${id}`)
+}
 
 // ---------- kanji levels ----------
 const cnt5 = new Map<string, number>()
 const cnt45 = new Map<string, number>()
-for (const w of allWords) {
+for (const w of listWords) {
   for (const ch of new Set([...w.written].filter(isKanjiChar))) {
     if (w.level === 'n5') cnt5.set(ch, (cnt5.get(ch) ?? 0) + 1)
     cnt45.set(ch, (cnt45.get(ch) ?? 0) + 1)
@@ -244,9 +269,10 @@ if (existsSync(curPath)) {
       const h = cur.hashes[l.id]
       if (h && h !== itemsHash(l)) warnings.push(`curriculum: hand edit changed the items of ${l.id}`)
     }
+  const covered = new Set(levels.flatMap(lv => cur.tracks[lv].lessons.flatMap(l => l.newItemIds)))
   for (const lv of levels) {
     const kj = kanjiList.filter(k => k.level === lv)
-    const { plan, added } = appendNew(lv, cur.tracks[lv], kj, words[lv])
+    const { plan, added } = appendNew(lv, cur.tracks[lv], kj, words[lv], covered)
     if (added) console.log(`curriculum: appended ${added} new item(s) to ${lv}`)
     cur.tracks[lv] = plan
   }
@@ -254,11 +280,7 @@ if (existsSync(curPath)) {
   cur = {
     version: 1,
     hashes: {},
-    tracks: {
-      kana: planKana(kana),
-      n5: planLevel('n5', kanjiList.filter(k => k.level === 'n5'), words.n5),
-      n4: planLevel('n4', kanjiList.filter(k => k.level === 'n4'), words.n4),
-    },
+    tracks: { kana: planKana(kana), ...planBook(kanjiList, allWords, bookLesson) },
   }
   console.log('curriculum: first run, froze curated/curriculum.json')
 }
@@ -269,9 +291,9 @@ writeCurriculum(cur)
 // words that show a kanji before it is taught get showFurigana
 {
   const taught = new Set<string>()
+  const wordById = new Map(allWords.map(w => [w.id, w]))
   for (const lv of levels) {
     const tr = cur.tracks[lv]
-    const wordById = new Map(words[lv].map(w => [w.id, w]))
     for (const l of tr.lessons) {
       for (const id of l.newItemIds) {
         if (l.kind === 'kanji') taught.add(id)
@@ -310,8 +332,8 @@ for (const k of kanjiList) {
   for (const id of k.wordIds) if (!allIds.has(id)) fail(`kanji ${k.char}: wordId ${id} does not resolve`)
 }
 {
-  const wordIds = new Set(allWords.map(w => w.id))
   const itemIds = new Set(allIds)
+  const introduced = new Map<string, number>()
   for (const t of ['kana', 'n5', 'n4'] as const) {
     const tr = cur.tracks[t]
     const seen = new Set<string>()
@@ -326,13 +348,10 @@ for (const k of kanjiList) {
       if (!tr.units.some(u => u.id === s.unitId)) fail(`${s.id}: unit missing`)
     }
     for (const u of tr.units) for (const sid of u.skillIds) if (!skillIds.has(sid)) fail(`${u.id}: skill ${sid} missing`)
-    // every item is introduced exactly once
-    const introduced = new Map<string, number>()
     for (const l of tr.lessons) for (const id of l.newItemIds) introduced.set(id, (introduced.get(id) ?? 0) + 1)
-    const expected = t === 'kana' ? kana.map(k => k.id) : [...kanjiList.filter(k => k.level === t).map(k => k.id), ...words[t].map(w => w.id)]
-    for (const id of expected) if (introduced.get(id) !== 1) fail(`${t}: ${id} introduced ${introduced.get(id) ?? 0} times`)
-    void wordIds
   }
+  // every item is introduced exactly once, on any track
+  for (const id of allIds) if (introduced.get(id) !== 1) fail(`${id} introduced ${introduced.get(id) ?? 0} times`)
 }
 
 // kanji counts vs last committed run

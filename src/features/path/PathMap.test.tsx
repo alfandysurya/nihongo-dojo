@@ -18,7 +18,7 @@ vi.mock('../../content/load', () => ({ useContent: () => ({ kana, n5: empty, n4:
 vi.mock('../../domain/srs', () => ({ skillStrength: () => 3 }));
 vi.mock('../../data/queries', () => ({
   useCards: () => [],
-  useLessons: () => new Map<string, LessonRow>(['l0', 'l1'].map((id) => [id, { lessonId: id, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 }])),
+  useDoneLessons: () => new Map<string, LessonRow>(['l0', 'l1'].map((id) => [id, { lessonId: id, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 }])),
   useToday: () => ({ date: '2026-12-08', xp: 0, goal: 20, goalMet: false, streak: 0, due: 150, newToday: 0 }),
 }));
 
@@ -33,6 +33,7 @@ describe('PathMap', () => {
     expect(screen.getByLabelText('Lesson l2, start')).toBeTruthy();
     expect(screen.getByLabelText('Lesson l3, locked')).toBeTruthy();
     expect(screen.getByText(/Review first/)).toBeTruthy();
+    expect([...document.querySelectorAll('[data-line]')].map((l) => l.getAttribute('data-line'))).toEqual(['done', 'next']);
     expect(screen.getByRole('button', { name: /Memory strength 0 of 5/ })).toBeTruthy();
   });
 
