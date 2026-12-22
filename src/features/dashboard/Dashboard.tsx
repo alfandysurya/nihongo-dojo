@@ -7,6 +7,7 @@ import { useActivity, useAnswers, useBank, useCards, useLessons, useSettings, us
 import { addDays, DAY_MS, isoWeek, startOfStudyDay } from '../../domain/time';
 import { isServed } from '../../domain/srs';
 import { writingPref } from '../../app/writingPref';
+import { localPref } from '../../app/localPref';
 import { GamesSection } from '../../ui/GamesSection';
 import { homeLayoutPref, type HomeSectionId } from '../../app/homeLayout';
 import { HomeHeader, HomeLayoutEditor } from './HomeChrome';
@@ -26,6 +27,9 @@ const ORD = [
   'order-8 anim-fade-up [animation-delay:350ms]', 'order-9 anim-fade-up [animation-delay:400ms]', 'order-10 anim-fade-up [animation-delay:450ms]', 'order-11 anim-fade-up [animation-delay:500ms]', 'order-12 anim-fade-up [animation-delay:550ms]', 'order-13 anim-fade-up [animation-delay:600ms]',
 ];
 const Title = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 text-base font-extrabold">{children}</h2>;
+
+const SubTitle = ({ children }: { children: ReactNode }) => <h3 className="mb-2 text-base font-extrabold">{children}</h3>;
+const statsOpenPref = localPref<boolean>('nd-home-stats-open', false);
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -84,6 +88,7 @@ export default function Dashboard() {
   const acc7 = useMemo(() => accuracyByFacet(answers ?? [], now, 7), [answers, now]);
   const acc30 = useMemo(() => accuracyByFacet(answers ?? [], now, 30), [answers, now]);
   const layout = homeLayoutPref.use();
+  const statsOpen = statsOpenPref.use();
   const [editing, setEditing] = useState(false);
   const writing = writingPref.use();
   const upcoming = useMemo(() => upcomingDue((cards ?? []).filter((c) => isServed(c, writing)), startOfStudyDay(now)), [cards, now, writing]);
@@ -104,6 +109,9 @@ export default function Dashboard() {
   const pace = settings.examDate && date ? examPace(settings.examDate, date, remaining, activity ?? []) : null;
   const maxUp = Math.max(1, ...upcoming);
   const dayNames = date ? upcoming.map((_, i) => (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : addDays(date, i).slice(5))) : [];
+
+  const xp7 = bars.slice(-7).reduce((n, b) => n + b.value, 0);
+  const accBoth = pct({ right: acc7.meaning.right + acc7.reading.right, total: acc7.meaning.total + acc7.reading.total });
 
   const sections: Record<HomeSectionId, ReactNode> = {
     goal: (
@@ -148,16 +156,51 @@ export default function Dashboard() {
         </div>
       </Card>
     ),
-    activity: (
+    stats: (
       <Card>
-        <Title>Activity</Title>
-        {date && <Heatmap values={itemsMap} endDate={date} />}
-      </Card>
-    ),
-    xp: (
-      <Card>
-        <Title>XP, last 30 days</Title>
-        <BarChart data={bars} goal={settings.goal} label="XP per day, last 30 days" unit=" XP" />
+        <Title>Stats</Title>
+        <div className="grid grid-cols-3 text-center">
+          <Stat n={xp7} label="XP, 7 days" /><Stat n={accBoth === null ? '–' : `${accBoth}%`} label="Accuracy" /><Stat n={upcoming[1] ?? 0} label="Due tomorrow" />
+        </div>
+        <button type="button" onClick={() => statsOpenPref.set(!statsOpen)} aria-expanded={statsOpen} className="mt-2 min-h-11 w-full font-extrabold text-blue-dark">
+          {statsOpen ? 'Hide details' : 'Show details'}
+        </button>
+        {statsOpen && (
+          <div className="mt-2 space-y-6">
+              <div>
+                <SubTitle>Activity</SubTitle>
+                {date && <Heatmap values={itemsMap} endDate={date} />}
+              </div>
+              <div>
+                <SubTitle>XP, last 30 days</SubTitle>
+                <BarChart data={bars} goal={settings.goal} label="XP per day, last 30 days" unit=" XP" />
+              </div>
+              <div>
+                <SubTitle>Accuracy</SubTitle>
+                <div className="grid grid-cols-2 gap-3 text-center">
+                  {([['Meaning', 'meaning'], ['Reading', 'reading']] as const).map(([label, k]) => (
+                    <div key={k} className="rounded-xl bg-surface-2 p-3">
+                      <div className="text-sm font-bold text-muted">{label}</div>
+                      <div className="text-sm">7 days <b className="text-lg">{pct(acc7[k]) ?? '–'}{pct(acc7[k]) !== null && '%'}</b></div>
+                      <div className="text-sm">30 days <b className="text-lg">{pct(acc30[k]) ?? '–'}{pct(acc30[k]) !== null && '%'}</b></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <SubTitle>Upcoming reviews</SubTitle>
+                <div className="flex h-24 items-end gap-1" role="img" aria-label={`Reviews due over the next 7 days: ${upcoming.join(', ')}`}>
+                  {upcoming.map((n, i) => (
+                    <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1">
+                      <span className="text-xs font-bold">{n}</span>
+                      <div className="w-full rounded-t-md bg-blue" style={{ height: `${Math.max(n ? 4 : 2, (n / maxUp) * 56)}px`, opacity: n ? 1 : 0.3 }} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-1 flex gap-1 text-center text-[10px] text-muted">{dayNames.map((d, i) => <span key={i} className="flex-1">{d}</span>)}</div>
+              </div>
+          </div>
+        )}
       </Card>
     ),
     bank: (
@@ -166,34 +209,6 @@ export default function Dashboard() {
         <div className="grid grid-cols-3 text-center">
           <Stat n={bstats.items} label="Items" /><Stat n={bstats.learned} label="Learned" /><Stat n={bstats.due} label="Due" />
         </div>
-      </Card>
-    ),
-    accuracy: (
-      <Card>
-        <Title>Accuracy</Title>
-        <div className="grid grid-cols-2 gap-3 text-center">
-          {([['Meaning', 'meaning'], ['Reading', 'reading']] as const).map(([label, k]) => (
-            <div key={k} className="rounded-xl bg-surface-2 p-3">
-              <div className="text-sm font-bold text-muted">{label}</div>
-              <div className="text-sm">7 days <b className="text-lg">{pct(acc7[k]) ?? '–'}{pct(acc7[k]) !== null && '%'}</b></div>
-              <div className="text-sm">30 days <b className="text-lg">{pct(acc30[k]) ?? '–'}{pct(acc30[k]) !== null && '%'}</b></div>
-            </div>
-          ))}
-        </div>
-      </Card>
-    ),
-    upcoming: (
-      <Card>
-        <Title>Upcoming reviews</Title>
-        <div className="flex h-24 items-end gap-1" role="img" aria-label={`Reviews due over the next 7 days: ${upcoming.join(', ')}`}>
-          {upcoming.map((n, i) => (
-            <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1">
-              <span className="text-xs font-bold">{n}</span>
-              <div className="w-full rounded-t-md bg-blue" style={{ height: `${Math.max(n ? 4 : 2, (n / maxUp) * 56)}px`, opacity: n ? 1 : 0.3 }} />
-            </div>
-          ))}
-        </div>
-        <div className="mt-1 flex gap-1 text-center text-[10px] text-muted">{dayNames.map((d, i) => <span key={i} className="flex-1">{d}</span>)}</div>
       </Card>
     ),
     exam: settings.examDate && pace ? (
@@ -255,7 +270,7 @@ export default function Dashboard() {
   );
 }
 
-function Stat({ n, label }: { n: number; label: string }) {
+function Stat({ n, label }: { n: ReactNode; label: string }) {
   return <div><div className="text-2xl font-extrabold">{n}</div><div className="text-xs text-muted">{label}</div></div>;
 }
 

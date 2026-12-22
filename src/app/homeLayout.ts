@@ -6,11 +6,8 @@ export const HOME_SECTIONS = [
   { id: 'games', label: 'Games', col: 'main' },
   { id: 'vocab', label: 'Word of the day', col: 'main' },
   { id: 'coverage', label: 'Coverage', col: 'main' },
-  { id: 'activity', label: 'Activity', col: 'main' },
-  { id: 'xp', label: 'XP, last 30 days', col: 'main' },
+  { id: 'stats', label: 'Stats', col: 'main' },
   { id: 'bank', label: 'My bank', col: 'main' },
-  { id: 'accuracy', label: 'Accuracy', col: 'side' },
-  { id: 'upcoming', label: 'Upcoming reviews', col: 'side' },
   { id: 'exam', label: 'Exam countdown', col: 'side' },
 ] as const;
 export type HomeSectionId = (typeof HOME_SECTIONS)[number]['id'];
@@ -19,12 +16,26 @@ export interface HomeLayout { order: HomeSectionId[]; hidden: HomeSectionId[] }
 const ALL = HOME_SECTIONS.map((s) => s.id) as HomeSectionId[];
 export const DEFAULT_LAYOUT: HomeLayout = { order: ALL, hidden: [] };
 
+/** Sections that are now all part of 'stats'. */
+const MERGED_INTO_STATS = ['activity', 'xp', 'accuracy', 'upcoming'];
+
+/** Old layouts: 'stats' takes the place of the first merged section; hidden only if all of them were. */
+function migrate(order: string[], hidden: string[]): { order: string[]; hidden: string[] } {
+  if (order.includes('stats') || hidden.includes('stats')) return { order, hidden };
+  const first = order.findIndex((id) => MERGED_INTO_STATS.includes(id));
+  return {
+    order: first < 0 ? order : order.map((id, i) => (i === first ? 'stats' : id)),
+    hidden: MERGED_INTO_STATS.every((id) => hidden.includes(id)) ? [...hidden, 'stats'] : hidden,
+  };
+}
+
 /** Saved layout, cleaned: unknown ids dropped, new sections added at their default place. */
 export function normaliseLayout(l: Partial<HomeLayout> | null | undefined): HomeLayout {
   const known = new Set<string>(ALL);
-  const order = (l?.order ?? []).filter((id): id is HomeSectionId => known.has(id));
+  const saved = migrate(l?.order ?? [], l?.hidden ?? []);
+  const order = saved.order.filter((id): id is HomeSectionId => known.has(id));
   for (const id of ALL) if (!order.includes(id)) order.splice(Math.min(ALL.indexOf(id), order.length), 0, id);
-  const hidden = [...new Set((l?.hidden ?? []).filter((id): id is HomeSectionId => known.has(id)))];
+  const hidden = [...new Set(saved.hidden.filter((id): id is HomeSectionId => known.has(id)))];
   return { order: [...new Set(order)], hidden };
 }
 

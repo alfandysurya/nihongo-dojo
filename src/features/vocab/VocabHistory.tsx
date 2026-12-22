@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { Link } from 'react-router-dom';
 import { useItemResolver, useVocabOfDayHistory } from '../../data/queries';
 import { Card } from '../../ui/Card';
@@ -9,6 +10,7 @@ export default function VocabHistory() {
   const rows = [...history].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
+      <BackButton fallback="/" />
       <h1 className="text-2xl font-extrabold">Vocab of the day</h1>
       {rows.length === 0 && <p className="text-muted">No words yet. Your first one is on the home screen.</p>}
       {rows.map((r) => {

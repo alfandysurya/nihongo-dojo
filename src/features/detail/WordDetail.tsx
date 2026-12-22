@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { toRomaji } from 'wanakana';
 import { ExampleSentences } from '../../ui/ExampleSentences';
 import { SpeakButton } from '../../ui/SpeakButton';
@@ -27,7 +28,7 @@ export default function WordDetail() {
 
   if (!content) return <div className="p-4 text-muted">Loading…</div>;
   const base = content.wordById.get(id);
-  if (!base) return <div className="p-4"><p>Word not found.</p><Link to="/learn" className="font-bold text-blue">Back to the path</Link></div>;
+  if (!base) return <div className="p-4"><BackButton fallback="/learn" /><p className="mt-4">Word not found.</p></div>;
   const resolved = resolve?.(id);
   const w = resolved?.kind === 'word' ? resolved.data : base;
   const facets = w.kanaOnly || w.affix ? (['meaning'] as const) : (['meaning', 'reading'] as const);
@@ -40,6 +41,7 @@ export default function WordDetail() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-3xl lg:py-8">
+      <BackButton fallback="/learn" />
       <Card className="text-center">
         <div className="text-5xl leading-relaxed" lang="ja">{w.furigana.length ? <Ruby segments={w.furigana} showRuby={showAll} /> : w.written}</div>
         <div lang="ja" className="text-lg text-muted">{w.reading}</div>

@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useContent } from '../../content/load';
@@ -39,6 +40,7 @@ export default function SearchPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-5 p-4 md:max-w-3xl lg:max-w-4xl lg:py-8">
+      <BackButton fallback="/" phoneOnly />
       <h1 className="text-2xl font-extrabold">Search</h1>
       <label className="block">
         <span className="sr-only">Search kanji, words and kana</span>

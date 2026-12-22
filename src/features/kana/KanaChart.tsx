@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { KanaGroup, Script } from '../../content/types';
@@ -32,6 +33,7 @@ export default function KanaChart() {
 
   return (
     <div className="mx-auto max-w-xl space-y-5 p-4 md:max-w-3xl lg:max-w-5xl lg:py-8">
+      <BackButton fallback="/learn" phoneOnly />
       <h1 className="text-2xl font-extrabold">Kana</h1>
       <div role="tablist" aria-label="Script" className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-2 p-1">
         {(['h', 'k'] as const).map((s) => (

@@ -6,6 +6,31 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+Key changes: a slimmer answer screen that keeps the right answer in view, shorter Kanji, Learn and Home pages, and Back buttons
+on phones. Also new since 0.3.0: skill points with a level shield, gentler progress on mistakes, Writing with its own progress,
+kana pages, and iPhone sound fixes.
+
+### Changed
+- Answer screen: the result is one or two lines instead of a tall box, and the right answer scrolls into view.
+- Reviews show how many questions are left ("9 left"), counting missed ones that come back, instead of "N due". Quitting a review
+  now says that your answers so far are saved.
+- Kanji page: Readings and Your progress come first. Words you have learned lead the word list, which shows 5 until you tap
+  "Show all".
+- Learn: every group except the one you are on folds into one row. Tap a row to open it.
+- Home: Activity, XP, Accuracy and Upcoming reviews are one Stats card with the main numbers. "Show details" opens the charts.
+  Customized layouts are kept.
+- Buttons with white text use a darker green, blue and purple, so the text is easier to read.
+- Settings: the avatar picker opens from one row, and Import backup is a button.
+
+### Added
+- A Back button on the word, Vocab history, How progress works and My bank add/import pages, and on phones also on Settings,
+  Achievements, Search and the Kana and Kanji charts.
+
+### Fixed
+- Look-alike duel no longer lowers a kana's level or changes its review date on a miss. It is extra practice, like the other games.
+
 ### Changed
 - iPhone: app sounds now mix with music from other apps instead of pausing it, and follow the ring/silent switch. Settings has an
   "On iPhone silent mode" choice: Stay quiet (default, music keeps playing) or Play anyway (sounds on silent, other music pauses).

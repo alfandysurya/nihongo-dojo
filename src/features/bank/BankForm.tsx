@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useContent } from '../../content/load';
@@ -111,11 +112,12 @@ export default function BankForm() {
 
   return (
     <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
+      <BackButton fallback="/bank" />
       <h1 className="text-2xl font-extrabold">{existing ? 'Edit item' : 'Add to My bank'}</h1>
       {!existing && (
         <div role="radiogroup" aria-label="Type" className="grid grid-cols-2 gap-2">
           {(['word', 'kanji'] as const).map((t) => (
-            <button key={t} role="radio" aria-checked={type === t} onClick={() => setType(t)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${type === t ? 'border-blue-dark bg-blue text-white' : 'border-border'}`}>{t === 'word' ? 'Word' : 'Kanji'}</button>
+            <button key={t} role="radio" aria-checked={type === t} onClick={() => setType(t)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${type === t ? 'border-blue-edge bg-blue-fill text-white' : 'border-border'}`}>{t === 'word' ? 'Word' : 'Kanji'}</button>
           ))}
         </div>
       )}

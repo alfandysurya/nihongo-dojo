@@ -77,7 +77,7 @@ export default function FlashcardsPage() {
         <div role="radiogroup" aria-labelledby="front-label" className="grid grid-cols-2 gap-2">
           {(['kanji', 'meaning'] as const).map((f) => (
             <button key={f} type="button" role="radio" aria-checked={face === f} onClick={() => setParams(deck ? { deck, front: f } : { front: f }, { replace: true })}
-              className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${face === f ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>
+              className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${face === f ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>
               {f === 'kanji' ? 'Kanji' : 'Meaning'}
             </button>
           ))}

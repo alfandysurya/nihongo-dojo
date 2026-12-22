@@ -44,4 +44,18 @@ describe('SessionPlayer', () => {
     expect(onAnswer).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0]![0]).toMatchObject({ total: 1, right: 0, perfect: false });
   });
+
+  it('counts the questions left, missed ones that come back included, and shows the quit note', () => {
+    render(<MemoryRouter><SessionPlayer exercises={[choice('a'), choice('b')]} env={env} headerRight={(n) => `${n} left`} quitNote="Answers so far are saved." onFinish={() => {}} onQuit={() => {}} onContinue={() => {}} /></MemoryRouter>);
+    expect(screen.getByText('2 left')).toBeTruthy();
+    fireEvent.click(screen.getByText('moon'));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('2 left')).toBeTruthy(); // b, then a again
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByText('sun'));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    expect(screen.getByText('1 left')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Quit session' }));
+    expect(screen.getByText('Answers so far are saved.')).toBeTruthy();
+  });
 });

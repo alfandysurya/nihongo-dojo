@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Kana } from '../../content/types';
 import { useContent } from '../../content/load';
 import { makeRng, shuffle } from '../../domain/rng';
-import { logAnswer, recordMiniGame, recordReview } from '../../data/repo';
+import { logAnswer, recordMiniGame } from '../../data/repo';
 import { useCardMap } from '../../data/queries';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
@@ -55,7 +55,7 @@ export default function Duel() {
           <Button block variant="outline" onClick={() => goBack(navigate, '/kana')}>Back</Button>
         </>
       }>
-        {rounds.length ? `${rounds.length} rounds: pick the kana that matches the sound. Misses count as review misses.` : 'No look-alike pairs available.'}
+        {rounds.length ? `${rounds.length} rounds: pick the kana that matches the sound. Extra practice, so it doesn't change your reviews.` : 'No look-alike pairs available.'}
       </StudyScreen>
     );
   }
@@ -83,9 +83,7 @@ export default function Duel() {
     play(correct ? 'correct' : 'wrong');
     if (correct) setScore((s) => s + 1);
     const a = { cardId: `${r.target.id}#recognize`, correct, given: k.char, expected: r.target.char, ms: 0 };
-    const card = cards.get(a.cardId);
-    if (!correct && card) void recordReview(card, a, Date.now());
-    else void logAnswer(a, Date.now()).catch(() => {});
+    void logAnswer(a, Date.now()).catch(() => {}); // a game: never moves the review level or schedule
   };
   const next = () => { setPicked(null); setI(i + 1); };
   const right = picked?.id === r.target.id;
