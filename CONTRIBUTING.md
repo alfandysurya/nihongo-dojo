@@ -22,7 +22,7 @@ npm test
 npm run build
 ```
 
-- `public/content/` is generated. Change the scripts in `scripts/content/` and rebuild with `npm run content` rather than editing the JSON by hand.
+- `public/content/` is generated. Change the scripts in `scripts/content/` and rebuild with `npm run content` rather than editing the JSON by hand. Grammar is separate: edit `curated/grammar/*.txt` (the format is explained in `scripts/content/grammarLib.ts`) and run `npm run grammar`, which also checks every sentence.
 - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) for anything a user would notice.
 - CI runs typecheck, tests and build on every pull request; it must pass before merge.
 

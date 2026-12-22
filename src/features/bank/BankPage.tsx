@@ -35,7 +35,7 @@ function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefin
     const out: Learned[] = [];
     for (const [id, cs] of byItem) {
       const item = content.item(id);
-      if (!item) continue;
+      if (!item || item.kind === 'grammar') continue; // a list of characters and words
       const base = { id, stage: itemMasteryFromCards(id, cs, writing), wrong: cs.reduce((n, c) => n + c.wrong, 0), seenAt: Math.max(0, ...cs.map((c) => c.lastSeenAt ?? 0)) };
       let e: Omit<Learned, 'search'>;
       if (item.kind === 'kanji') {

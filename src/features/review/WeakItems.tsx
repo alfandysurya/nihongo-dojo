@@ -29,10 +29,10 @@ export function WeakItemsCard({ className = '' }: { className?: string }) {
             <ol className="space-y-1">
               {weak.map((w) => {
                 const it = resolve?.(w.itemId);
-                const label = it?.kind === 'kana' ? it.data.char : it?.kind === 'kanji' ? it.data.char : it?.kind === 'word' ? it.data.written : w.itemId;
-                const mean = it?.kind === 'kanji' ? it.data.primaryMeaning : it?.kind === 'word' ? it.data.meaning : it?.kind === 'kana' ? it.data.romaji : '';
+                const label = it?.kind === 'kana' ? it.data.char : it?.kind === 'kanji' ? it.data.char : it?.kind === 'word' ? it.data.written : it?.kind === 'grammar' ? '' : w.itemId;
+                const mean = it?.kind === 'kanji' ? it.data.primaryMeaning : it?.kind === 'word' ? it.data.meaning : it?.kind === 'kana' ? it.data.romaji : it?.kind === 'grammar' ? it.data.meaning : '';
                 const to = w.itemId.startsWith('kanji:') ? `/kanji/${encodeURIComponent(w.itemId.slice(6))}` : w.itemId.startsWith('word:') ? `/word/${encodeURIComponent(w.itemId)}` : null;
-                const inner = (<><span lang="ja" className="w-20 truncate text-lg">{label}</span><span className="flex-1 truncate text-sm text-muted">{mean} ({w.facet})</span><span className="text-sm font-bold text-danger">{w.wrong}×</span></>);
+                const inner = (<>{label ? <span lang="ja" className="w-20 truncate text-lg">{label}</span> : null}<span className="flex-1 truncate text-sm text-muted">{mean} ({it?.kind === 'grammar' ? 'grammar' : w.facet})</span><span className="text-sm font-bold text-danger">{w.wrong}×</span></>);
                 return <li key={w.cardId}>{to ? <Link to={to} className="flex items-center gap-2">{inner}</Link> : <div className="flex items-center gap-2">{inner}</div>}</li>;
               })}
             </ol>
