@@ -8,7 +8,7 @@ import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
 import { shuffle } from './rng';
 import { cardId } from './srs';
-import { romaji } from './romaji';
+import { asSaid, romaji } from './romaji';
 
 /** Facets an item has: kana -> recognize; kanji -> meaning, reading; word -> meaning (+ reading unless kanaOnly or affix);
  *  grammar -> meaning (its one card, whatever the question). */
@@ -75,7 +75,10 @@ function meaningNorms(item: Item): Set<string> {
 /** Readings accepted for a reading question (hiragana for kanji, as given for words). */
 function acceptedReadings(item: Item): string[] {
   if (item.kind === 'kanji') return acceptedKanjiReadings(item.data);
-  if (item.kind === 'word') return item.data.readings.length ? item.data.readings : [item.data.reading];
+  if (item.kind === 'word') {
+    const rs = item.data.readings.length ? item.data.readings : [item.data.reading];
+    return [...new Set([...rs, ...rs.map(asSaid)])];
+  }
   return [];
 }
 function otherReadings(item: Item): string[] {

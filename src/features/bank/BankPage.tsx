@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toRomaji } from 'wanakana';
+import { asSaid } from '../../domain/romaji';
 import { useContent } from '../../content/load';
 import { exportBankCsv } from '../../data/bankio';
 import { useBank, useCards } from '../../data/queries';
@@ -19,7 +20,7 @@ interface Entry { row: BankRow; stage: Stage; meaning?: CardRow; reading?: CardR
 interface Learned { id: string; type: 'kana' | 'kanji' | 'word'; written: string; reading: string; meaning: string; stage: Stage; wrong: number; seenAt: number; to: string; search: string }
 
 const hasKana = (s: string) => /[\u3041-\u30ff]/.test(s);
-const romaji = (s: string) => (hasKana(s) ? toRomaji(s.replace(/[.-]/g, '')) : '');
+const romaji = (s: string) => (hasKana(s) ? toRomaji(asSaid(s.replace(/[.-]/g, ''))) : '');
 
 function useLearned(content: ReturnType<typeof useContent>): Learned[] | undefined {
   const cards = useCards();

@@ -1,5 +1,6 @@
 // Pure derivations for the dashboard (no React, no Dexie).
 import type { ContentIndex } from '../../content/load';
+import { BOOK_WORD_PREFIX, type Word } from '../../content/types';
 import type { ActivityRow, AnswerRow, Card, VocabOfDayRow } from '../../domain/model';
 import { dayXp } from '../../domain/xp';
 import { addDays, DAY_MS, dueCutoff, isoWeek } from '../../domain/time';
@@ -16,13 +17,15 @@ export interface CoverageRow { key: string; label: string; learned: number; tota
 export function computeCoverage(c: ContentIndex, best: Map<string, number>): CoverageRow[] {
   const count = (ids: string[]) => ids.reduce((n, id) => n + ((best.get(id) ?? 0) >= 1 ? 1 : 0), 0);
   const row = (key: string, label: string, ids: string[]): CoverageRow => ({ key, label, learned: count(ids), total: ids.length });
+  // JLPT coverage and the exam pace count the JLPT lists only, not the extra textbook words.
+  const jlpt = (words: Word[]) => words.filter((w) => !w.id.startsWith(BOOK_WORD_PREFIX)).map((w) => w.id);
   return [
     row('hira', 'Hiragana', c.kana.kana.filter((k) => k.script === 'h').map((k) => k.id)),
     row('kata', 'Katakana', c.kana.kana.filter((k) => k.script === 'k').map((k) => k.id)),
     row('n5k', 'N5 kanji', c.n5.kanji.map((k) => k.id)),
-    row('n5w', 'N5 words', c.n5.words.map((w) => w.id)),
+    row('n5w', 'N5 words', jlpt(c.n5.words)),
     row('n4k', 'N4 kanji', c.n4.kanji.map((k) => k.id)),
-    row('n4w', 'N4 words', c.n4.words.map((w) => w.id)),
+    row('n4w', 'N4 words', jlpt(c.n4.words)),
     row('n5g', 'N5 grammar', c.grammar.patterns.filter((p) => p.level === 'n5').map((p) => p.id)),
     row('n4g', 'N4 grammar', c.grammar.patterns.filter((p) => p.level === 'n4').map((p) => p.id)),
   ];

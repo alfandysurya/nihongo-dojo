@@ -19,10 +19,12 @@ const csvRows = (f: string) => Papa.parse(readFileSync(join(process.cwd(), 'sour
 const idx = buildIndex({ kana, n5, n4, grammar })
 
 describe('counts', () => {
-  it('word counts equal source rows', () => {
-    expect(n5.words.length).toBe(csvRows('n5.csv'))
-    expect(n4.words.length).toBe(csvRows('n4.csv'))
-    expect([n5.words.length, n4.words.length]).toEqual([718, 668])
+  it('word counts equal the JLPT rows plus the added textbook words', () => {
+    const added = (t: LevelContent) => t.words.filter(w => w.id.startsWith('word:book:')).length
+    expect([csvRows('n5.csv'), csvRows('n4.csv')]).toEqual([718, 668])
+    expect(n5.words.length - added(n5)).toBe(718)
+    expect(n4.words.length - added(n4)).toBe(668)
+    expect(added(n5) + added(n4)).toBe(csvRows('../curated/extra-words.csv'))
   })
   it('kanji counts match the accepted run', () => {
     expect([n5.kanji.length, n4.kanji.length]).toEqual([149, 216])
@@ -75,18 +77,31 @@ describe('ids and references', () => {
       for (const [id, n] of seen) expect(n, id).toBe(1)
     }
     expect(kana.lessons.flatMap(l => l.newItemIds)).toHaveLength(208)
-    expect(n5.lessons.flatMap(l => l.newItemIds)).toHaveLength(n5.kanji.length + n5.words.length)
-    expect(n4.lessons.flatMap(l => l.newItemIds)).toHaveLength(n4.kanji.length + n4.words.length)
+    // N5 and N4 follow the textbook, so an N4 word can be taught on the N5 path: together they cover everything once.
+    const taught = [...n5.lessons, ...n4.lessons].flatMap(l => l.newItemIds)
+    expect(new Set(taught).size).toBe(taught.length)
+    expect(taught).toHaveLength(n5.kanji.length + n5.words.length + n4.kanji.length + n4.words.length)
+  })
+  it('the paths are book lessons 1-25 and 26-50, then the JLPT extras', () => {
+    const titles = (from: number, level: string) => [...Array.from({ length: 25 }, (_, i) => `Lesson ${from + i}`), `JLPT ${level} extras`]
+    expect(n5.units.map(u => u.title)).toEqual(titles(1, 'N5'))
+    expect(n4.units.map(u => u.title)).toEqual(titles(26, 'N4'))
+  })
+  it('every N5 list word is on the N5 path', () => {
+    const path = new Set(n5.lessons.flatMap(l => l.newItemIds))
+    expect(n5.words.filter(w => !path.has(w.id))).toEqual([])
+  })
+  it('no lesson id was used on the path before the regrouping (0001-0325)', () => {
+    for (const l of [...n5.lessons, ...n4.lessons]) expect(Number(l.id.split(':')[2])).toBeGreaterThan(2000)
   })
   it('kanji are taught before the words that use them, or the word shows furigana', () => {
     const taught = new Set<string>()
     for (const t of [n5, n4]) {
-      const words = new Map(t.words.map(w => [w.id, w]))
       for (const l of t.lessons)
         for (const id of l.newItemIds) {
           if (id.startsWith('kanji:')) taught.add(id)
           else {
-            const w = words.get(id)!
+            const w = idx.wordById.get(id)!
             if (!w.kanaOnly && !w.showFurigana) for (const k of w.kanjiIds) expect(taught.has(k), `${w.written} needs ${k}`).toBe(true)
           }
         }
@@ -121,14 +136,14 @@ describe('field rules', () => {
     expect(wordsAll.find(w => w.written === 'お')?.affix).toBe('prefix')
     expect(wordsAll.find(w => w.written === '円')?.affix).toBe('suffix')
   })
-  it('lesson shapes: kanji 3-4 new per lesson, vocab 4-5, practice has no new items', () => {
+  it('lesson shapes: kanji 2-4 new per lesson, vocab 4-5, practice has no new items', () => {
     for (const t of [n5, n4]) {
       for (const l of t.lessons) {
         if (l.title === 'Practice') expect(l.newItemIds).toEqual([])
         else if (l.kind === 'kanji') expect(l.newItemIds.length).toBeGreaterThanOrEqual(2), expect(l.newItemIds.length).toBeLessThanOrEqual(4)
         else expect(l.newItemIds.length).toBeLessThanOrEqual(5)
       }
-      for (const s of t.skills.filter(s => s.kind === 'kanji')) expect(s.itemIds.length).toBeGreaterThanOrEqual(5), expect(s.itemIds.length).toBeLessThanOrEqual(8)
+      for (const s of t.skills.filter(s => s.kind === 'kanji')) expect(s.itemIds.length).toBeGreaterThanOrEqual(4), expect(s.itemIds.length).toBeLessThanOrEqual(8)
     }
   })
 })

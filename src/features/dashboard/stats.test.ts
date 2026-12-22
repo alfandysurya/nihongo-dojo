@@ -14,6 +14,12 @@ describe('dashboard stats', () => {
     expect(rows.map((r) => [r.label, r.learned, r.total])).toEqual([['N5 grammar', 1, 2], ['N4 grammar', 0, 1]]);
   });
 
+  it('counts only the JLPT word list, not the extra textbook words', () => {
+    const level = (ids: string[]) => ({ kanji: [], words: ids.map((id) => ({ id })) });
+    const c = { kana: { kana: [] }, n5: level(['word:1', 'word:2', 'word:book:桜:さくら']), n4: level([]), grammar: { patterns: [] } } as never;
+    const row = computeCoverage(c, new Map([['word:1', 1], ['word:book:桜:さくら', 1]])).find((r) => r.key === 'n5w');
+    expect(row).toMatchObject({ learned: 1, total: 2 });
+  });
   it('buckets upcoming reviews by day, overdue into today', () => {
     const D = 86_400_000;
     expect(upcomingDue([card('a', 1, -5), card('b', 1, 10), card('c', 1, D + 1), card('d', 1, 20 * D)], 0, 7)).toEqual([2, 1, 0, 0, 0, 0, 0]);

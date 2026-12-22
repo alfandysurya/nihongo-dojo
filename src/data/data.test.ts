@@ -47,6 +47,20 @@ const result = { accuracy: 0.8, perfect: false, combos: 1, answers: [{ cardId: '
 
 beforeEach(wipe);
 
+describe('lessons you already knew', () => {
+  it('marks the saved lesson as known only when every item was learned before it, and keeps that on a replay', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    expect((await db.lessons.get('lesson:n5:0001'))?.known).toBeUndefined();
+    await completeLesson(lessonA as never, result, NOW + 1000);
+    expect((await db.lessons.get('lesson:n5:0001'))?.known).toBeUndefined();
+    await db.lessons.clear(); // same cards, but the lesson has a new id and so no saved row
+    await completeLesson(lessonA as never, result, NOW + 2000);
+    expect((await db.lessons.get('lesson:n5:0001'))?.known).toBe(true);
+    await completeLesson(lessonA as never, result, NOW + 3000);
+    expect((await db.lessons.get('lesson:n5:0001'))?.known).toBe(true);
+  });
+});
+
 describe('write cards', () => {
   const ans = (cardId: string) => ({ cardId, correct: true, given: '', expected: '', ms: 1 });
   it('a lesson that asked the write question creates the write card at stage 1, otherwise none', async () => {

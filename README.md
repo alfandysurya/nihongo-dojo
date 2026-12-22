@@ -2,7 +2,7 @@
   <img src="public/icon-192.png" alt="Nihongo Dojo Japanese learning app logo" width="96" height="96">
 </p>
 <h1 align="center">Nihongo Dojo: JLPT Japanese study app</h1>
-<p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 1,386 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
+<p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 2,201 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
 <p align="center">
@@ -58,7 +58,7 @@ npm run build      # static output in dist/
 
 ## Content
 `public/content/` is generated and committed. To rebuild it: `npm run fetch-sources` (downloads the pinned 98 MB kanjiapi file) then `npm run content`.
-Hand edits go in `curated/` (kanji primary meanings and quiz readings, themes, the frozen curriculum). See `scripts/content/report.md`.
+Hand edits go in `curated/` (kanji primary meanings and quiz readings, themes, textbook lesson numbers, added words, the frozen curriculum). See `scripts/content/report.md`.
 
 ## Deploy
 GitHub Pages: every push to main deploys to https://alfandysurya.github.io/nihongo-dojo/ via `.github/workflows/pages.yml`
