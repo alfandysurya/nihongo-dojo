@@ -10,7 +10,7 @@ export const partInfo = (level: ExamLevel, part: string): PartInfo | undefined =
 
 /** The questions of one part, options mixed. null when that part is not written yet. exam counts from 1. */
 export function examQuestions(level: ExamLevel, exam: number, part: ExamPartId): ExamQuestion[] | null {
-  return SOURCES[level][exam - 1]?.[part]?.map(prepareQuestion) ?? null;
+  return SOURCES[level][exam - 1]?.[part]?.map((q) => prepareQuestion(q)) ?? null;
 }
 
 /** The course word behind a question ("水", or "九/く" when the written form is shared). */

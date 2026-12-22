@@ -2,13 +2,12 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
 import { ACHIEVEMENTS } from '../../domain/achievements';
-import { bandOf, scorePart, TYPE_INFO, type Band, type ExamQuestion, type Picks } from '../../domain/exam';
-import { romaji } from '../../domain/romaji';
+import { answeredRomaji, bandOf, scorePart, TYPE_INFO, type Band, type ExamQuestion, type Picks } from '../../domain/exam';
 import { Banner } from '../../ui/Banner';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { ProgressBar } from '../../ui/Progress';
-import { StemText } from './ExamPartPage';
+import { PassageText, StemText } from './ExamText';
 import { findWord } from './exams';
 
 const BAND: Record<Band, { title: string; box: string }> = {
@@ -25,7 +24,7 @@ export function ExamResult({ title, questions, picks, xp, newAchievements = [], 
   const band = BAND[bandOf(score.right, score.total)];
   const missed = useMemo(() => {
     if (!content) return [];
-    return [...new Set(questions.filter((q, i) => picks[i] !== q.answer).map((q) => findWord(content, q.word)?.id).filter((id): id is string => !!id))];
+    return [...new Set(questions.filter((q, i) => picks[i] !== q.answer).map((q) => q.grammar ?? (q.word ? findWord(content, q.word)?.id : undefined)).filter((id): id is string => !!id))];
   }, [content, questions, picks]);
 
   return (
@@ -74,25 +73,30 @@ export function ExamResult({ title, questions, picks, xp, newAchievements = [], 
 function OptionText({ q, i }: { q: ExamQuestion; i: number }) {
   const text = q.options[i]!;
   // Spelling options are made-up look-alikes, and the sentence above already gives the reading.
-  const r = q.type === 'spelling' ? '' : q.optionsR?.[i] ?? romaji(text);
-  return <><span lang="ja" className="font-extrabold">{text}</span>{r ? <span className="text-sm text-muted"> ({r})</span> : null}</>;
+  const r = q.type === 'spelling' ? '' : q.optionsR[i];
+  const en = q.optionsEn?.[i];
+  return <><span lang="ja" className="font-extrabold">{text}</span>{r ? <span className="text-sm text-muted"> ({r})</span> : null}{en ? <span className="block text-sm">{en}</span> : null}</>;
 }
 
 function AnswerRow({ n, q, pick }: { n: number; q: ExamQuestion; pick: number | null }) {
   const right = pick === q.answer;
-  // The gap is filled in the sentence, so its romaji is filled too.
-  const r = q.r.replace(/[{}]/g, '').replace('___', romaji(q.options[q.answer]!)).replace(/^./, (c) => c.toUpperCase());
   return (
     <li className={`rounded-2xl border-2 p-3 ${right ? 'border-border' : 'border-danger'}`}>
       <p className="text-sm font-extrabold text-muted">{n}. <span className={right ? 'text-primary-text' : 'text-danger-dark'}>{right ? '✓ Right' : pick === null ? 'Not answered' : '✕ Wrong'}</span></p>
       <p className="text-lg font-bold leading-loose"><StemText q={q} answered /></p>
-      <p className="text-sm text-muted">{r}</p>
+      <p className="text-sm text-muted">{answeredRomaji(q)}</p>
       <p className="text-sm font-semibold">{q.en}</p>
-      {!right || q.type === 'paraphrase' ? (
+      {!right || q.type === 'paraphrase' || (q.passage && q.type !== 'text') ? (
         <div className="mt-2 border-t-2 border-border pt-2 text-[15px]">
           <p>Answer: <OptionText q={q} i={q.answer} /></p>
           {pick !== null && !right ? <p>You picked: <OptionText q={q} i={pick} /></p> : null}
         </div>
+      ) : null}
+      {q.passage && q.type !== 'text' ? (
+        <details className="mt-2">
+          <summary className="min-h-9 cursor-pointer text-sm font-extrabold text-blue-dark">Show the text</summary>
+          <PassageText passage={q.passage} withRomaji withEnglish />
+        </details>
       ) : null}
     </li>
   );

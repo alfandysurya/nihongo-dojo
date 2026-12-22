@@ -1,5 +1,6 @@
 // N5 practice exams. Every question is our own: the format follows the real test, the sentences do not come from it.
 // options[0] is the right answer. Vocabulary order and counts: 7 kanji, 5 spelling, 6 context, 3 paraphrase.
+import { grammar1, grammar2 } from './n5-grammar';
 import type { ExamPartId, ExamQuestionSource } from '../../domain/exam';
 
 const vocab1: ExamQuestionSource[] = [
@@ -75,4 +76,4 @@ const vocab2: ExamQuestionSource[] = [
 ];
 
 /** Exam 1 and exam 2. A part that is missing here is shown as not ready yet. */
-export const N5_EXAMS: Partial<Record<ExamPartId, ExamQuestionSource[]>>[] = [{ vocab: vocab1 }, { vocab: vocab2 }];
+export const N5_EXAMS: Partial<Record<ExamPartId, ExamQuestionSource[]>>[] = [{ vocab: vocab1, grammar: grammar1 }, { vocab: vocab2, grammar: grammar2 }];
