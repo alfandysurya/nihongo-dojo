@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { AnswerNote, Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
+import { sentenceKana } from '../../domain/grammar';
 import { QuizModeContext } from '../../app/furiganaPref';
 import { ACHIEVEMENTS } from '../../domain/achievements';
 import { countCombos } from '../../domain/xp';
@@ -140,7 +141,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const handleResult = useCallback(
     (r0: ExerciseResult) => {
       if (!ex) return;
-      if (ex.type === 'intro' || ex.type === 'match') {
+      if (ex.type === 'intro' || ex.type === 'grammar-intro' || ex.type === 'match') {
         next();
         return;
       }
@@ -181,7 +182,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       // Say the reading that is on screen: what you typed when right, the correct answer shown when wrong.
       // A question about one of the kanji's words (大きい) shows that word's reading in the note: say that, not the kanji's.
       const noteReading = 'note' in ex ? ex.note?.reading : undefined;
-      const shown = readingFacet(ex) && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : noteReading || spokenReading(env.getItem(ex.itemId));
+      const shown = 'sentence' in ex ? sentenceKana(ex.sentence) : readingFacet(ex) && hasKana(r.correct ? r.given : r.expected) ? (r.correct ? r.given : r.expected) : noteReading || spokenReading(env.getItem(ex.itemId));
       autoSpeak(shown, 350);
       if (!r.correct && requeueMissed && !isRequeue) setQueue((q) => [...q, { ...ex, key: ex.key + REQUEUE_SUFFIX }]);
       setLast(r);
@@ -236,7 +237,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   }, [phase]);
 
   // Timed mode: a countdown for each question (restarts after "So close"). Running out counts as a wrong answer.
-  const timed = !!timeLimit && phase === 'question' && !!ex && ex.type !== 'intro' && ex.type !== 'match';
+  const timed = !!timeLimit && phase === 'question' && !!ex && ex.type !== 'intro' && ex.type !== 'grammar-intro' && ex.type !== 'match';
   useEffect(() => {
     if (!timed || !ex || !timeLimit) return;
     const end = Date.now() + timeLimit * 1000;
@@ -261,7 +262,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   }
   if (!ex || !View) return null;
 
-  const isIntro = ex.type === 'intro';
+  const isIntro = ex.type === 'intro' || ex.type === 'grammar-intro';
   const isMatch = ex.type === 'match';
   // The intro card carries its own rating dropdown in the kanji header; answered questions get the rating bar in the footer, above the result (in the flow, so it never covers the answer).
   const ratingItem = phase === 'feedback' && ex.type !== 'intro' ? rateAfterAnswer?.(ex) ?? null : null;
@@ -269,6 +270,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const headerNode = typeof headerRight === 'function' ? headerRight(queue.length - index - (phase === 'feedback' || phase === 'retype' ? 1 : 0)) : headerRight;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
+  const why = 'why' in ex ? ex.why : undefined;
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
 
   return (
@@ -312,13 +314,15 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
-              <div className="anim-pop"><Banner compact kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : null}</Banner></div>
+              <div className="anim-pop"><Banner compact kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : why ? <span className="text-text">{why}</span> : null}</Banner></div>
             ) : (
               <div className="anim-slide-up"><Banner compact kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
                 <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-base font-extrabold">{expectedText}</span>
                 {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
                 <AlsoAccepted ex={ex} shown={expectedText} />
+                {last.expectedRomaji ? <span className="ml-2 text-sm font-semibold">({last.expectedRomaji})</span> : null}
                 {note ? <NoteLine note={note} shown={expectedText} /> : null}
+                {why ? <span className="block text-text">{why}</span> : null}
               </Banner></div>
             )
           ) : null}

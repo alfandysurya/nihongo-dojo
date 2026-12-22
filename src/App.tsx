@@ -32,6 +32,9 @@ const SettingsPage = lazy(() => import('./features/settings/SettingsPage'));
 const AchievementsPage = lazy(() => import('./features/achievements/AchievementsPage'));
 const GuidePage = lazy(() => import('./features/guide/GuidePage'));
 
+// Design preview of the first grammar lesson: only in `npm run dev`, saves nothing.
+const GrammarPreview = import.meta.env.DEV ? lazy(() => import('./features/grammar/GrammarPreview')) : null;
+
 export function App() {
   return (
     <AuthGate>
@@ -45,6 +48,7 @@ export function App() {
           <Route path="/mini/:itemId" element={<MiniLessonPage />} />
           <Route path="/review/session" element={<ReviewPage />} />
           <Route path="/practice" element={<PracticePage />} />
+          {GrammarPreview ? <Route path="/grammar-preview" element={<GrammarPreview />} /> : null}
           <Route path="/writing" element={<WritingPage />} />
           <Route path="/flashcards" element={<FlashcardsPage />} />
           <Route path="/kana/placement" element={<Placement />} />

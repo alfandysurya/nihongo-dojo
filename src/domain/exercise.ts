@@ -1,6 +1,7 @@
 // Exercises produced by the session builder and rendered by the lesson player.
 // Each type maps to one component in features/lesson/exercises (exerciseRegistry), so grammar types plug in later.
 import type { Furi } from '../content/types';
+import type { GrammarPattern, GrammarSentence } from './grammar';
 import type { Facet } from './model';
 
 export interface Prompt {
@@ -34,6 +35,12 @@ export type Exercise =
   | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
   /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning. */
   | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode })
+  /** Grammar study card: how to build the pattern, a tip and examples. */
+  | (Base & { type: 'grammar-intro'; pattern: GrammarPattern })
+  /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result. */
+  | (Base & { type: 'grammar-fill'; sentence: GrammarSentence; blank: number; options: { ja: string; r: string }[]; answer: number; why: string })
+  /** Put the words in order. tiles = chunk indexes in the order shown. */
+  | (Base & { type: 'grammar-order'; sentence: GrammarSentence; tiles: number[]; why?: string })
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
 
@@ -48,6 +55,8 @@ export interface ExerciseResult {
   soft?: 'soft-other' | 'soft-near'; // soft: no penalty, one retry
   given: string;
   expected: string;
+  /** Romaji of `expected`, for answers the player cannot convert itself (は = wa). */
+  expectedRomaji?: string;
 }
 
 /** Shown with the result of a choice question so you learn the answer: written form, hiragana reading, meaning. */
