@@ -5,7 +5,7 @@ import type { LessonRow } from '../../domain/model';
 import { lessonStates, nextLesson } from './unlock';
 
 const track = (id: Track['id'], n: number) => ({ id, lessons: Array.from({ length: n }, (_, i) => ({ id: `lesson:${id}:200${i + 1}` })) }) as unknown as Track;
-const content = { kana: track('kana', 2), n5: track('n5', 4), n4: track('n4', 2) } as unknown as ContentIndex;
+const content = { kana: track('kana', 2), n5: track('n5', 4), n4: track('n4', 2), grammar: track('grammar', 2) } as unknown as ContentIndex;
 const rows = (r: Record<string, number>) => new Map(Object.entries(r).map(([lessonId, completedAt]) => [lessonId, { lessonId, completedAt } as LessonRow]));
 
 describe('path with finished lessons scattered over it', () => {

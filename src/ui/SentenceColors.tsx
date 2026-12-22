@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ExampleSentence } from '../content/load';
 
 /** Soft text colours that read in light and dark mode. The kanji you're studying keeps its own blue box. */
-const PALETTE = ['#e8800c', '#9b5de5', '#2f9e44', '#e0457b', '#0c8599'];
+export const PALETTE = ['#e8800c', '#9b5de5', '#2f9e44', '#e0457b', '#0c8599'];
 const MAIN = 'rounded bg-blue/20 px-0.5 font-extrabold text-blue-dark';
 
 export type Span = [start: number, end: number, color: string | 'main'];

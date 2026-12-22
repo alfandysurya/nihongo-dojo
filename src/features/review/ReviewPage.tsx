@@ -81,7 +81,6 @@ export default function ReviewPage() {
         return;
       }
       if (picked) {
-        practised.current.set(ex.itemId, (practised.current.get(ex.itemId) ?? true) && r.correct);
         logPracticeAnswer(ex, r, ms);
         return;
       }
@@ -90,6 +89,9 @@ export default function ReviewPage() {
     },
     [round, picked, examItems, cardMap],
   );
+  const onFirstTry = useCallback((ex: Exercise, correct: boolean) => {
+    practised.current.set(ex.itemId, (practised.current.get(ex.itemId) ?? true) && correct);
+  }, []);
   const onPracticeFinish = useCallback(() => {
     const now = Date.now();
     for (const [itemId, allRight] of practised.current) if (allRight) markGotIt(itemId, now);
@@ -152,6 +154,7 @@ export default function ReviewPage() {
         exercises={round.exercises}
         env={env}
         onAnswer={onAnswer}
+        onFirstTry={onFirstTry}
         rateAfterAnswer={rateAfterAnswer}
         onFinish={onPracticeFinish}
         onQuit={() => { practised.current.clear(); navigate('/'); }}

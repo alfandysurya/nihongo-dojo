@@ -59,7 +59,7 @@ export default function PracticePage() {
 
   const decks = useMemo(() => {
     if (!env || !cards || !answers) return null;
-    const items = (ids: Iterable<string>) => [...new Set(ids)].map((id) => env.getItem(id)).filter((i): i is Item => !!i && i.kind !== 'kana');
+    const items = (ids: Iterable<string>) => [...new Set(ids)].map((id) => env.getItem(id)).filter((i): i is Item => !!i && i.kind !== 'kana' && i.kind !== 'grammar');
     const learned = items(cards.filter((c) => !c.orphaned).map((c) => c.itemId));
     const { n5, n4 } = env.content;
     return {

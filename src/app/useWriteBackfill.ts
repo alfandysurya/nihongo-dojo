@@ -23,7 +23,7 @@ export function useWriteBackfill(): void {
       const [kana, kanji] = await Promise.all([loadKanaStrokes(), loadKanjiStudy()]);
       const canWrite = (id: string) => {
         const it = content.item(id);
-        if (!it || !hasWriteFacet(it) || it.kind === 'word') return false;
+        if (!it || !hasWriteFacet(it) || (it.kind !== 'kana' && it.kind !== 'kanji')) return false;
         const strokes = it.kind === 'kana' ? kana[it.data.char] : kanji[it.data.char]?.strokes;
         return !!strokes?.length;
       };

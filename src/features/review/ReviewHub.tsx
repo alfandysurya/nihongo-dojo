@@ -21,6 +21,7 @@ const KINDS: { prefix: string; label: string; emoji: string }[] = [
   { prefix: 'kana:', label: 'Kana', emoji: 'あ' },
   { prefix: 'kanji:', label: 'Kanji', emoji: '日' },
   { prefix: 'word:', label: 'Words', emoji: '📖' },
+  { prefix: 'grammar:', label: 'Grammar', emoji: '💬' },
   { prefix: 'bank:', label: 'My bank', emoji: '🏦' },
 ];
 

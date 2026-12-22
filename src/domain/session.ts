@@ -2,6 +2,7 @@
 import { isKatakana, toHiragana } from 'wanakana';
 import type { Lesson } from '../content/types';
 import type { AnswerNote, Exercise, Prompt, WriteMode } from './exercise';
+import { GrammarBuilder, isGrammar } from './grammarSession';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
 import type { Card, Facet, Item, Stage } from './model';
 import type { Rng } from './rng';
@@ -9,10 +10,12 @@ import { shuffle } from './rng';
 import { cardId } from './srs';
 import { asSaid, romaji } from './romaji';
 
-/** Facets an item has: kana -> recognize; kanji -> meaning, reading; word -> meaning (+ reading unless kanaOnly or affix). */
+/** Facets an item has: kana -> recognize; kanji -> meaning, reading; word -> meaning (+ reading unless kanaOnly or affix);
+ *  grammar -> meaning (its one card, whatever the question). */
 export function facetsFor(item: Item): Facet[] {
   if (item.kind === 'kana') return ['recognize'];
   if (item.kind === 'kanji') return ['meaning', 'reading'];
+  if (item.kind === 'grammar') return ['meaning'];
   return item.data.kanaOnly || item.data.affix ? ['meaning'] : ['meaning', 'reading'];
 }
 
@@ -46,11 +49,13 @@ export const LEVEL_TEST_PASS = 0.8;
 type Lang = 'ja' | 'en' | 'romaji';
 
 function written(item: Item): string {
+  if (item.kind === 'grammar') return item.data.meaning;
   return item.kind === 'word' ? item.data.written : item.data.char;
 }
 function primaryMeaning(item: Item): string {
   if (item.kind === 'kana') return item.data.romaji;
   if (item.kind === 'kanji') return item.data.primaryMeaning || item.data.meanings[0] || '';
+  if (item.kind === 'grammar') return item.data.meaning;
   return item.data.meanings[0] || splitGloss(item.data.meaning)[0] || item.data.meaning;
 }
 /** Every accepted English meaning of an item. */
@@ -60,6 +65,7 @@ function meaningList(item: Item): string[] {
     const all = [item.data.primaryMeaning, ...item.data.meanings].flatMap((m) => [m, ...splitGloss(m)]);
     return [...new Set(all.filter(Boolean))];
   }
+  if (item.kind === 'grammar') return [item.data.meaning];
   const all = item.data.meanings.length ? item.data.meanings : splitGloss(item.data.meaning);
   return all.filter(Boolean);
 }
@@ -274,7 +280,7 @@ class Builder {
   }
   /** Can this item be written? Single kana characters and kanji, when stroke data is available. */
   canWrite(item: Item): boolean {
-    if (item.kind === 'word') return false;
+    if (item.kind !== 'kana' && item.kind !== 'kanji') return false;
     if (item.kind === 'kana' && [...item.data.char].length !== 1) return false;
     return !!this.ctx.strokes?.(item)?.length;
   }
@@ -363,6 +369,7 @@ export function buildLesson(lesson: Lesson, ctx: SessionContext, rng: Rng): Exer
   const ids = [...new Set([...lesson.newItemIds, ...lesson.itemIds])];
   const items = shuffle(ids.map((id) => ctx.getItem(id)).filter((i): i is Item => !!i), rng);
   if (items.length === 0) return out;
+  if (lesson.kind === 'grammar') return new GrammarBuilder((i) => ctx.pool(i), rng).lesson(ids.map((id) => ctx.getItem(id)).filter((i) => !!i).filter(isGrammar));
 
   // match groups (one kind each, up to 5 items)
   const matches: Exercise[] = [];
@@ -414,6 +421,7 @@ export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): 
 function buildPlainReview(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const item = ctx.getItem(card.itemId);
   if (!item || !facetsFor(item).includes(card.facet)) return null;
+  if (isGrammar(item)) return new GrammarBuilder((i) => ctx.pool(i), rng).review(item, card.stage);
   const b = new Builder(ctx, rng);
   const flip = rng() < 0.5;
   if (item.kind === 'kana') {
@@ -480,7 +488,7 @@ export function buildLevelTest(items: Item[], ctx: SessionContext, rng: Rng): Ex
 export function buildTypingChallenge(items: Item[], ctx: SessionContext, rng: Rng, count = 15, mode: 'mixed' | 'reading' | 'meaning' = 'mixed'): Exercise[] {
   const b = new Builder(ctx, rng);
   const out: Exercise[] = [];
-  for (const item of shuffle(items, rng)) {
+  for (const item of shuffle(items.filter((i) => !isGrammar(i)), rng)) {
     if (out.length >= count) break;
     const variants: (() => Exercise | null)[] =
       item.kind === 'kana'
@@ -511,8 +519,10 @@ export function buildWritingChallenge(items: Item[], ctx: SessionContext, rng: R
 /** Harder practice for weak items: each item asked up to 3 ways, typing-heavy, in rounds (all items once, then again).
  *  Round 1: meaning -> written choice. Round 2: type the reading. Round 3: write it (kana, kanji). Round 4: type the meaning. A match round sits
  *  between rounds 1 and 2. Kana: romaji -> kana choice, then romaji typing. Never touches SRS. */
-export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
+export function buildWeakPractice(all: Item[], ctx: SessionContext, rng: Rng): Exercise[] {
   const b = new Builder(ctx, rng);
+  const grammar = new GrammarBuilder((i) => ctx.pool(i), rng).practice(all.filter(isGrammar));
+  const items = all.filter((i) => !isGrammar(i));
   // Recap first: each item's study card again (meaning, readings, words), with an "I got it" button.
   const out: Exercise[] = items.map((it) => ({ ...b.intro(it), gotIt: true }) as Exercise);
   const rounds: (((it: Item) => Exercise | null))[] = [
@@ -535,7 +545,7 @@ export function buildWeakPractice(items: Item[], ctx: SessionContext, rng: Rng):
       if (m) out.push(m);
     }
   });
-  return mixListening(out, b);
+  return [...mixListening(out, b), ...grammar];
 }
 
 // ---------------------------------------------------------------- harder kanji questions (weak-item practice)

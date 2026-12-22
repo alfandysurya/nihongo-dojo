@@ -1,6 +1,6 @@
 // Content loading: fetches /content/*.json once, caches in memory, merges overrides and bank items.
 import { useSyncExternalStore } from 'react';
-import type { KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit } from './types';
+import type { GrammarContent, GrammarPattern, KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit } from './types';
 import type { Item } from '../domain/model';
 
 export { shardBucket, kanjiShardUrl, wordShardUrl } from './shard';
@@ -64,10 +64,11 @@ export function loadKana(): Promise<KanaContent> {
 export function loadLevel(level: Level): Promise<LevelContent> {
   return getJson<LevelContent>(level);
 }
-/** Loads kana, n5, n4 (all small). */
-export async function loadAll(): Promise<{ kana: KanaContent; n5: LevelContent; n4: LevelContent }> {
-  const [kana, n5, n4] = await Promise.all([loadKana(), loadLevel('n5'), loadLevel('n4')]);
-  return { kana, n5, n4 };
+interface AllContent { kana: KanaContent; n5: LevelContent; n4: LevelContent; grammar: GrammarContent }
+/** Loads kana, n5, n4 and grammar (all small). */
+export async function loadAll(): Promise<AllContent> {
+  const [kana, n5, n4, grammar] = await Promise.all([loadKana(), loadLevel('n5'), loadLevel('n4'), getJson<GrammarContent>('grammar')]);
+  return { kana, n5, n4, grammar };
 }
 
 /** Synchronous index over loaded content (after loadAll resolved). */
@@ -75,27 +76,30 @@ export interface ContentIndex {
   kana: KanaContent;
   n5: LevelContent;
   n4: LevelContent;
+  grammar: GrammarContent;
   kanaById: Map<string, Kana>;
   kanjiById: Map<string, Kanji>; // kanji:<char>
   kanjiByChar: Map<string, Kanji>;
   wordById: Map<string, Word>;
+  grammarById: Map<string, GrammarPattern>;
   lessonById: Map<string, Lesson>;
   skillById: Map<string, Skill>;
   unitById: Map<string, Unit>;
-  /** Built-in item (kana, kanji, word) as an Item. Bank items are resolved in data/ (they live in IndexedDB). */
+  /** Built-in item (kana, kanji, word, grammar pattern) as an Item. Bank items are resolved in data/ (they live in IndexedDB). */
   item(id: string): Item | undefined;
 }
 
-export function buildIndex(c: { kana: KanaContent; n5: LevelContent; n4: LevelContent }): ContentIndex {
+export function buildIndex(c: AllContent): ContentIndex {
   const kanaById = new Map<string, Kana>();
   const kanjiById = new Map<string, Kanji>();
   const kanjiByChar = new Map<string, Kanji>();
   const wordById = new Map<string, Word>();
+  const grammarById = new Map(c.grammar.patterns.map((p) => [p.id, p]));
   const lessonById = new Map<string, Lesson>();
   const skillById = new Map<string, Skill>();
   const unitById = new Map<string, Unit>();
   for (const k of c.kana.kana) kanaById.set(k.id, k);
-  for (const t of [c.kana, c.n5, c.n4]) {
+  for (const t of [c.kana, c.n5, c.n4, c.grammar]) {
     for (const l of t.lessons) lessonById.set(l.id, l);
     for (const s of t.skills) skillById.set(s.id, s);
     for (const u of t.units) unitById.set(u.id, u);
@@ -113,6 +117,7 @@ export function buildIndex(c: { kana: KanaContent; n5: LevelContent; n4: LevelCo
     kanjiById,
     kanjiByChar,
     wordById,
+    grammarById,
     lessonById,
     skillById,
     unitById,
@@ -123,6 +128,8 @@ export function buildIndex(c: { kana: KanaContent; n5: LevelContent; n4: LevelCo
       if (kanji) return { kind: 'kanji', id, data: kanji };
       const word = wordById.get(id);
       if (word) return { kind: 'word', id, data: word };
+      const grammar = grammarById.get(id);
+      if (grammar) return { kind: 'grammar', id, data: grammar };
       return undefined;
     },
   };

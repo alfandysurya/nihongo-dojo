@@ -26,6 +26,8 @@ export function computeCoverage(c: ContentIndex, best: Map<string, number>): Cov
     row('n5w', 'N5 words', jlpt(c.n5.words)),
     row('n4k', 'N4 kanji', c.n4.kanji.map((k) => k.id)),
     row('n4w', 'N4 words', jlpt(c.n4.words)),
+    row('n5g', 'N5 grammar', c.grammar.patterns.filter((p) => p.level === 'n5').map((p) => p.id)),
+    row('n4g', 'N4 grammar', c.grammar.patterns.filter((p) => p.level === 'n4').map((p) => p.id)),
   ];
 }
 
@@ -49,7 +51,7 @@ export function accuracyByFacet(answers: AnswerRow[], now: number, days: number)
   const since = now - days * DAY_MS;
   const out = { meaning: { right: 0, total: 0 }, reading: { right: 0, total: 0 } };
   for (const a of answers) {
-    if (a.at < since) continue;
+    if (a.at < since || a.cardId.startsWith('grammar:')) continue; // grammar's card is filed under 'meaning'
     const facet = a.cardId.split('#')[1];
     if (facet !== 'meaning' && facet !== 'reading') continue;
     out[facet].total++;
@@ -111,7 +113,7 @@ export function daysBetween(from: string, to: string): number {
 }
 
 export interface Pace { daysLeft: number; remaining: number; perDayNeeded: number; perDayNow: number; onPace: boolean }
-/** Remaining = unlearned items across N5 and N4; pace now = new items per day over the last 14 days. */
+/** Remaining = unlearned kanji, words and grammar across N5 and N4; pace now = new items per day over the last 14 days. */
 export function examPace(examDate: string, today: string, remaining: number, activity: ActivityRow[]): Pace {
   const daysLeft = daysBetween(today, examDate);
   const since = addDays(today, -13);

@@ -4,6 +4,7 @@ import { ListenChoiceExercise, ListenTypeExercise } from './exercises/ListenExer
 import { MatchExercise } from './exercises/MatchExercise';
 import { MeaningExercise, ReadingExercise, RomajiExercise } from './exercises/TextExercises';
 import { WriteExercise } from './exercises/WriteExercise';
+import { GrammarFill, GrammarIntro, GrammarMeaning, GrammarOrder } from './exercises/GrammarExercises';
 import type { ExerciseRegistry } from './exercises/types';
 
 /** Exercise type -> component. Grammar types plug in by adding an entry (and an Exercise union member). */
@@ -17,4 +18,8 @@ export const exerciseRegistry: ExerciseRegistry = {
   'listen-type': ListenTypeExercise,
   match: MatchExercise,
   write: WriteExercise,
+  'grammar-intro': GrammarIntro,
+  'grammar-fill': GrammarFill,
+  'grammar-order': GrammarOrder,
+  'grammar-meaning': GrammarMeaning,
 };

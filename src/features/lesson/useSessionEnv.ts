@@ -50,6 +50,7 @@ export function useSessionEnv(): SessionEnv | null {
       for (const k of lv.kanji) add(content.item(k.id));
       for (const w of lv.words) add(content.item(w.id));
     }
+    for (const p of content.grammar.patterns) add(content.item(p.id));
     const ctx: SessionContext = {
       getItem: resolve,
       // Read at build time: voices can load a moment after the page opens.

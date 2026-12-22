@@ -19,10 +19,10 @@ export async function bootstrap(): Promise<void> {
   }
   try {
     const all = await loadAll();
-    const version = [all.kana.contentVersion, all.n5.contentVersion, all.n4.contentVersion].join('/');
+    const version = [all.kana.contentVersion, all.n5.contentVersion, all.n4.contentVersion, all.grammar.contentVersion].join('/');
     if (localStorage.getItem(KEY) === version) return;
     const idx = buildIndex(all);
-    const ids = new Set<string>([...idx.kanaById.keys(), ...idx.kanjiById.keys(), ...idx.wordById.keys()]);
+    const ids = new Set<string>([...idx.kanaById.keys(), ...idx.kanjiById.keys(), ...idx.wordById.keys(), ...idx.grammarById.keys()]);
     await reconcileContent(ids, Date.now());
     localStorage.setItem(KEY, version);
   } catch (e) {

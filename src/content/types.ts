@@ -83,7 +83,7 @@ export interface Unit {
 }
 
 export interface Track {
-  id: 'kana' | Level;
+  id: 'kana' | 'grammar' | Level;
   contentVersion: string;
   units: Unit[];
   skills: Skill[];
@@ -100,6 +100,42 @@ export interface LevelContent extends Track {
   id: Level;
   kanji: Kanji[];
   words: Word[];
+}
+
+/** One word (or fixed ending) of a grammar sentence. */
+export interface GrammarChunk {
+  f: Furi[];
+  r: string; // romaji as spoken: the particle は is "wa"
+  en?: string; // the words of the English sentence it stands for
+  main?: true; // part of the pattern being taught: boxed in blue
+  wrong?: { f: Furi[]; r: string }[]; // it can be the blank of a fill-in question, with these wrong options
+}
+
+export interface GrammarSentence {
+  en: string;
+  c: GrammarChunk[];
+  asks?: true; // a question asked by tone alone (no か): it ends in ？, not 。
+  order?: true; // can be asked as "put the words in order"
+  groups?: number[]; // sizes of the parts that may trade places (the last stays last); absent = one fixed order
+}
+
+/** One piece of "how to build it": a slot to fill ("noun"), fixed Japanese, or a line break between two ways. */
+export type GrammarPart = { slot: string } | { f: Furi[]; r: string } | 'or';
+
+export interface GrammarPattern {
+  id: string; // grammar:n5:wa-desu
+  level: Level;
+  meaning: string;
+  parts: GrammarPart[];
+  tip: string; // the first sentence stands alone: it is shown with the answer
+  forms?: { from: { f: Furi[]; r: string }; to: { f: Furi[]; r: string } }[];
+  s: GrammarSentence[];
+}
+
+/** Grammar, in Minna no Nihongo order: units = the two books, skills = the book's lessons. */
+export interface GrammarContent extends Track {
+  id: 'grammar';
+  patterns: GrammarPattern[];
 }
 
 export interface Manifest {
