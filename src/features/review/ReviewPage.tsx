@@ -10,6 +10,7 @@ import { checkAchievements, logPracticeAnswer, recordReview } from '../../data/r
 import { markGotIt } from '../../app/gotIt';
 import { useBank, useCardMap, useDueCards } from '../../data/queries';
 import { Button } from '../../ui/Button';
+import { goBack } from '../../ui/goBack';
 import { SessionPlayer } from '../lesson/SessionPlayer';
 import { LoadingScreen, StudyScreen } from '../lesson/StudyScreen';
 import { useNextStep } from '../../app/useNextStep';
@@ -23,6 +24,8 @@ export default function ReviewPage() {
   const tag = params.get('tag')?.toLowerCase().trim() || null;
   // ?cards=a,b,c: practise these cards now (e.g. weakest items), due or not. Practice doesn't move the schedule.
   const picked = useMemo(() => params.get('cards')?.split(',').filter(Boolean) ?? null, [params]);
+  // ?item=a&item=b: practise these words or kanji (missed in a practice exam), studied before or not.
+  const examItems = useMemo(() => (params.has('item') ? params.getAll('item') : null), [params]);
   const cardMap = useCardMap();
   const env = useSessionEnv();
   const nextStep = useNextStep();
@@ -41,10 +44,16 @@ export default function ReviewPage() {
   const ready = !!env && !!filtered && (!tag || !!bank);
 
   useEffect(() => {
-    if (!ready || round || !filtered || filtered.length === 0) return;
+    if (!ready || round || !filtered || (filtered.length === 0 && !examItems)) return;
     const rng = makeRng(Date.now());
     const cards = new Map<string, Card>();
     const exercises: Exercise[] = [];
+    if (examItems) {
+      const items = examItems.map((id) => env.ctx.getItem(id)).filter((i): i is NonNullable<typeof i> => !!i);
+      const ex = buildWeakPractice(items, env.ctx, rng);
+      if (ex.length) setRound({ exercises: ex, cards });
+      return;
+    }
     if (picked) {
       const items = [...new Set(filtered.map((c) => c.itemId))].map((id) => env.ctx.getItem(id)).filter((i): i is NonNullable<typeof i> => !!i);
       const ex = buildWeakPractice(items, env.ctx, rng);
@@ -59,13 +68,18 @@ export default function ReviewPage() {
       }
     }
     if (exercises.length) setRound({ exercises, cards });
-  }, [ready, round, filtered, now, env]);
+  }, [ready, round, filtered, now, env, examItems, picked]);
 
   // Weak-item practice: first-try result per item this round. Items you got right every time leave "Weakest items"
   // when the round finishes, as if you rated them Okay.
   const practised = useRef(new Map<string, boolean>());
   const onAnswer = useCallback(
     (ex: Exercise, r: ExerciseResult, ms: number) => {
+      if (examItems) {
+        // Words you have not started have no card, so there is nothing to log for them.
+        if (ex.cardId && cardMap?.has(ex.cardId)) logPracticeAnswer(ex, r, ms);
+        return;
+      }
       if (picked) {
         logPracticeAnswer(ex, r, ms);
         return;
@@ -73,7 +87,7 @@ export default function ReviewPage() {
       const card = ex.cardId ? round?.cards.get(ex.cardId) : undefined;
       if (card) void recordReview(card, { cardId: card.id, correct: r.correct, given: r.given, expected: r.expected, ms }, Date.now());
     },
-    [round, picked],
+    [round, picked, examItems, cardMap],
   );
   const onFirstTry = useCallback((ex: Exercise, correct: boolean) => {
     practised.current.set(ex.itemId, (practised.current.get(ex.itemId) ?? true) && correct);
@@ -97,7 +111,7 @@ export default function ReviewPage() {
   if (!ready) return <LoadingScreen />;
   const remaining = filtered.length;
 
-  if (!round && picked) {
+  if (!round && (picked || examItems)) {
     return (
       <StudyScreen emoji="🤔" title="Nothing to practise" actions={<Button block onClick={() => navigate('/')}>Back home</Button>}>
         These items aren't in your study list anymore.
@@ -110,6 +124,26 @@ export default function ReviewPage() {
       <StudyScreen emoji="✅" title="All caught up" actions={<>{nextLessonStep ? <Button block onClick={() => navigate(nextLessonStep.to)}>{nextLessonStep.label}</Button> : null}<Button block variant={nextLessonStep ? 'outline' : 'primary'} onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
         {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
+    );
+  }
+
+  if (examItems) {
+    return (
+      <SessionPlayer
+        key={roundNo}
+        exercises={round.exercises}
+        env={env}
+        onAnswer={onAnswer}
+        onFinish={() => ({ title: 'Practice complete!' })}
+        onQuit={() => goBack(navigate, '/learn')}
+        headerRight="Exam mistakes"
+        quitNote="Your exam result is saved either way."
+        retypeWrong
+        summaryNote="Practice doesn't change your review schedule."
+        continueLabel="Done"
+        onContinue={() => goBack(navigate, '/learn')}
+        hideBackToLearn
+      />
     );
   }
 
