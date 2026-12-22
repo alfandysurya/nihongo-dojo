@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { examLast, examRomajiPref, examRuns, setRun, type ExamRun } from '../../app/examPref';
 import { saveExamPart } from '../../data/repo';
-import { clock, examPartKey, parseStem, scorePart, stemRomaji, TYPE_INFO, type ExamPartId, type ExamQuestion, type PartInfo } from '../../domain/exam';
-import { romaji } from '../../domain/romaji';
+import { clock, examPartKey, scorePart, stemRomaji, TYPE_INFO, type ExamPartId, type ExamQuestion, type PartInfo } from '../../domain/exam';
 import { Button } from '../../ui/Button';
 import { ChoiceTile } from '../../ui/ChoiceTile';
 import { goBack } from '../../ui/goBack';
@@ -11,6 +10,7 @@ import { Modal } from '../../ui/Modal';
 import { ProgressBar } from '../../ui/Progress';
 import { BackButton, StudyScreen } from '../lesson/StudyScreen';
 import { ExamResult } from './ExamResult';
+import { PassageText, StemText } from './ExamText';
 import { examQuestions, partInfo } from './exams';
 
 export default function ExamPartPage() {
@@ -125,15 +125,19 @@ function ExamPlayer({ runKey, info, questions, onFinish, onQuit }: { runKey: str
           ) : (
             <div className="flex min-h-full flex-col gap-4">
               <h1 className="text-lg font-extrabold">{TYPE_INFO[q.type].ask}</h1>
-              <div className="rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center">
-                <p className="text-2xl font-bold leading-loose"><StemText q={q} /></p>
-                {withRomaji ? <p className="text-sm font-semibold text-muted">{stemRomaji(q)}</p> : null}
-              </div>
+              {q.type === 'text' ? null : (
+                <div className={q.passage ? '' : 'rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 text-center'}>
+                  <p className={q.passage ? 'text-lg font-bold' : 'text-2xl font-bold leading-loose'}><StemText q={q} /></p>
+                  {withRomaji ? <p className="text-sm font-semibold text-muted">{stemRomaji(q)}</p> : null}
+                </div>
+              )}
+              {/* The question comes first, so it is in view before a long text. */}
+              {q.passage ? <PassageText passage={q.passage} gap={q.gap} withRomaji={withRomaji} /> : null}
               <div className="mt-auto grid gap-3 md:grid-cols-2" role="group" aria-label="Answers">
                 {q.options.map((o, i) => (
                   <ChoiceTile key={i} index={i + 1} state={pick === i ? 'selected' : 'idle'} onClick={() => choose(i)}>
-                    <span lang="ja" className={q.optionsR ? 'block text-lg leading-snug' : 'text-2xl'}>{o}</span>
-                    {withRomaji && q.type !== 'spelling' ? <span className="block text-sm font-semibold text-muted">{q.optionsR?.[i] ?? romaji(o)}</span> : null}
+                    <span lang="ja" className={o.length > 9 ? 'block break-keep text-lg leading-snug' : 'text-2xl'}>{o}</span>
+                    {withRomaji && q.type !== 'spelling' ? <span className="block text-sm font-semibold text-muted">{q.optionsR[i]}</span> : null}
                   </ChoiceTile>
                 ))}
               </div>
@@ -168,19 +172,5 @@ function ExamPlayer({ runKey, info, questions, onFinish, onQuit }: { runKey: str
         Like the real test, this part cannot be paused.
       </Modal>
     </div>
-  );
-}
-
-/** The sentence with its underlined word or gap. `answered` shows the word in kanji with its reading, and fills the gap. */
-export function StemText({ q, answered = false }: { q: ExamQuestion; answered?: boolean }) {
-  const { before, target, after } = parseStem(q.ja);
-  const mark = 'underline decoration-blue decoration-[3px] underline-offset-8';
-  return (
-    <span lang="ja" className="break-keep">
-      {before}
-      {target === 'gap' ? (answered ? <span className={mark}>{q.options[q.answer]}</span> : <span aria-label="gap" className="mx-1 inline-block w-16 border-b-[3px] border-blue align-baseline" />)
-        : target ? <span className={mark}>{answered ? `${target.written}（${target.reading}）` : q.type === 'kanji' ? target.written : target.reading}</span> : null}
-      {after}
-    </span>
   );
 }
