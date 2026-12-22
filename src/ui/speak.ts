@@ -75,6 +75,7 @@ export function spokenReading(item: Item | undefined): string {
   if (!item) return '';
   if (item.kind === 'word') return item.data.reading;
   if (item.kind === 'kana') return item.data.char;
+  if (item.kind === 'grammar') return '';
   const r = item.data.quizReadings[0] ?? item.data.kun[0] ?? item.data.on[0] ?? '';
   return r.replace(/[.-]/g, '');
 }

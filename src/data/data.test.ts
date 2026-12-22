@@ -6,12 +6,15 @@ const word = (n: number) => ({
   kanaOnly: false, affix: '' as const, kanjiIds: [], furigana: [], theme: '',
 });
 const kanji = { id: 'kanji:水', char: '水', level: 'n5' as const, meanings: ['water'], primaryMeaning: 'water', on: [], kun: [], quizReadings: ['みず'], strokes: 4, freq: null, wordIds: [] };
-const track = (id: 'kana' | 'n5' | 'n4', lessons: unknown[] = [], extra: object = {}) => ({ id, contentVersion: '1', units: [], skills: [], lessons, ...extra });
+const track = (id: 'kana' | 'n5' | 'n4' | 'grammar', lessons: unknown[] = [], extra: object = {}) => ({ id, contentVersion: '1', units: [], skills: [], lessons, ...extra });
 const lessonA = { id: 'lesson:n5:0001', kind: 'vocab', title: 'A', skillId: 's', newItemIds: ['word:1', 'kanji:水'], itemIds: [] };
+const pattern = { id: 'grammar:n5:wa-desu', level: 'n5' as const, meaning: 'X is Y', parts: [], tip: 'Tip.', s: [] };
+const lessonG = { id: 'lesson:grammar:01-1', kind: 'grammar', title: 'G', skillId: 'g', newItemIds: [pattern.id], itemIds: [pattern.id] };
 const content = {
   kana: track('kana', [], { kana: [] }),
   n5: track('n5', [lessonA], { kanji: [kanji], words: [word(1), word(2)] }),
   n4: track('n4', [], { kanji: [], words: [] }),
+  grammar: track('grammar', [lessonG], { patterns: [pattern] }),
 };
 
 vi.mock('../content/load', () => ({
@@ -21,6 +24,7 @@ vi.mock('../content/load', () => ({
     wordById: new Map(c.n5.words.map((w: any) => [w.id, w])),
     item(id: string): Item | undefined {
       if (id === 'kanji:水') return { kind: 'kanji', id, data: kanji };
+      if (id === pattern.id) return { kind: 'grammar', id, data: pattern };
       const w = c.n5.words.find((x: any) => x.id === id);
       return w ? { kind: 'word', id, data: w } : undefined;
     },
@@ -29,7 +33,7 @@ vi.mock('../content/load', () => ({
 }));
 
 import { db, SYNCED_TABLES } from './db';
-import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards } from './repo';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards, reconcileContent, saveExamPart } from './repo';
 import { studyDate } from '../domain/time';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
@@ -89,6 +93,29 @@ describe('write cards', () => {
     expect(c).toMatchObject({ stage: 0, lastSeenAt: null });
     expect(await backfillWriteCards((id) => id.startsWith('kanji:'), NOW + 5000)).toBe(0);
     expect(await db.cards.get('kanji:水#write')).toEqual(c);
+  });
+});
+
+describe('grammar cards', () => {
+  const ids = () => new Set(['word:1', 'word:2', 'kanji:水', pattern.id]);
+  it('a grammar lesson adds one card and leaves every other card and lesson as it was', async () => {
+    await completeLesson(lessonA as never, result, NOW);
+    await db.cards.put({ ...(await db.cards.get('word:1#meaning'))!, stage: 3 });
+    const before = { cards: await db.cards.toArray(), lessons: await db.lessons.toArray() };
+    await completeLesson(lessonG as never, { ...result, answers: [{ cardId: `${pattern.id}#meaning`, correct: true, given: '', expected: '', ms: 1 }] }, NOW + 1000);
+    expect(await db.cards.get(`${pattern.id}#meaning`)).toMatchObject({ stage: 1, facet: 'meaning', orphaned: false });
+    expect((await db.cards.toArray()).filter((c) => c.itemId !== pattern.id)).toEqual(before.cards);
+    expect((await db.lessons.toArray()).filter((l) => l.lessonId !== lessonG.id)).toEqual(before.lessons);
+  });
+
+  it('a content update keeps grammar cards, and one an older app version set aside comes back at its stage', async () => {
+    await completeLesson(lessonG as never, { ...result, answers: [] }, NOW);
+    const card = await db.cards.get(`${pattern.id}#meaning`);
+    await reconcileContent(ids(), NOW + 1000);
+    expect(await db.cards.get(card!.id)).toEqual(card);
+    await reconcileContent(new Set(['word:1']), NOW + 2000); // an app version without grammar
+    await reconcileContent(ids(), NOW + 3000);
+    expect(await db.cards.get(card!.id)).toMatchObject({ stage: 1, orphaned: false });
   });
 });
 
@@ -226,5 +253,29 @@ describe('bank csv', () => {
     const text = await blob.text();
     expect(text).toContain('stage_meaning');
     expect(text).toContain('犬');
+  });
+});
+
+describe('practice exam part', () => {
+  it('keeps the best score, gives lesson XP and leaves cards and the answer log alone', async () => {
+    await wipe();
+    await ensureCards(['word:1'], 1, Date.now());
+    const before = await db.cards.toArray();
+    await saveExamPart('exam:n5:1:vocab', 14, 21, 20, Date.now());
+    await saveExamPart('exam:n5:1:vocab', 10, 21, 21, Date.now());
+    expect((await db.lessons.get('exam:n5:1:vocab'))!.accuracy).toBeCloseTo(14 / 21);
+    expect(await db.cards.toArray()).toEqual(before);
+    expect(await db.answers.count()).toBe(0);
+    const [day] = await db.activity.toArray();
+    expect(day).toMatchObject({ lessonXp: 20, answered: 41, correct: 24 });
+    expect(await db.outbox.get(['lessons', 'exam:n5:1:vocab'])).toBeTruthy();
+  });
+
+  it('does not count a perfect part as a perfect lesson', async () => {
+    await wipe();
+    const row = (lessonId: string) => ({ lessonId, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 });
+    await db.lessons.bulkPut(Array.from({ length: 9 }, (_, i) => row(`lesson:n5:${i}`)));
+    const r = await saveExamPart('exam:n5:1:vocab', 21, 21, 21, Date.now());
+    expect(r.newAchievements).not.toContain('perfect-10');
   });
 });

@@ -23,9 +23,9 @@ export function trackComplete(track: Track, done: Map<string, LessonRow>): boole
   return track.lessons.length > 0 && track.lessons.every((l) => done.has(l.id));
 }
 
-/** The next lesson to continue: in the track of the most recently completed lesson, else the first open one (kana, N5, N4). */
+/** The next lesson to continue: in the track of the most recently completed lesson, else the first open one (kana, N5, N4, grammar). */
 export function nextLesson(c: ContentIndex, done: Map<string, LessonRow>): Lesson | null {
-  const tracks: Track[] = [c.kana, c.n5, c.n4];
+  const tracks: Track[] = [c.kana, c.n5, c.n4, c.grammar];
   const firstOpen = (t: Track) => t.lessons.find((l) => !done.has(l.id)) ?? null;
   // By id prefix, so a lesson finished on the old path still says which level you were studying.
   let latest: { at: number; track: Track } | null = null;

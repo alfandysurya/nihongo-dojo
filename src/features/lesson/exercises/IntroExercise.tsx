@@ -207,7 +207,7 @@ export function IntroExercise({ exercise, env, onResult, onCanCheck, handle }: P
   const kanaStrokes = useKanaStrokes();
   const content = useContent();
   useEffect(() => { if (say) autoSpeak(say, 150); }, [say]);
-  if (!item) return <p className="p-4 text-muted">Item not found.</p>;
+  if (!item || item.kind === 'grammar') return <p className="p-4 text-muted">Item not found.</p>;
 
   let body;
   if (item.kind === 'kana') {

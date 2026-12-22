@@ -12,6 +12,13 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
+- Grammar: a new tab on Learn with 195 N5 and N4 patterns in 80 short lessons, in the order of the textbook Minna no Nihongo
+  (book I = N5, book II = N4). Each pattern has a card with how to build it and two example sentences, then questions: fill in the
+  blank, put the words in order, pick the meaning. Patterns come back in Review like words and kanji. The explanations and
+  sentences are our own. Home progress and the exam pace count grammar too.
+- N5 final review, in Learn under N5: two practice exams in the format of the real JLPT. The vocabulary part is ready (21
+  questions, 20 minutes each), with grammar and reading, and listening, to follow. Pick "Real exam" (no romaji) or "With romaji".
+  Right and wrong only show at the end, with your score by question type and a round on what you missed.
 - 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
 - A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
   Lesson names sit beside the circles.
@@ -19,6 +26,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - Example sentences glow word by word while they play, like karaoke, in the Japanese and the romaji.
 
 ### Fixed
+- Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.
+- Lessons and reviews: each question starts at its top, also when the one before it was scrolled down.
 - Example sentences no longer match a katakana word inside a longer one (カーペット for ペット).
 - Example sentences now always read the word the way it is taught (金 as きん, not お金 as おかね). A few words lose sentences that
   showed another reading.

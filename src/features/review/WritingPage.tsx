@@ -50,7 +50,7 @@ export default function WritingPage() {
 
   const decks = useMemo(() => {
     if (!env || !cards) return null;
-    const items = (ids: Iterable<string>) => [...new Set(ids)].map((id) => env.getItem(id)).filter((i): i is Item => !!i && i.kind !== 'word');
+    const items = (ids: Iterable<string>) => [...new Set(ids)].map((id) => env.getItem(id)).filter((i): i is Item => !!i && (i.kind === 'kana' || i.kind === 'kanji'));
     const learned = cards.filter((c) => !c.orphaned).map((c) => c.itemId);
     const { n5, n4 } = env.content;
     return {
