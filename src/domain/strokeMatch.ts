@@ -222,6 +222,22 @@ export function matchOrder(user: Pt[], expected: Pt[], fit: Fit, later: Pt[][] =
   return { verdict: mine.ok || judge(u, exp, fit, true).ok ? 'ok' : 'wrong' };
 }
 
+/** Judges a stroke when the accepted ones are redrawn in their ideal place, as in stroke-by-stroke writing. The user may go on from
+ *  their own drawing (the learned fit) or from what is on screen (the box itself), so either placement counts.
+ *  `guided`: the expected stroke is shown to trace, so tracing it is right even when a later stroke looks alike. */
+export function matchOnScreen(user: Pt[], expected: Pt[], fit: Fit, later: Pt[][] = [], guided = false): { verdict: StrokeVerdict; at?: number; fit: Fit } {
+  const own = matchOrder(user, expected, fit, later);
+  if (own.verdict === 'tap') return { ...own, fit };
+  if (own.verdict === 'ok') return { ...own, fit: acceptStroke(fit, user, expected) };
+  // Order stays strict: a clear later stroke is only let through when it traces the guide.
+  if (own.verdict === 'order' && !guided) return { ...own, fit };
+  // One point pair that maps onto itself: the box as it is, with the placement known.
+  const box: Fit = { s: 1, tx: 0, ty: 0, pairs: [[expected[0]!, expected[0]!]] };
+  // Accepted from the screen: the earlier strokes no longer say where the user draws, so the fit starts again from this one.
+  if (matchOrder(user, expected, box, guided ? [] : later).verdict === 'ok') return { verdict: 'ok', fit: acceptStroke(createFit(), user, expected) };
+  return { ...own, fit };
+}
+
 // ---------------------------------------------------------------- whole character ("check at the end")
 
 /** Shape slips (strokes that match none of the expected ones) allowed in a correct whole-character result. Order is never forgiven. */
