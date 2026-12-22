@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import type { Kana } from '../../content/types';
 import { loadKanaStrokes, useContent } from '../../content/load';
 import { useCardMap } from '../../data/queries';
 import { kanaMastery } from '../../domain/mastery';
 import { writingPref } from '../../app/writingPref';
 import { FacetProgress } from '../../ui/FacetProgress';
-import { goBack } from '../../ui/goBack';
+import { BackButton } from '../../ui/BackButton';
 import { StrokeOrder } from '../../ui/StrokeOrder';
 
 const chipLink = 'flex min-h-11 items-center rounded-xl border-2 border-b-4 border-border px-4 py-2 text-sm font-extrabold text-text hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue';
@@ -14,18 +14,13 @@ const chipLink = 'flex min-h-11 items-center rounded-xl border-2 border-b-4 bord
 /** Details for one kana: stroke order, look-alikes and tips. Its own page (not a popup) so it always fits a phone. */
 export default function KanaDetail() {
   const { char = '' } = useParams();
-  const navigate = useNavigate();
   const content = useContent();
   const cards = useCardMap();
   const writing = writingPref.use();
   const [strokes, setStrokes] = useState<Record<string, string[]> | null>(null);
   useEffect(() => { let on = true; loadKanaStrokes().then((d) => { if (on) setStrokes(d); }).catch(() => {}); return () => { on = false; }; }, []);
 
-  const back = (
-    <button type="button" onClick={() => goBack(navigate, '/kana')} className="flex min-h-11 w-fit items-center gap-1 rounded-xl border-2 border-b-4 border-border px-3 py-1 text-sm font-extrabold text-text hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-blue">
-      <span aria-hidden>‹</span> Back
-    </button>
-  );
+  const back = <BackButton fallback="/kana" />;
   if (!content || !cards) return <div className="mx-auto max-w-xl space-y-4 p-4">{back}<p className="font-bold text-muted">Loading…</p></div>;
   const sel = content.kana.kana.find((k) => k.char === char);
   if (!sel) return <div className="mx-auto max-w-xl space-y-4 p-4">{back}<p className="font-bold text-muted">Kana not found.</p></div>;

@@ -3,7 +3,7 @@ import { play } from '../../ui/sound';
 import { MuteButton } from '../../ui/MuteButton';
 import { autoSpeak, spokenReading, stopSpeaking } from '../../ui/speak';
 import { useNavigate } from 'react-router-dom';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import type { AnswerNote, Exercise, ExerciseResult } from '../../domain/exercise';
 import { romaji } from '../../domain/romaji';
 import { QuizModeContext } from '../../app/furiganaPref';
@@ -50,7 +50,10 @@ export interface SessionPlayerProps {
   summaryTitle?: string;
   /** Live note under the summary stats (review: "N more due"). */
   summaryNote?: ReactNode;
-  headerRight?: ReactNode;
+  /** A function gets the number of questions left, missed ones that come back included. */
+  headerRight?: ReactNode | ((left: number) => ReactNode);
+  /** Text of the quit dialog, when answers are saved as you go. */
+  quitNote?: string;
   /** Re-ask missed exercises once at the end (default true). */
   requeueMissed?: boolean;
   /** After a wrong typed answer, type the correct one before moving on (practice). */
@@ -73,7 +76,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, quitNote = 'Your progress in this session will be lost.', requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -96,6 +99,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   const answers = useRef<AnswerInput[]>([]);
   const softUsed = useRef(false);
   const startedAt = useRef(Date.now());
+  const mainRef = useRef<HTMLElement>(null);
   const phaseRef = useRef<Phase>('question');
   phaseRef.current = phase;
 
@@ -225,6 +229,12 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
     if (phase !== 'question' && phase !== 'retype') blurAnswer();
   }, [phase]);
 
+  // The result panel takes room from the options: bring your pick, then the right answer, back into view.
+  useLayoutEffect(() => {
+    if (phase !== 'feedback') return;
+    for (const state of ['wrong', 'correct']) mainRef.current?.querySelector(`[data-state="${state}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [phase]);
+
   // Timed mode: a countdown for each question (restarts after "So close"). Running out counts as a wrong answer.
   const timed = !!timeLimit && phase === 'question' && !!ex && ex.type !== 'intro' && ex.type !== 'match';
   useEffect(() => {
@@ -256,6 +266,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
   // The intro card carries its own rating dropdown in the kanji header; answered questions get the rating bar in the footer, above the result (in the flow, so it never covers the answer).
   const ratingItem = phase === 'feedback' && ex.type !== 'intro' ? rateAfterAnswer?.(ex) ?? null : null;
   const progress = index / queue.length;
+  const headerNode = typeof headerRight === 'function' ? headerRight(queue.length - index - (phase === 'feedback' || phase === 'retype' ? 1 : 0)) : headerRight;
   const expectedText = last?.expected ?? '';
   const note = ex.type === 'choice' || ex.type === 'listen-choice' || ex.type === 'listen-type' ? ex.note ?? itemNote(env.getItem(ex.itemId), expectedText) : null;
   const buttonLabel = phase === 'question' || phase === 'retype' ? (isIntro ? 'Continue' : 'Check') : phase === 'soft' ? 'Try again' : 'Continue';
@@ -269,7 +280,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         <div className="flex-1">
           <ProgressBar value={progress} label="Session progress" />
         </div>
-        {headerRight ? <div className="text-sm font-extrabold text-muted">{headerRight}</div> : null}
+        {headerNode ? <div className="text-sm font-extrabold text-muted">{headerNode}</div> : null}
         <MuteButton />
         {timeLimit ? (
           <div role="timer" aria-label={`${secsLeft} seconds left`} className={`grid h-10 min-w-12 place-items-center rounded-full border-2 px-2 text-sm font-extrabold tabular-nums ${timed && secsLeft <= 3 ? 'border-danger text-danger anim-pop' : 'border-border text-muted'}`}>
@@ -283,7 +294,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
         </div>
       ) : null}
 
-      <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6`}>
+      <main ref={mainRef} className={`min-h-0 flex-1 overflow-y-auto px-4 py-2 md:px-6 md:py-6`}>
         <div className="mx-auto h-full max-w-2xl">
           <div key={ex.key} className="anim-ex-in h-full">
           <QuizModeContext.Provider value={!isIntro}>
@@ -294,17 +305,17 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
       </main>
 
       {!isMatch ? (
-        <footer className="relative border-t-2 border-border bg-surface px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
-          <div className="mx-auto max-w-2xl space-y-3">
+        <footer className="relative border-t-2 border-border bg-surface px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pt-5">
+          <div className="mx-auto max-w-2xl space-y-2 md:space-y-3">
           {ratingItem ? (
             <RatingButtons key={ex.key} itemId={ratingItem} scope={ex.facet === 'write' ? 'write' : 'quiz'} facet={ex.facet ?? undefined} fresh />
           ) : null}
           {phase === 'feedback' && last ? (
             last.correct ? (
-              <div className="anim-pop"><Banner kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : null}</Banner></div>
+              <div className="anim-pop"><Banner compact kind="success" title={CHEERS[index % CHEERS.length]}>{note ? <NoteLine note={note} /> : null}</Banner></div>
             ) : (
-              <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
-                <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
+              <div className="anim-slide-up"><Banner compact kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
+                <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-base font-extrabold">{expectedText}</span>
                 {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
                 <AlsoAccepted ex={ex} shown={expectedText} />
                 {note ? <NoteLine note={note} shown={expectedText} /> : null}
@@ -312,11 +323,11 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
             )
           ) : null}
           {phase === 'retype' && last ? (
-            <div className="anim-slide-up"><Banner kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
-              <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-lg font-extrabold">{expectedText}</span>
+            <div className="anim-slide-up"><Banner compact kind="error" title={timedOut ? "Time's up! Correct answer:" : 'Correct answer:'}>
+              <span lang={hasJa(expectedText) ? 'ja' : undefined} className="text-base font-extrabold">{expectedText}</span>
               {readingFacet(ex) && hasKana(expectedText) ? <span className="ml-2 text-sm font-semibold">({romaji(expectedText)})</span> : null}
               <AlsoAccepted ex={ex} shown={expectedText} />
-              <span className="mt-1 block text-sm font-semibold">Type it once to remember it.</span>
+              <span className="block text-sm font-semibold">Type it once to remember it.</span>
             </Banner></div>
           ) : null}
           {phase === 'question' && softHint ? <div className="anim-slide-up"><Banner kind="hint" title="So close! Fix it and press Enter.">{SOFT_TEXT[softHint]}</Banner></div> : null}
@@ -342,7 +353,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFinish, onQuit, onCo
           </>
         }
       >
-        Your progress in this session will be lost.
+        {quitNote}
       </Modal>
     </div>
   );
@@ -371,7 +382,7 @@ function NoteLine({ note, shown }: { note: AnswerNote; shown?: string }) {
   if (en) extra.push(<span key="en">{en}</span>);
   if (!extra.length) return null; // nothing new to learn here
   const parts: ReactNode[] = note.ja !== shown ? [<span key="ja"><span lang="ja" className="font-extrabold">{note.ja}</span>{kanaOnly ? <> {roTag}</> : null}</span>, ...extra] : extra;
-  return <span className="mt-1 block text-base font-semibold text-text">{parts.flatMap((p, i) => (i ? [' · ', p] : [p]))}</span>;
+  return <span className={`${shown ? 'block' : ''} font-semibold text-text`}>{parts.flatMap((p, i) => (i ? [' · ', p] : [p]))}</span>;
 }
 
 /** The answer to show when time runs out. */
@@ -390,7 +401,7 @@ function AlsoAccepted({ ex, shown }: { ex: Exercise; shown: string }) {
   const rest = ex.accepted.filter((r) => r !== shown);
   if (!rest.length) return null;
   return (
-    <span className="mt-1 block text-sm font-semibold">
+    <span className="block text-sm font-semibold">
       Also right: {rest.map((r, i) => (
         <span key={r}>{i ? ', ' : ''}<span lang="ja">{r}</span> ({romaji(r)})</span>
       ))}

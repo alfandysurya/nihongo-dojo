@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 export function Toast({ children }: { children: ReactNode }) {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-4">
-      <div className="animate-[toast-in_0.2s_ease-out] rounded-full border-2 border-b-4 border-secondary-dark bg-secondary px-4 py-2 text-base font-extrabold text-white shadow-lg">{children}</div>
+      <div className="animate-[toast-in_0.2s_ease-out] rounded-full border-2 border-b-4 border-secondary-edge bg-secondary-fill px-4 py-2 text-base font-extrabold text-white shadow-lg">{children}</div>
     </div>
   );
 }

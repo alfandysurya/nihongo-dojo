@@ -49,8 +49,8 @@ function StrengthBars({ value }: { value: number }) {
 }
 
 const nodeStyle: Record<NodeState, string> = {
-  done: 'bg-primary border-primary-dark text-white',
-  current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
+  done: 'bg-primary-fill border-primary-edge text-white',
+  current: 'bg-primary-fill border-primary-edge text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
   locked: 'bg-border border-border text-muted',
 };
 
@@ -104,11 +104,54 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
     if (ks.length === 0) return { title: l.title };
     return { title: ks.map((k) => k.char).join(' '), sub: ks.map((k) => k.meaning).filter(Boolean).join(', ') };
   };
+  // Only the group you're working on is open; the rest fold to one line until tapped.
+  const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
+  const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const toggled = useRef(false);
+  // Folding swaps the button, so hand focus to its replacement without moving the page.
+  useEffect(() => {
+    if (!toggled.current) return;
+    toggled.current = false;
+    toggleRef.current?.focus({ preventScroll: true });
+  }, [open]);
+  const toggle = () => { toggled.current = true; setOpen((v) => !v); };
+  const chevron = <span aria-hidden className={`text-xl leading-none text-muted transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>›</span>;
+
+  if (!hasCurrent && !open) {
+    const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
+    const allDone = lessons.length > 0 && doneCount === lessons.length;
+    return (
+      <section className="mb-2" aria-label={skill.title}>
+        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false}
+          className="flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-1 text-left">
+          <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
+            {allDone ? <><span aria-hidden>✓</span><span className="sr-only">Completed</span></>
+              : doneCount === 0 ? <><span aria-hidden>🔒</span><span className="sr-only">Not started</span></>
+              : `${doneCount}/${lessons.length}`}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-extrabold">{skill.title}</span>
+            {skillKanji.some((k) => !skill.title.includes(k.char)) ? <span lang="ja" className="block truncate text-xs text-muted">{skillKanji.map((k) => k.char).join(' ')}</span> : null}
+          </span>
+          <span className="shrink-0 text-xs text-muted">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span>
+          {chevron}
+        </button>
+      </section>
+    );
+  }
   return (
     <section className="mb-6" aria-label={skill.title}>
       <div className="mb-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-base font-extrabold">{skill.title}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-base font-extrabold">
+            {hasCurrent ? skill.title : (
+              <button ref={toggleRef} type="button" onClick={toggle} aria-expanded className="flex min-h-11 items-center gap-2 text-left font-extrabold">
+                {skill.title}
+                {chevron}
+              </button>
+            )}
+          </h3>
           <StrengthBars value={strength} />
         </div>
         {skillKanji.length ? (
@@ -193,7 +236,7 @@ export default function PathMap() {
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setParams({ track: t.id }, { replace: true })}
-            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-dark bg-blue text-white' : 'border-border bg-surface text-text'}`}
+            className={`min-h-11 flex-1 rounded-xl border-2 border-b-4 text-sm font-extrabold uppercase ${tab === t.id ? 'border-blue-edge bg-blue-fill text-white' : 'border-border bg-surface text-text'}`}
           >
             {t.label}
           </button>

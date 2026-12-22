@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Kanji } from '../../content/types';
@@ -77,6 +78,7 @@ export default function KanjiChart() {
 
   return (
     <div className="mx-auto max-w-xl space-y-5 p-4 md:max-w-3xl lg:max-w-5xl lg:py-8">
+      <BackButton fallback="/learn" phoneOnly />
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">Kanji</h1>
         <Link to="/search" aria-label="Search kanji, words and kana" className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-sm font-extrabold text-blue focus-visible:outline-3 focus-visible:outline-blue hover:bg-surface-2">

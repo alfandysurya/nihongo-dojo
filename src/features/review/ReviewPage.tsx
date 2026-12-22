@@ -122,6 +122,7 @@ export default function ReviewPage() {
         onFinish={onPracticeFinish}
         onQuit={() => { practised.current.clear(); navigate('/'); }}
         headerRight="Weak items"
+        quitNote="Your answers so far are saved, but items only leave Weakest items when you finish the round."
         retypeWrong
         summaryNote="Items you got right every time leave Weakest items. Right answers add a few skill points; practice doesn't change your review schedule."
         continueLabel="Practise again"
@@ -135,6 +136,8 @@ export default function ReviewPage() {
   }
 
   const more = remaining > 0;
+  // Due cards that did not fit in this round.
+  const waiting = filtered.filter((c) => !round.cards.has(c.id)).length;
   return (
     <SessionPlayer
       key={roundNo}
@@ -144,7 +147,8 @@ export default function ReviewPage() {
       rateAfterAnswer={rateAfterAnswer}
       onFinish={onFinish}
       onQuit={() => navigate('/review')}
-      headerRight={`${remaining} due`}
+      headerRight={(left) => `${left + waiting} left`}
+      quitNote="Answers so far are saved. The rest stay due."
       summaryNote={more ? `${remaining} more due` : 'All caught up'}
       continueLabel={more ? 'Another round' : nextLessonStep?.label ?? 'Done'}
       onContinue={() => {

@@ -141,7 +141,7 @@ export default function BankPage() {
       </div>
       {mine ? (
         <div className="grid grid-cols-3 gap-2 md:max-w-md">
-          <Link to="/bank/new" className="rounded-xl border-2 border-b-4 border-primary-dark bg-primary p-2 text-center text-sm font-extrabold uppercase text-white">Add</Link>
+          <Link to="/bank/new" className="rounded-xl border-2 border-b-4 border-primary-edge bg-primary-fill p-2 text-center text-sm font-extrabold uppercase text-white">Add</Link>
           <Link to="/bank/import" className="rounded-xl border-2 border-b-4 border-border p-2 text-center text-sm font-extrabold uppercase">Import</Link>
           <button className="rounded-xl border-2 border-b-4 border-border p-2 text-sm font-extrabold uppercase" onClick={async () => downloadBlob(await exportBankCsv(), 'my-bank.csv')}>Export</button>
         </div>

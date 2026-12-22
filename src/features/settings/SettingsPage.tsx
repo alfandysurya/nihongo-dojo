@@ -1,7 +1,8 @@
+import { BackButton } from '../../ui/BackButton';
 import { Link } from 'react-router-dom';
 import { namePref } from '../../app/profile';
 import { Avatar, AvatarPicker } from '../../ui/Avatar';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
 import { exportBackup, readBackup, resetProgress } from '../../data/backup';
 import { useSettings } from '../../data/queries';
@@ -109,6 +110,7 @@ function Appearance() {
   const sound = useSoundOn();
   const onSilent = usePlayOnSilent();
   const name = namePref.use();
+  const [picking, setPicking] = useState(false);
   return (
     <Card>
       <H>You, appearance and sound</H>
@@ -118,26 +120,28 @@ function Appearance() {
           onChange={(e) => namePref.set(e.target.value)}
           className="w-full min-w-0 rounded-xl border-2 border-border bg-surface px-3 py-2.5 font-bold outline-none focus:border-blue" />
       </label>
-      <div className="mb-2 flex items-center gap-3"><Avatar size={44} /><span className="text-sm font-bold">Avatar</span></div>
-      <AvatarPicker />
+      <button type="button" aria-expanded={picking} onClick={() => setPicking((v) => !v)} className="flex min-h-11 w-full items-center gap-3 rounded-xl text-left focus-visible:outline-3 focus-visible:outline-blue">
+        <Avatar size={44} /><span className="flex-1 text-sm font-bold">Avatar</span><span className="text-sm font-extrabold text-blue-dark">{picking ? 'Close' : 'Change'}</span>
+      </button>
+      {picking ? <div className="mt-3"><AvatarPicker onPicked={() => setPicking(false)} /></div> : null}
       <div className="mb-1 mt-4 text-sm font-bold" id="theme-label">Theme</div>
       <div role="radiogroup" aria-labelledby="theme-label" className="grid grid-cols-3 gap-2">
         {THEMES.map((t) => (
-          <button key={t.id} role="radio" aria-checked={pref === t.id} onClick={() => setThemePref(t.id)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${pref === t.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{t.label}</button>
+          <button key={t.id} role="radio" aria-checked={pref === t.id} onClick={() => setThemePref(t.id)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${pref === t.id ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>{t.label}</button>
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Auto follows your phone or computer setting. Saved on this device.</p>
       <div className="mb-1 mt-4 text-sm font-bold" id="furigana-label">Furigana (small kana over kanji)</div>
       <div role="radiogroup" aria-labelledby="furigana-label" className="grid grid-cols-3 gap-2">
         {FURIGANA.map((f) => (
-          <button key={f.id} role="radio" aria-checked={furigana === f.id} onClick={() => furiganaPref.set(f.id)} className={`min-h-11 rounded-xl border-2 border-b-4 px-1 text-sm font-extrabold ${furigana === f.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{f.label}</button>
+          <button key={f.id} role="radio" aria-checked={furigana === f.id} onClick={() => furiganaPref.set(f.id)} className={`min-h-11 rounded-xl border-2 border-b-4 px-1 text-sm font-extrabold ${furigana === f.id ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>{f.label}</button>
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Hide in quizzes keeps furigana on study cards, word pages and answer notes, but hides it while you are being tested. Romaji is never affected. Saved on this device.</p>
       <div className="mb-1 mt-4 text-sm font-bold" id="sound-label">Sounds and pronunciation</div>
       <div role="radiogroup" aria-labelledby="sound-label" className="grid grid-cols-2 gap-2">
         {([true, false] as const).map((on) => (
-          <button key={String(on)} role="radio" aria-checked={sound === on} onClick={() => setSoundOn(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${sound === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
+          <button key={String(on)} role="radio" aria-checked={sound === on} onClick={() => setSoundOn(on)} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${sound === on ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>{on ? 'On' : 'Off'}</button>
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">Plays answer sounds and reads new words aloud. Speaker buttons always work. Check your volume if you hear nothing.</p>
@@ -146,7 +150,7 @@ function Appearance() {
           <div className="mb-1 mt-4 text-sm font-bold" id="silent-label">On iPhone silent mode</div>
           <div role="radiogroup" aria-labelledby="silent-label" className="grid grid-cols-2 gap-2">
             {([false, true] as const).map((on) => (
-              <button key={String(on)} role="radio" aria-checked={onSilent === on} onClick={() => setPlayOnSilent(on)} className={`min-h-11 rounded-xl border-2 border-b-4 px-2 text-sm font-extrabold ${onSilent === on ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{on ? 'Play anyway' : 'Stay quiet'}</button>
+              <button key={String(on)} role="radio" aria-checked={onSilent === on} onClick={() => setPlayOnSilent(on)} className={`min-h-11 rounded-xl border-2 border-b-4 px-2 text-sm font-extrabold ${onSilent === on ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>{on ? 'Play anyway' : 'Stay quiet'}</button>
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">{onSilent ? 'Sounds play even on silent, but your music from other apps pauses while Nihongo Dojo is open.' : 'Sounds mix with your music. When the ring/silent switch is on silent, the app stays quiet too.'}</p>
@@ -161,6 +165,7 @@ export default function SettingsPage() {
   const settings = useSettings();
   const writing = writingPref.use();
   const [pending, setPending] = useState<{ summary: Record<string, number>; apply(): Promise<void> } | null>(null);
+  const importRef = useRef<HTMLInputElement>(null);
   const [backupMsg, setBackupMsg] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
   const [typed, setTyped] = useState('');
@@ -176,6 +181,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto grid max-w-xl grid-cols-1 gap-4 px-4 py-5 md:max-w-none lg:block lg:columns-2 lg:gap-4 lg:*:mb-4 lg:*:break-inside-avoid">
+      <BackButton fallback="/" phoneOnly />
       {/* Wide screens: cards flow down two columns, so a short card leaves no gap beside a tall one. */}
       <h1 className="text-2xl font-extrabold lg:[column-span:all]">Settings</h1>
       <Account />
@@ -185,11 +191,11 @@ export default function SettingsPage() {
         <div className="mb-1 text-sm font-bold" id="goal-label">Daily goal (XP)</div>
         <div role="radiogroup" aria-labelledby="goal-label" className="mb-4 grid grid-cols-4 gap-2">
           {GOALS.map((g) => (
-            <button key={g} role="radio" aria-checked={settings.goal === g} onClick={() => saveSettings({ goal: g })} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${settings.goal === g ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>{g}</button>
+            <button key={g} role="radio" aria-checked={settings.goal === g} onClick={() => saveSettings({ goal: g })} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${settings.goal === g ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>{g}</button>
           ))}
         </div>
         <label className="mb-4 flex items-center gap-3 text-sm font-bold">
-          <input type="checkbox" className="h-5 w-5 accent-primary" checked={writing} onChange={(e) => writingPref.set(e.target.checked)} />
+          <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={writing} onChange={(e) => writingPref.set(e.target.checked)} />
           <span>Writing questions<span className="block text-xs font-normal text-muted">Draw kana and kanji stroke by stroke in lessons and reviews. The Writing game always works. Saved on this device.</span></span>
         </label>
         <label className="mb-4 block text-sm font-bold">New items per day
@@ -216,10 +222,8 @@ export default function SettingsPage() {
         <p className="mb-2 text-sm text-muted">Export a file with all your progress, or restore one. Restoring replaces what is on this device and your account.</p>
         <div className="grid grid-cols-1 gap-2">
           <Button variant="outline" onClick={doExport}>Export backup</Button>
-          <label className="block min-w-0">
-            <span className="mb-1 block text-sm font-bold">Import backup</span>
-            <input type="file" className="block w-full min-w-0 max-w-full text-sm" accept="application/json,.json" aria-label="Backup file" onChange={(e) => { void doImportPick(e.target.files?.[0]); e.target.value = ''; }} />
-          </label>
+          <Button variant="outline" onClick={() => importRef.current?.click()}>Import backup</Button>
+          <input ref={importRef} type="file" className="hidden" accept="application/json,.json" aria-label="Backup file" onChange={(e) => { void doImportPick(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
         {backupMsg && <p role="alert" className="mt-2 text-sm font-bold text-danger">{backupMsg}</p>}
       </Card>

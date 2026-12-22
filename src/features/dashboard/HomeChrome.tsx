@@ -24,7 +24,7 @@ export function HomeHeader({ className = '', onCustomize }: { className?: string
     <header className={`anim-fade-up flex flex-col gap-3 ${className}`}>
       {/* Wide screens already show the logo in the menu, so it only shows here on phones. */}
       <div className="flex items-center gap-2.5 md:hidden">
-        <span aria-hidden lang="ja" className="grid h-10 w-10 place-items-center rounded-xl border-b-4 border-primary-dark bg-primary text-2xl font-extrabold leading-none text-white">道</span>
+        <span aria-hidden lang="ja" className="grid h-10 w-10 place-items-center rounded-xl border-b-4 border-primary-edge bg-primary-fill text-2xl font-extrabold leading-none text-white">道</span>
         <span className="flex-1 text-xl font-extrabold tracking-tight text-primary-text">Nihongo Dojo</span>
       </div>
       <div className="flex items-start gap-2">
@@ -55,7 +55,7 @@ export function HomeLayoutEditor({ open, onClose, available }: { open: boolean; 
   const btn = 'grid h-9 w-9 place-items-center rounded-lg border-2 border-border text-sm font-extrabold disabled:opacity-30';
   return (
     <Modal open={open} title="Customize Home" onClose={onClose}
-      actions={<><button type="button" className="mr-auto text-sm font-bold text-muted" onClick={() => homeLayoutPref.set(DEFAULT_LAYOUT)}>Reset</button><button type="button" className="rounded-xl bg-primary px-5 py-2 font-extrabold text-white" onClick={onClose}>Done</button></>}>
+      actions={<><button type="button" className="mr-auto text-sm font-bold text-muted" onClick={() => homeLayoutPref.set(DEFAULT_LAYOUT)}>Reset</button><button type="button" className="rounded-xl bg-primary-fill px-5 py-2 font-extrabold text-white" onClick={onClose}>Done</button></>}>
       <div className="max-h-[60dvh] space-y-4 overflow-y-auto">
         <ul className="space-y-2" aria-label="Sections on Home">
           {shown.map((id, i) => (
@@ -77,7 +77,7 @@ export function HomeLayoutEditor({ open, onClose, available }: { open: boolean; 
               {hidden.map((id) => (
                 <li key={id}>
                   <button type="button" onClick={() => homeLayoutPref.set(setHidden(layout, id, false))} className="flex w-full items-center gap-2 rounded-xl border-2 border-dashed border-border px-3 py-2 text-left font-bold text-text hover:bg-surface-2">
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-white">+</span>{label(id)}
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-primary-fill text-white">+</span>{label(id)}
                   </button>
                 </li>
               ))}

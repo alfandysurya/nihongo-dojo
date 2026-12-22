@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { BackButton } from '../../ui/BackButton';
 import type { Stage } from '../../domain/model';
 import { POINTS, levelFloor, levelTop } from '../../domain/points';
 import { SRS } from '../../domain/srs.config';
@@ -15,6 +15,7 @@ export default function GuidePage() {
   const levels = [1, 2, 3, 4] as Stage[];
   return (
     <div className="mx-auto max-w-xl space-y-4 p-4 md:max-w-2xl lg:py-8">
+      <BackButton fallback="/settings" />
       <h1 className="text-2xl font-extrabold">How progress works</h1>
 
       <Card>
@@ -68,7 +69,6 @@ export default function GuidePage() {
         </p>
       </Card>
 
-      <p className="text-center text-sm"><Link to="/settings" className="font-bold text-blue-dark underline">Back to Settings</Link></p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { BackButton } from '../../ui/BackButton';
 import { useState } from 'react';
 import Papa from 'papaparse';
 import { Link } from 'react-router-dom';
@@ -50,10 +51,11 @@ export default function BankImport() {
 
   return (
     <div className="mx-auto max-w-xl space-y-3 p-4 md:max-w-3xl lg:py-8">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-extrabold">Import</h1><Link to="/bank" className="text-sm font-bold text-blue">My bank</Link></div>
+      <BackButton fallback="/bank" />
+      <h1 className="text-2xl font-extrabold">Import</h1>
       <div role="tablist" className="grid grid-cols-2 gap-2">
         {(['csv', 'paste'] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setRows(null); }} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${mode === m ? 'border-blue-dark bg-blue text-white' : 'border-border'}`}>{m === 'csv' ? 'CSV' : 'Paste words'}</button>
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setRows(null); }} className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold uppercase ${mode === m ? 'border-blue-edge bg-blue-fill text-white' : 'border-border'}`}>{m === 'csv' ? 'CSV' : 'Paste words'}</button>
         ))}
       </div>
 

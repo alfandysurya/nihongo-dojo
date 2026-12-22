@@ -111,7 +111,7 @@ export default function PracticePage() {
         <div role="radiogroup" aria-labelledby="type-label" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MODES.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => pick({ type: m.id, deck: null })}
-              className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${mode === m.id ? 'border-primary-dark bg-primary text-white' : 'border-border'}`}>
+              className={`min-h-11 rounded-xl border-2 border-b-4 font-extrabold ${mode === m.id ? 'border-primary-edge bg-primary-fill text-white' : 'border-border'}`}>
               {m.label}
             </button>
           ))}
