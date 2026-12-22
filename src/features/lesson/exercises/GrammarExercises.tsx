@@ -4,8 +4,8 @@ import { chunkText, grammarSpans, orderIsRight, romajiLine, sentenceFuri, senten
 import type { Furi, GrammarPart, GrammarSentence } from '../../../content/types';
 import { ChoiceTile, type ChoiceState } from '../../../ui/ChoiceTile';
 import { Ruby } from '../../../ui/Ruby';
-import { ColoredRuby, ColoredText, PALETTE, type Span } from '../../../ui/SentenceColors';
-import { SpeakButton } from '../../../ui/SpeakButton';
+import { PALETTE, type Span } from '../../../ui/SentenceColors';
+import { SentenceRow } from '../../../ui/SentenceRow';
 import { autoSpeak } from '../../../ui/speak';
 import type { ExerciseViewProps } from './types';
 
@@ -16,17 +16,11 @@ const h3 = 'text-center text-sm font-extrabold';
 const paint = (spans: GrammarSpan[]): Span[] => spans.map(([a, b, c]) => [a, b, c === 'main' ? 'main' : PALETTE[c % PALETTE.length]!]);
 
 function Example({ s }: { s: GrammarSentence }) {
-  const sp = grammarSpans(s);
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2 text-left">
-      <div className="min-w-0 flex-1">
-        <ColoredRuby f={sentenceFuri(s)} spans={paint(sp.ja)} />
-        <p className="text-sm font-bold text-muted"><ColoredText text={romajiLine(s)} spans={paint(sp.r)} /></p>
-        <p className="text-sm text-muted"><ColoredText text={s.en} spans={paint(sp.en)} /></p>
-      </div>
-      <SpeakButton text={sentenceKana(s)} size="sm" />
-    </div>
-  );
+  const { f, spans } = useMemo(() => {
+    const sp = grammarSpans(s);
+    return { f: sentenceFuri(s), spans: { ja: paint(sp.ja), r: paint(sp.r), en: paint(sp.en) } };
+  }, [s]);
+  return <SentenceRow f={f} romaji={romajiLine(s)} en={s.en} spans={spans} className="items-center px-3 py-2 text-left" />;
 }
 
 const plain = (f: Furi[]) => f.map(([t]) => t).join('');

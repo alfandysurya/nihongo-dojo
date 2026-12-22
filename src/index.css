@@ -77,6 +77,12 @@ body {
 .anim-float { animation: float 2.4s ease-in-out infinite; }
 .confetti-piece { position: absolute; top: 0; width: 8px; height: 14px; border-radius: 2px; animation: confetti var(--dur) linear var(--delay) both; }
 
+/* Example sentences while they play: a line runs under the word being said, the ones to come wait half-faded. Nothing here changes a
+   word's size, so the text never moves. */
+.sung { transition: opacity 0.18s, box-shadow 0.18s; }
+.sung[data-sung='next'] { opacity: 0.45; }
+.sung[data-sung='now'] { box-shadow: 0 3px 0 0 var(--color-warning); }
+
 /* Tailwind v4 leaves buttons with the default arrow cursor. Make everything clickable look clickable. */
 @layer base {
   button:not(:disabled),
