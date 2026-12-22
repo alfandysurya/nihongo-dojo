@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { examLast, examRomajiPref, examRuns } from '../../app/examPref';
 import { useLessons } from '../../data/queries';
 import { EXAM_PARTS, examPartKey, type ExamLevel } from '../../domain/exam';
@@ -29,9 +28,12 @@ export default function ExamHome() {
   const romajiOn = examRomajiPref.use();
   const runs = examRuns.use();
   const last = examLast.use();
-  const [exam, setExam] = useState(1);
+  // In the address, so coming back from a part of exam 2 shows exam 2.
+  const [params, setParams] = useSearchParams();
   if (level !== 'n5') return <div className="mx-auto max-w-xl p-4"><BackButton fallback="/learn" /><p className="mt-4 font-bold">This review is not ready yet.</p></div>;
   const lv: ExamLevel = level;
+  const asked = Number(params.get('exam'));
+  const exam = asked >= 1 && asked <= examCount(lv) && Number.isInteger(asked) ? asked : 1;
 
   return (
     <div className="mx-auto max-w-xl space-y-3 p-4 lg:py-8">
@@ -40,7 +42,7 @@ export default function ExamHome() {
         <h1 className="text-2xl font-extrabold">N5 final review</h1>
         <p className="text-sm text-muted">Practice exams with the real N5's question types, counts and timing.</p>
       </div>
-      <Segments label="Exam" value={exam} onPick={setExam} options={Array.from({ length: examCount(lv) }, (_, i) => ({ id: i + 1, text: `Exam ${i + 1}` }))} />
+      <Segments label="Exam" value={exam} onPick={(n) => setParams({ exam: String(n) }, { replace: true })} options={Array.from({ length: examCount(lv) }, (_, i) => ({ id: i + 1, text: `Exam ${i + 1}` }))} />
       <Card>
         <h2 className="mb-2 font-extrabold">Difficulty</h2>
         <Segments label="Difficulty" value={romajiOn ? 'romaji' : 'real'} onPick={(v) => examRomajiPref.set(v === 'romaji')} options={[{ id: 'real', text: 'Real exam' }, { id: 'romaji', text: 'With romaji' }]} />

@@ -168,7 +168,8 @@ export async function saveExamPart(key: string, right: number, total: number, an
     await bumpActivity(ctx, now, { lessonXp: earned, answered, correct: right });
     return earned;
   });
-  return { xp, newAchievements: await checkAchievements(now) };
+  // The score is saved by now: a failed award check must not look like a failed save.
+  return { xp, newAchievements: await checkAchievements(now).catch(() => []) };
 }
 
 /** First-in-session review answer: scheduler.answer, answers log, activity (reviews, reviewsCorrect). */
@@ -452,7 +453,7 @@ export async function checkAchievements(now: number): Promise<string[]> {
     wordsTotal: words.length,
     n5TestPassed: lessons.some((l) => LEVEL_TEST_ID('n5').test(l.lessonId)),
     n4TestPassed: lessons.some((l) => LEVEL_TEST_ID('n4').test(l.lessonId)),
-    perfectLessons: lessons.filter((l) => l.perfect && !/test/i.test(l.lessonId)).length,
+    perfectLessons: lessons.filter((l) => l.perfect && !/^exam:|test/i.test(l.lessonId)).length,
     bankItems: bank.filter((b) => !b.deletedAt).length,
   };
   const fresh = newlyEarned(summary, new Set(have.map((a) => a.id)));

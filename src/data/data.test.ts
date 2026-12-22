@@ -229,4 +229,12 @@ describe('practice exam part', () => {
     expect(day).toMatchObject({ lessonXp: 20, answered: 41, correct: 24 });
     expect(await db.outbox.get(['lessons', 'exam:n5:1:vocab'])).toBeTruthy();
   });
+
+  it('does not count a perfect part as a perfect lesson', async () => {
+    await wipe();
+    const row = (lessonId: string) => ({ lessonId, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 });
+    await db.lessons.bulkPut(Array.from({ length: 9 }, (_, i) => row(`lesson:n5:${i}`)));
+    const r = await saveExamPart('exam:n5:1:vocab', 21, 21, 21, Date.now());
+    expect(r.newAchievements).not.toContain('perfect-10');
+  });
 });

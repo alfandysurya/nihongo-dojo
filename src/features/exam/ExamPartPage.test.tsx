@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const saveExamPart = vi.hoisted(() => vi.fn(async () => ({ xp: 10, newAchievements: [] })));
+const saveExamPart = vi.hoisted(() => vi.fn(async () => ({ xp: 10, newAchievements: ['perfect-10'] })));
 vi.mock('../../data/repo', () => ({ saveExamPart }));
 vi.mock('../../content/load', () => ({ useContent: () => null }));
 
@@ -32,6 +32,25 @@ describe('ExamPartPage', () => {
     expect(saveExamPart).toHaveBeenCalledTimes(1);
     expect(saveExamPart).toHaveBeenCalledWith('exam:n5:1:vocab', 19, 21, 20, expect.any(Number));
     expect(localStorage.getItem('nd-exam-runs')).toBe('{}');
+    expect(screen.getByText(/Perfectionist/)).toBeTruthy();
+  });
+
+  it('saves nothing when no question was answered', async () => {
+    open();
+    tap(/^Question 1 of/);
+    await act(async () => tap('Finish and see results'));
+    expect(screen.getByText('No questions answered')).toBeTruthy();
+    expect(saveExamPart).not.toHaveBeenCalled();
+  });
+
+  it('leaves focus where it is in the quit dialog while the clock ticks', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    open();
+    tap('Quit this part');
+    const stop = screen.getByRole('button', { name: 'Stop and drop my answers' });
+    stop.focus();
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(document.activeElement).toBe(stop);
   });
 
   it('shows romaji only with the easier difficulty, and never the answer', () => {

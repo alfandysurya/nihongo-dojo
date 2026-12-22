@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContent } from '../../content/load';
+import { ACHIEVEMENTS } from '../../domain/achievements';
 import { bandOf, scorePart, TYPE_INFO, type Band, type ExamQuestion, type Picks } from '../../domain/exam';
 import { romaji } from '../../domain/romaji';
 import { Banner } from '../../ui/Banner';
@@ -17,7 +18,7 @@ const BAND: Record<Band, { title: string; box: string }> = {
 };
 
 /** Score, weakest question types and every answer of a finished part. */
-export function ExamResult({ title, questions, picks, xp, saveFailed, onDone }: { title: string; questions: ExamQuestion[]; picks: Picks; xp?: number; saveFailed?: boolean; onDone: () => void }) {
+export function ExamResult({ title, questions, picks, xp, newAchievements = [], saveFailed, onDone }: { title: string; questions: ExamQuestion[]; picks: Picks; xp?: number; newAchievements?: string[]; saveFailed?: boolean; onDone: () => void }) {
   const navigate = useNavigate();
   const content = useContent();
   const score = useMemo(() => scorePart(questions, picks), [questions, picks]);
@@ -40,6 +41,10 @@ export function ExamResult({ title, questions, picks, xp, saveFailed, onDone }: 
             <p className="text-sm font-semibold">An estimate for this part only. The real test does not publish how answers become points.</p>
           </div>
           {saveFailed ? <Banner kind="error" title="Could not save your score" /> : null}
+          {newAchievements.map((id) => {
+            const a = ACHIEVEMENTS.find((x) => x.id === id);
+            return <Banner key={id} kind="info" title={`${a?.icon ?? '🏆'} ${a?.title ?? id}`}>{a?.description ?? 'New achievement unlocked'}</Banner>;
+          })}
           <Card className="space-y-3">
             <h2 className="font-extrabold">By question type</h2>
             {score.byType.map((t) => (

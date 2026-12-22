@@ -6,6 +6,7 @@ import { clock, examPartKey, parseStem, scorePart, stemRomaji, TYPE_INFO, type E
 import { romaji } from '../../domain/romaji';
 import { Button } from '../../ui/Button';
 import { ChoiceTile } from '../../ui/ChoiceTile';
+import { goBack } from '../../ui/goBack';
 import { Modal } from '../../ui/Modal';
 import { ProgressBar } from '../../ui/Progress';
 import { BackButton, StudyScreen } from '../lesson/StudyScreen';
@@ -20,23 +21,29 @@ export default function ExamPartPage() {
   const questions = useMemo(() => (level === 'n5' && info ? examQuestions(level, Number(exam), info.id) : null), [level, exam, info]);
   const key = examPartKey('n5', Number(exam), part as ExamPartId);
   const last = examLast.use()[key];
-  const [earned, setEarned] = useState<{ xp?: number; failed?: boolean }>({});
-  const home = useCallback(() => navigate(`/exam/${level}`, { replace: true }), [navigate, level]);
+  const [earned, setEarned] = useState<{ xp?: number; newAchievements?: string[]; failed?: boolean }>({});
+  const [empty, setEmpty] = useState(false);
+  // Back to the exam page this part was opened from, still on the same exam.
+  const home = useCallback(() => goBack(navigate, `/exam/${level}?exam=${exam}`), [navigate, level, exam]);
 
   const finish = useCallback((run: ExamRun) => {
     if (!questions) return;
+    const answered = run.picks.filter((p) => p !== null).length;
+    // Nothing answered: no score, no XP, and the last real try stays.
+    if (!answered) { setRun(key, null); setEmpty(true); return; }
     const s = scorePart(questions, run.picks);
     examLast.set({ ...examLast.get(), [key]: run.picks });
     setRun(key, null);
     setParams({ result: '' }, { replace: true });
-    saveExamPart(key, s.right, s.total, run.picks.filter((p) => p !== null).length, Date.now())
-      .then((r) => setEarned({ xp: r.xp }), () => setEarned({ failed: true }));
+    saveExamPart(key, s.right, s.total, answered, Date.now())
+      .then((r) => setEarned(r), () => setEarned({ failed: true }));
   }, [questions, key, setParams]);
 
   if (!info || !questions) return <StudyScreen emoji="🤔" title="This part is not ready yet" actions={<BackButton onClick={() => navigate('/learn')} label="Back to Learn" />} />;
+  if (empty) return <StudyScreen emoji="📝" title="No questions answered" actions={<BackButton onClick={home} />}>This try was not saved.</StudyScreen>;
   if (params.has('result')) {
     if (!last) return <StudyScreen emoji="🤔" title="No answers on this device" actions={<BackButton onClick={home} />} />;
-    return <ExamResult title={`N5 exam ${exam}: ${info.title.toLowerCase()}`} questions={questions} picks={last} xp={earned.xp} saveFailed={earned.failed} onDone={home} />;
+    return <ExamResult title={`N5 exam ${exam}: ${info.title.toLowerCase()}`} questions={questions} picks={last} xp={earned.xp} newAchievements={earned.newAchievements} saveFailed={earned.failed} onDone={home} />;
   }
   return <ExamPlayer key={key} runKey={key} info={info} questions={questions} onFinish={finish} onQuit={home} />;
 }
@@ -60,6 +67,8 @@ function ExamPlayer({ runKey, info, questions, onFinish, onQuit }: { runKey: str
     const id = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(id);
   }, []);
+  // Stable, because the clock re-renders twice a second and Modal moves focus whenever onClose changes.
+  const closeQuit = useCallback(() => setConfirmQuit(false), []);
   const end = useCallback(() => {
     if (done.current) return;
     done.current = true;
@@ -147,10 +156,10 @@ function ExamPlayer({ runKey, info, questions, onFinish, onQuit }: { runKey: str
       <Modal
         open={confirmQuit}
         title="Leave this part?"
-        onClose={() => setConfirmQuit(false)}
+        onClose={closeQuit}
         actions={
           <>
-            <Button block onClick={() => setConfirmQuit(false)}>Keep going</Button>
+            <Button block onClick={closeQuit}>Keep going</Button>
             <Button block variant="outline" onClick={onQuit}>Leave, clock keeps running</Button>
             <Button block variant="danger" onClick={() => { done.current = true; setRun(runKey, null); onQuit(); }}>Stop and drop my answers</Button>
           </>
