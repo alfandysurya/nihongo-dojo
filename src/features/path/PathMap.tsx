@@ -7,6 +7,7 @@ import type { Card } from '../../domain/model';
 import { skillStrength } from '../../domain/srs';
 import { useCards, useDoneLessons, useToday } from '../../data/queries';
 import { Card as Panel } from '../../ui/Card';
+import { PathLine } from './PathLine';
 import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
 
 type TabId = 'kana' | 'n5' | 'n4';
@@ -70,19 +71,22 @@ function Node({ id, title, sub, state, perfect, offset }: { id: string; title: s
   return (
     <div ref={ref} style={{ transform: `translateX(${offset}px)` }} className="flex flex-col items-center">
       {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
-      {state === 'locked' ? (
-        <span role="img" aria-label={label} className={base}>{icon}</span>
-      ) : (
-        <Link to={`/lesson/${id}`} aria-label={label} className={base + gold}>{icon}</Link>
-      )}
-      {sub ? (
-        <span className="mt-1 max-w-40 text-center text-xs text-muted">
-          <span lang="ja" className="block text-sm font-bold text-text">{title}</span>
-          <span className="line-clamp-2">{sub}</span>
+      <div className="relative">
+        {state === 'locked' ? (
+          <span role="img" aria-label={label} data-path-node className={base}>{icon}</span>
+        ) : (
+          <Link to={`/lesson/${id}`} aria-label={label} data-path-node className={base + gold}>{icon}</Link>
+        )}
+        {/* Beside the circle, on the roomier side, so the line between lessons stays clear. */}
+        <span className={`absolute top-1/2 w-max max-w-32 -translate-y-1/2 text-xs text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
+          {sub ? (
+            <>
+              <span lang="ja" className="block text-sm font-bold text-text">{title}</span>
+              <span className="line-clamp-2">{sub}</span>
+            </>
+          ) : <span className="line-clamp-2">{title}</span>}
         </span>
-      ) : (
-        <span className="mt-1 max-w-28 truncate text-center text-xs text-muted">{title}</span>
-      )}
+      </div>
     </div>
   );
 }
@@ -105,6 +109,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
     return { title: ks.map((k) => k.char).join(' '), sub: ks.map((k) => k.meaning).filter(Boolean).join(', ') };
   };
   // Only the group you're working on is open; the rest fold to one line until tapped.
+  const lineStates = useMemo(() => skill.lessonIds.map((id) => states.get(id) ?? 'locked'), [skill, states]);
   const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -162,7 +167,8 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
           </p>
         ) : null}
       </div>
-      <div className="flex flex-col items-center gap-3">
+      <div className="relative isolate flex flex-col items-center gap-8">
+        <PathLine states={lineStates} />
         {lessons.map((l, i) => (
           <Node key={l.id} id={l.id} {...lessonLabel(l)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
         ))}

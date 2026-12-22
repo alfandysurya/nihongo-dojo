@@ -1925,3 +1925,278 @@ word:book:かなう:かなう,かなう,Actions
 word:book:応援する:おうえんする,応援する,Actions
 word:book:心から:こころから,心から,Body & health
 word:book:感謝する:かんしゃする,感謝する,Actions
+word:book:初めまして:はじめまして,初めまして,Phrases
+word:book:どうぞよろしくお願いします:どうぞよろしくおねがいします,どうぞよろしくお願いします,People & family
+word:book:失礼ですが:しつれいですが,失礼ですが,Phrases
+word:book:お名前は:おなまえは,お名前は,Phrases
+word:book:あのう:あのう,あのう,Phrases
+word:book:えっ:えっ,えっ,Phrases
+word:book:どうもありがとうございます:どうもありがとうございます,どうもありがとうございます,Phrases
+word:book:そうですか:そうですか,そうですか,Phrases
+word:book:これからお世話になります:これからおせわになります,これからお世話になります,People & family
+word:book:こちらこそ:こちらこそ,こちらこそ,General
+word:book:すみません:すみません,すみません,Phrases
+word:book:いらっしゃいませ:いらっしゃいませ,いらっしゃいませ,Phrases
+word:book:見せてください:みせてください,見せてください,Phrases
+word:book:ジャカルタ:ジャカルタ,ジャカルタ,General
+word:book:バンコク:バンコク,バンコク,General
+word:book:ベルリン:ベルリン,ベルリン,General
+word:book:新大阪:しんおおさか,新大阪,Places & travel
+word:book:から:から,から,General
+word:book:まで:まで,まで,General
+word:book:大変ですね:たいへんですね,大変ですね,General
+word:book:ニューヨーク:ニューヨーク,ニューヨーク,General
+word:book:ペキン:ペキン,ペキン,General
+word:book:ロサンゼルス:ロサンゼルス,ロサンゼルス,General
+word:book:ロンドン:ロンドン,ロンドン,General
+word:book:歩いて:あるいて,歩いて,Body & health
+word:book:一人で:ひとりで,一人で,People & family
+word:book:十四日:じゅうよっか,十四日,General
+word:book:二十四日:にじゅうよっか,二十四日,Numbers
+word:book:そうですね:そうですね,そうですね,People & family
+word:book:どういたしまして:どういたしまして,どういたしまして,Phrases
+word:book:番線:ばんせん,番線,General
+word:book:次の:つぎの,次の,General
+word:book:甲子園:こうしえん,甲子園,General
+word:book:大阪城:おおさかじょう,大阪城,General
+word:book:いいですね:いいですね,いいですね,General
+word:book:分かりました:わかりました,分かりました,People & family
+word:book:じゃあまた:じゃあまた,じゃあまた,People & family
+word:book:メキシコ:メキシコ,メキシコ,General
+word:book:いらっしゃい:いらっしゃい,いらっしゃい,Phrases
+word:book:どうぞお上がりください:どうぞおあがりください,どうぞお上がりください,Phrases
+word:book:いただきます:いただきます,いただきます,Time & calendar
+word:book:ごちそうさまでした:ごちそうさまでした,ごちそうさまでした,Phrases
+word:book:が:が,が,General
+word:book:お元気ですか:おげんきですか,お元気ですか,Phrases
+word:book:結構です:けっこうです,結構です,Phrases
+word:book:そろそろ失礼します:そろそろしつれいします,そろそろ失礼します,Time & calendar
+word:book:シャンハイ:シャンハイ,シャンハイ,General
+word:book:金閣寺:きんかくじ,金閣寺,General
+word:book:奈良公園:ならこうえん,奈良公園,Places & travel
+word:book:細かいお金:こまかいおかね,細かいお金,General
+word:book:早く:はやく,早く,Time & calendar
+word:book:貸してください:かしてください,貸してください,Phrases
+word:book:いいですよ:いいですよ,いいですよ,General
+word:book:残念ですが:ざんねんですが,残念ですが,Phrases
+word:book:また今度お願いします:またこんどおねがいします,また今度お願いします,Time & calendar
+word:book:ナンプラー:ナンプラー,ナンプラー,Food & drink
+word:book:一番下:いちばんした,一番下,General
+word:book:弟さん:おとうとさん,弟さん,People & family
+word:book:妹さん:いもうとさん,妹さん,People & family
+word:book:かしこまりました:かしこまりました,かしこまりました,General
+word:book:いいお天気ですね:いいおてんきですね,いいお天気ですね,Phrases
+word:book:お出かけですか:おでかけですか,お出かけですか,Phrases
+word:book:行ってらっしゃい:いってらっしゃい,行ってらっしゃい,Describing
+word:book:行ってきます:いってきます,行ってきます,People & family
+word:book:お願いします:おねがいします,お願いします,Phrases
+word:book:ただいま:ただいま,ただいま,People & family
+word:book:お帰りなさい:おかえりなさい,お帰りなさい,Phrases
+word:book:疲れました:つかれました,疲れました,People & family
+word:book:祇園祭:ぎおんまつり,祇園祭,General
+word:book:香港:ホンコン,香港,General
+word:book:のどが渇く:のどがかわく,のどが渇く,Actions
+word:book:お腹が空く:おなかがすく,お腹が空く,Actions
+word:book:そうしましょう:そうしましょう,そうしましょう,Phrases
+word:book:ご注文は:ごちゅうもんは,ご注文は,Phrases
+word:book:少々お待ちください:しょうしょうおまちください,少々お待ちください,Phrases
+word:book:すぐ:すぐ,すぐ,Places & travel
+word:book:これでお願いします:これでおねがいします,これでお願いします,People & family
+word:book:日本橋:にっぽんばし,日本橋,General
+word:book:すごいですね:すごいですね,すごいですね,General
+word:book:まだまだです:まだまだです,まだまだです,Time & calendar
+word:book:雪祭り:ゆきまつり,雪祭り,Nature & weather
+word:book:梅田:うめだ,梅田,General
+word:book:二三日:にさんにち,二三日,Numbers
+word:book:までに:までに,までに,General
+word:book:どうしましたか:どうしましたか,どうしましたか,Phrases
+word:book:お大事に:おだいじに,お大事に,Phrases
+word:book:お祈り:おいのり,お祈り,General
+word:book:へえ:へえ,へえ,Phrases
+word:book:本当ですか:ほんとうですか,本当ですか,Phrases
+word:book:秋葉原:あきはばら,秋葉原,General
+word:book:おかげさまで:おかげさまで,おかげさまで,People & family
+word:book:体にいい:からだにいい,体にいい,Describing
+word:book:東京スカイツリー:とうきょうスカイツリー,東京スカイツリー,General
+word:book:みんなで:みんなで,みんなで,General
+word:book:けど:けど,けど,General
+word:book:お腹がいっぱいです:おなかがいっぱいです,お腹がいっぱいです,People & family
+word:book:よかったら:よかったら,よかったら,People & family
+word:book:本当に:ほんとうに,本当に,General
+word:book:久しぶりですね:ひさしぶりですね,久しぶりですね,Time & calendar
+word:book:もう帰らないと:もうかえらないと,もう帰らないと,Time & calendar
+word:book:かぐや姫:かぐやひめ,かぐや姫,General
+word:book:天神祭:てんじんまつり,天神祭,General
+word:book:吉野山:よしのやま,吉野山,General
+word:book:私たち:わたしたち,私たち,People & family
+word:book:ええと:ええと,ええと,Phrases
+word:book:おめでとうございます:おめでとうございます,おめでとうございます,Phrases
+word:book:お探しですか:おさがしですか,お探しですか,Phrases
+word:book:ダイニングキッチン:ダイニングキッチン,ダイニングキッチン,Food & drink
+word:book:パリ:パリ,パリ,General
+word:book:万里の長城:ばんりのちょうじょう,万里の長城,Home & things
+word:book:法隆寺:ほうりゅうじ,法隆寺,General
+word:book:母の日:ははのひ,母の日,Time & calendar
+word:book:お世話になりました:おせわになりました,お世話になりました,Phrases
+word:book:どうぞお元気で:どうぞおげんきで,どうぞお元気で,Phrases
+word:book:気分がいい:きぶんがいい,気分がいい,Actions
+word:book:気分が悪い:きぶんがわるい,気分が悪い,Actions
+word:book:国会議事堂:こっかいぎじどう,国会議事堂,General
+word:book:弁:べん,弁,General
+word:book:宇宙ステーション:うちゅうステーション,宇宙ステーション,Places & travel
+word:book:パーティールーム:パーティールーム,パーティールーム,Home & things
+word:book:後:ご,後,General
+word:book:しか:しか,しか,General
+word:book:子どもたち:こどもたち,子どもたち,People & family
+word:book:ちょうどいい:ちょうどいい,ちょうどいい,Describing
+word:book:機:き,機,General
+word:book:息子さん:むすこさん,息子さん,People & family
+word:book:娘さん:むすめさん,娘さん,People & family
+word:book:お願いがあるんですが:おねがいがあるんですが,お願いがあるんですが,Phrases
+word:book:うーん:うーん,うーん,People & family
+word:book:お先にどうぞ:おさきにどうぞ,お先にどうぞ,Phrases
+word:book:源氏物語:げんじものがたり,源氏物語,General
+word:book:このくらい:このくらい,このくらい,Describing
+word:book:覚えていません:おぼえていません,覚えていません,People & family
+word:book:よかった:よかった,よかった,Phrases
+word:book:新宿:しんじゅく,新宿,General
+word:book:指す:さす,指す,Actions
+word:book:レポーター:レポーター,レポーター,General
+word:book:そのままにする:そのままにする,そのままにする,Actions
+word:book:元の所:もとのところ,元の所,Places & travel
+word:book:非常袋:ひじょうぶくろ,非常袋,Home & things
+word:book:とか:とか,とか,General
+word:book:夢を見る:ゆめをみる,夢を見る,Actions
+word:book:号:ごう,号,General
+word:book:のぞみ:のぞみ,のぞみ,Places & travel
+word:book:新神戸:しんこうべ,新神戸,Places & travel
+word:book:月に:つきに,月に,Time & calendar
+word:book:バリ:バリ,バリ,General
+word:book:風邪をひく:かぜをひく,風邪をひく,Actions
+word:book:無理をする:むりをする,無理をする,Actions
+word:book:あんなに:あんなに,あんなに,General
+word:book:それはいけませんね:それはいけませんね,それはいけませんね,Phrases
+word:book:星占い:ほしうらない,星占い,Describing
+word:book:牡牛座:おうしざ,牡牛座,General
+word:book:働きすぎ:はたらきすぎ,働きすぎ,General
+word:book:ラッキーアイテム:ラッキーアイテム,ラッキーアイテム,General
+word:book:使用禁止:しようきんし,使用禁止,General
+word:book:徐行:じょこう,徐行,General
+word:book:募集中:ぼしゅうちゅう,募集中,Time & calendar
+word:book:どういう:どういう,どういう,General
+word:book:駐車違反:ちゅうしゃいはん,駐車違反,General
+word:book:スポーツクラブ:スポーツクラブ,スポーツクラブ,General
+word:book:か:か,か,General
+word:book:お茶をたてる:おちゃをたてる,お茶をたてる,Actions
+word:book:これでいいですか:これでいいですか,これでいいですか,Phrases
+word:book:親子どんぶり:おやこどんぶり,親子どんぶり,Food & drink
+word:book:四分の一:よんぶんのいち,四分の一,Numbers
+word:book:火にかける:ひにかける,火にかける,Actions
+word:book:これで終わりましょう:これでおわりましょう,これで終わりましょう,Phrases
+word:book:箱根:はこね,箱根,Nature & weather
+word:book:日光:にっこう,日光,Places & travel
+word:book:草津:くさつ,草津,Places & travel
+word:book:志賀高原:しがこうげん,志賀高原,General
+word:book:朱:しゅ,朱,General
+word:book:交わる:まじわる,交わる,Actions
+word:book:事故にあう:じこにあう,事故にあう,Actions
+word:book:上手に:じょうずに,上手に,Phrases
+word:book:チャレンジする:チャレンジする,チャレンジする,Actions
+word:book:汽船:きせん,汽船,General
+word:book:大勢の:おおぜいの,大勢の,People & family
+word:book:よかったですね:よかったですね,よかったですね,People & family
+word:book:ワールドカップ:ワールドカップ,ワールドカップ,Food & drink
+word:book:東大寺:とうだいじ,東大寺,General
+word:book:大仏:だいぶつ,大仏,General
+word:book:江戸時代:えどじだい,江戸時代,Time & calendar
+word:book:ポルトガル:ポルトガル,ポルトガル,General
+word:book:サウジアラビア:サウジアラビア,サウジアラビア,General
+word:book:皆様:みなさま,皆様,People & family
+word:book:彫刻:ちょうこく,彫刻,General
+word:book:言い伝え:いいつたえ,言い伝え,General
+word:book:彫る:ほる,彫る,Actions
+word:book:そのあと:そのあと,そのあと,Time & calendar
+word:book:東照宮:とうしょうぐう,東照宮,General
+word:book:眠り猫:ねむりねこ,眠り猫,Nature & weather
+word:book:気持ちがいい:きもちがいい,気持ちがいい,Describing
+word:book:気持ちが悪い:きもちがわるい,気持ちが悪い,Describing
+word:book:かな:かな,かな,General
+word:book:いけない:いけない,いけない,Phrases
+word:book:お先に失礼します:おさきにしつれいします,お先に失礼します,Phrases
+word:book:原爆ドーム:げんばくドーム,原爆ドーム,General
+word:book:出雲大社:いずもたいしゃ,出雲大社,General
+word:book:チェンマイ:チェンマイ,チェンマイ,General
+word:book:回覧:かいらん,回覧,General
+word:book:という:という,という,General
+word:book:五年生:ごねんせい,五年生,Time & calendar
+word:book:似ている:にている,似ている,Actions
+word:book:世話をする:せわをする,世話をする,Actions
+word:book:時間がたつ:じかんがたつ,時間がたつ,Time & calendar
+word:book:号室:ごうしつ,号室,General
+word:book:お疲れ様でした:おつかれさまでした,お疲れ様でした,Phrases
+word:book:途中で:とちゅうで,途中で,General
+word:book:西洋化する:せいようかする,西洋化する,Actions
+word:book:うまくいく:うまくいく,うまくいく,Actions
+word:book:二次会:にじかい,二次会,Numbers
+word:book:発表会:はっぴょうかい,発表会,General
+word:book:センチ:センチ,センチ,General
+word:book:ミリ:ミリ,ミリ,General
+word:book:長崎:ながさき,長崎,General
+word:book:仙台:せんだい,仙台,General
+word:book:七夕祭り:たなばたまつり,七夕祭り,Nature & weather
+word:book:どうでしょうか:どうでしょうか,どうでしょうか,Phrases
+word:book:爆弾:ばくだん,爆弾,General
+word:book:離れた:はなれた,離れた,Places & travel
+word:book:親切にする:しんせつにする,親切にする,Actions
+word:book:お孫さん:おまごさん,お孫さん,People & family
+word:book:おじ:おじ,おじ,People & family
+word:book:おば:おば,おば,People & family
+word:book:どうぞお幸せに:どうぞおしあわせに,どうぞお幸せに,People & family
+word:book:ある日:あるひ,ある日,Numbers
+word:book:浦島太郎:うらしまたろう,浦島太郎,General
+word:book:のし袋:のしぶくろ,のし袋,Home & things
+word:book:世界初:せかいはつ,世界初,Numbers
+word:book:によって:によって,によって,General
+word:book:市場調査:しじょうちょうさ,市場調査,General
+word:book:割る:わる,割る,Actions
+word:book:わあ:わあ,わあ,Phrases
+word:book:どうなさいますか:どうなさいますか,どうなさいますか,Phrases
+word:book:これでよろしいでしょうか:これでよろしいでしょうか,これでよろしいでしょうか,Phrases
+word:book:うまく:うまく,うまく,Phrases
+word:book:これら:これら,これら,General
+word:book:縁起が悪い:えんぎがわるい,縁起が悪い,Describing
+word:book:百十番:ひゃくとおばん,百十番,Numbers
+word:book:百十九番:ひゃくじゅうきゅうばん,百十九番,Numbers
+word:book:楽しみにする:たのしみにする,楽しみにする,Actions
+word:book:以上です:いじょうです,以上です,General
+word:book:セットする:セットする,セットする,Actions
+word:book:帰って来る:かえってくる,帰って来る,Actions
+word:book:今いいですか:いまいいですか,今いいですか,Phrases
+word:book:ガスレンジ:ガスレンジ,ガスレンジ,Home & things
+word:book:申し訳ありません:もうしわけありません,申し訳ありません,Phrases
+word:book:どちら様でしょうか:どちらさまでしょうか,どちら様でしょうか,Phrases
+word:book:お待たせしました:おまたせしました,お待たせしました,Phrases
+word:book:ついている:ついている,ついている,Actions
+word:book:音がする:おとがする,音がする,Actions
+word:book:においがする:においがする,においがする,Actions
+word:book:いいことですね:いいことですね,いいことですね,Home & things
+word:book:お忙しいですか:おいそがしいですか,お忙しいですか,Phrases
+word:book:それまでに:それまでに,それまでに,General
+word:book:かまいません:かまいません,かまいません,People & family
+word:book:パーセント:パーセント,パーセント,General
+word:book:その次:そのつぎ,その次,Numbers
+word:book:普通の:ふつうの,普通の,General
+word:book:どなたでも:どなたでも,どなたでも,General
+word:book:組:くみ,組,General
+word:book:よろしくお伝えください:よろしくおつたえください,よろしくお伝えください,Phrases
+word:book:失礼いたします:しつれいいたします,失礼いたします,Phrases
+word:book:マウス:マウス,マウス,Home & things
+word:book:ヒト:ヒト,ヒト,General
+word:book:授賞する:じゅしょうする,授賞する,Actions
+word:book:ノーベル賞:ノーベルしょう,ノーベル賞,General
+word:book:初めに:はじめに,初めに,Numbers
+word:book:江戸東京博物館:えどとうきょうはくぶつかん,江戸東京博物館,General
+word:book:お元気でいらっしゃいますか:おげんきでいらっしゃいますか,お元気でいらっしゃいますか,Phrases
+word:book:迷惑をかける:めいわくをかける,迷惑をかける,Actions
+word:book:生かす:いかす,生かす,Actions
+word:book:ミュンヘン:ミュンヘン,ミュンヘン,General

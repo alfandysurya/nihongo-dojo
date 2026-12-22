@@ -2,7 +2,7 @@
   <img src="public/icon-192.png" alt="Nihongo Dojo Japanese learning app logo" width="96" height="96">
 </p>
 <h1 align="center">Nihongo Dojo: JLPT Japanese study app</h1>
-<p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 1,926 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
+<p align="center">A free JLPT N5 and N4 Japanese study app for learning hiragana, katakana, 365 kanji and 2,201 vocabulary words, with spaced repetition (SRS) flashcards, games and romaji everywhere.<br>
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
 <p align="center">

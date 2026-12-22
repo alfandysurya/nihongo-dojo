@@ -12,7 +12,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
-- 540 everyday words that Minna no Nihongo teaches and the JLPT lists lack.
+- 815 words and everyday phrases that Minna no Nihongo teaches and the JLPT lists lack, so all 50 lessons are covered.
+- A line joins the lessons on the Learn path: it draws itself through finished lessons, and dots move on from the current one.
+  Lesson names sit beside the circles.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 
 ### Fixed

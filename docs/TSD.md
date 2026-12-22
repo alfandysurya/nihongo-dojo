@@ -6,7 +6,7 @@ Phase 1 ships as a static, phone-first web app that keeps working with no connec
 Phase 1 scope
 Hiragana and katakana course (katakana taught as the twin of each hiragana), with fill-the-grid progress, look-alike duels, speed tap and a romaji typing drill.
 Kanji: 149 N5 and 216 N4 (a kanji moves up one level when it appears in 2 or more of that level's words; see Content pipeline).
-Vocabulary: 718 N5 and 668 N4 words (every row of the source lists) plus 540 words from Minna no Nihongo, in themed sets of up to 10.
+Vocabulary: 718 N5 and 668 N4 words (every row of the source lists) plus 815 words and phrases from Minna no Nihongo, in themed sets of up to 10.
 Spelling answers: romaji typed into the box turns into hiragana as you type; answers are checked in kana.
 Review queue (spaced repetition), XP, levels, streaks, achievements, dashboard and vocab of the day.
 My bank: your own kanji and words, auto-filled from the datasets, with tags and CSV import and export.
