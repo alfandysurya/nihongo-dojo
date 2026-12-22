@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import sentences from '../../public/content/sentences.json';
+import grammar from '../../public/content/grammar.json';
+import type { GrammarContent } from '../content/types';
+import { romajiLine, sentenceFuri } from './grammar';
 import { beats, KaraokeClock, karaokeWords, wordAt } from './karaoke';
 
 type F = [string, string?][];
@@ -19,6 +22,12 @@ describe('karaokeWords', () => {
   });
   it('falls back to furigana blocks without romaji', () => {
     expect(cut([['君', 'きみ'], ['のＴ']], 'Kimi no tei')).toEqual([['きみ', '君', ''], ['のＴ', 'のＴ', '']]);
+  });
+  it('fits at least 98% of the grammar sentences', () => {
+    const all = (grammar as unknown as GrammarContent).patterns.flatMap((p) => p.s);
+    const miss = all.filter((s) => !karaokeWords(sentenceFuri(s), romajiLine(s)).some((w) => w.r[1] > 0)).map(romajiLine);
+    expect(all.length).toBeGreaterThan(300);
+    expect(miss.length / all.length, miss.join('\n')).toBeLessThan(0.02);
   });
   it('fits at least 98% of the example sentences, in order', () => {
     const all = Object.values(sentences as unknown as Record<string, { f: F; r?: string }[]>).flat().filter((s) => s.r);
