@@ -1,24 +1,24 @@
 {
-  "contentVersion": "49a90580b0",
-  "builtAt": "2026-12-20T12:37:03.935Z",
+  "contentVersion": "4db61027c6",
+  "builtAt": "2026-12-22T18:51:14.770Z",
   "counts": {
     "kana.hiragana": 104,
     "kana.katakana": 104,
     "kanji.n5": 149,
     "kanji.n4": 216,
-    "words.n5": 718,
-    "words.n4": 668,
+    "words.n5": 888,
+    "words.n4": 1038,
     "lessons.kana": 98,
-    "lessons.n5": 306,
-    "lessons.n4": 325,
+    "lessons.n5": 423,
+    "lessons.n4": 394,
     "lookup.kanji": 13108,
     "lookup.words": 18736,
     "lookup.shards": 685
   },
   "files": {
-    "kana.json": "01f36fe2a2440d47",
-    "n5.json": "ed98e0ffd617ee1b",
-    "n4.json": "2ad53121d6a1793a",
+    "kana.json": "aaac25a8a12a442e",
+    "n5.json": "80f6190965250941",
+    "n4.json": "0ec8a9d15a425359",
     "grammar-n5.json": "4f53cda18c2baa0c",
     "grammar-n4.json": "4f53cda18c2baa0c"
   }

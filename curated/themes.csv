@@ -1385,3 +1385,543 @@ word:mOnb%$R^21,指,Body & health
 word:xyC3_bE-{d,これから,Time & calendar
 word:Op~e1|~DMP,たまに,General
 word:br3q(Z|Zbk,社会,General
+word:book:あの人:あのひと,あの人,People & family
+word:book:教師:きょうし,教師,People & family
+word:book:会社員:かいしゃいん,会社員,School & work
+word:book:社員:しゃいん,社員,School & work
+word:book:銀行員:ぎんこういん,銀行員,Places & travel
+word:book:研究者:けんきゅうしゃ,研究者,General
+word:book:何歳:なんさい,何歳,General
+word:book:イギリス:イギリス,イギリス,General
+word:book:インド:インド,インド,General
+word:book:インドネシア:インドネシア,インドネシア,General
+word:book:韓国:かんこく,韓国,Places & travel
+word:book:タイ:タイ,タイ,General
+word:book:中国:ちゅうごく,中国,General
+word:book:ドイツ:ドイツ,ドイツ,General
+word:book:日本:にほん,日本,General
+word:book:ブラジル:ブラジル,ブラジル,General
+word:book:手帳:てちょう,手帳,School & work
+word:book:名刺:めいし,名刺,School & work
+word:book:カード:カード,カード,General
+word:book:シャープペンシル:シャープペンシル,シャープペンシル,School & work
+word:book:チョコレート:チョコレート,チョコレート,General
+word:book:日本語:にほんご,日本語,School & work
+word:book:ロビー:ロビー,ロビー,General
+word:book:自動販売機:じどうはんばいき,自動販売機,Home & things
+word:book:ワイン:ワイン,ワイン,General
+word:book:地下:ちか,地下,General
+word:book:何階:なんがい,何階,Home & things
+word:book:イタリア:イタリア,イタリア,General
+word:book:スイス:スイス,スイス,General
+word:book:フランス:フランス,フランス,General
+word:book:何時:なんじ,何時,Time & calendar
+word:book:何分:なんぷん,何分,Numbers
+word:book:何曜日:なんようび,何曜日,Time & calendar
+word:book:何番:なんばん,何番,Numbers
+word:book:新幹線:しんかんせん,新幹線,Places & travel
+word:book:何年:なんねん,何年,Numbers
+word:book:何月:なんがつ,何月,Time & calendar
+word:book:何日:なんにち,何日,Numbers
+word:book:ジュース:ジュース,ジュース,Food & drink
+word:book:ビール:ビール,ビール,Food & drink
+word:book:ビデオ:ビデオ,ビデオ,General
+word:book:サッカー:サッカー,サッカー,General
+word:book:はさみ:はさみ,はさみ,Home & things
+word:book:ケータイ:ケータイ,ケータイ,Home & things
+word:book:メール:メール,メール,General
+word:book:年賀状:ねんがじょう,年賀状,Time & calendar
+word:book:パンチ:パンチ,パンチ,General
+word:book:ホッチキス:ホッチキス,ホッチキス,General
+word:book:セロテープ:セロテープ,セロテープ,General
+word:book:クリスマス:クリスマス,クリスマス,General
+word:book:スペイン:スペイン,スペイン,General
+word:book:ハンサム:ハンサム,ハンサム,General
+word:book:すてき:すてき,すてき,Describing
+word:book:桜:さくら,桜,Nature & weather
+word:book:寮:りょう,寮,General
+word:book:富士山:ふじさん,富士山,General
+word:book:野球:やきゅう,野球,General
+word:book:ダンス:ダンス,ダンス,General
+word:book:クラシック:クラシック,クラシック,Home & things
+word:book:ジャズ:ジャズ,ジャズ,General
+word:book:カラオケ:カラオケ,カラオケ,General
+word:book:歌舞伎:かぶき,歌舞伎,General
+word:book:ローマ字:ローマじ,ローマ字,General
+word:book:チケット:チケット,チケット,Places & travel
+word:book:男の人:おとこのひと,男の人,People & family
+word:book:女の人:おんなのひと,女の人,People & family
+word:book:パンダ:パンダ,パンダ,General
+word:book:象:ぞう,象,General
+word:book:電池:でんち,電池,General
+word:book:スイッチ:スイッチ,スイッチ,General
+word:book:コンビニ:コンビニ,コンビニ,Places & travel
+word:book:乗り場:のりば,乗り場,Places & travel
+word:book:県:けん,県,Places & travel
+word:book:コーナー:コーナー,コーナー,Places & travel
+word:book:りんご:りんご,りんご,General
+word:book:みかん:みかん,みかん,General
+word:book:アイスクリーム:アイスクリーム,アイスクリーム,General
+word:book:どのくらい:どのくらい,どのくらい,Describing
+word:book:全部で:ぜんぶで,全部で,General
+word:book:船便:ふなびん,船便,Nature & weather
+word:book:航空便:こうくうびん,航空便,General
+word:book:オーストラリア:オーストラリア,オーストラリア,General
+word:book:すき焼き:すきやき,すき焼き,Food & drink
+word:book:刺身:さしみ,刺身,Food & drink
+word:book:すし:すし,すし,General
+word:book:てんぷら:てんぷら,てんぷら,General
+word:book:レモン:レモン,レモン,General
+word:book:生け花:いけばな,生け花,Nature & weather
+word:book:紅葉:もみじ,紅葉,Time & calendar
+word:book:どちらも:どちらも,どちらも,General
+word:book:ずっと:ずっと,ずっと,Places & travel
+word:book:シンガポール:シンガポール,シンガポール,General
+word:book:美術:びじゅつ,美術,General
+word:book:釣り:つり,釣り,General
+word:book:スキー:スキー,スキー,General
+word:book:週末:しゅうまつ,週末,Time & calendar
+word:book:何か:なにか,何か,General
+word:book:どこか:どこか,どこか,General
+word:book:定食:ていしょく,定食,Food & drink
+word:book:牛どん:ぎゅうどん,牛どん,Food & drink
+word:book:別々に:べつべつに,別々に,General
+word:book:エアコン:エアコン,エアコン,General
+word:book:パスポート:パスポート,パスポート,General
+word:book:読み方:よみかた,読み方,School & work
+word:book:ゆっくり:ゆっくり,ゆっくり,General
+word:book:あとで:あとで,あとで,General
+word:book:もう少し:もうすこし,もう少し,General
+word:book:資料:しりょう,資料,General
+word:book:カタログ:カタログ,カタログ,General
+word:book:時刻表:じこくひょう,時刻表,General
+word:book:製品:せいひん,製品,General
+word:book:電子辞書:でんしじしょ,電子辞書,School & work
+word:book:市役所:しやくしょ,市役所,Places & travel
+word:book:独身:どくしん,独身,General
+word:book:下ろす:おろす,下ろす,Actions
+word:book:見学する:けんがくする,見学する,Actions
+word:book:サービス:サービス,サービス,General
+word:book:ジョギング:ジョギング,ジョギング,General
+word:book:どうやって:どうやって,どうやって,General
+word:book:次に:つぎに,次に,General
+word:book:キャッシュカード:キャッシュカード,キャッシュカード,Places & travel
+word:book:暗証番号:あんしょうばんごう,暗証番号,General
+word:book:金額:きんがく,金額,Home & things
+word:book:確認:かくにん,確認,General
+word:book:持って行く:もっていく,持って行く,Actions
+word:book:持って来る:もってくる,持って来る,Actions
+word:book:残業する:ざんぎょうする,残業する,Actions
+word:book:出張する:しゅっちょうする,出張する,Actions
+word:book:禁煙:きんえん,禁煙,Phrases
+word:book:保険証:ほけんしょう,保険証,Body & health
+word:book:ですから:ですから,ですから,General
+word:book:換える:かえる,換える,Actions
+word:book:現金:げんきん,現金,General
+word:book:馬:うま,馬,General
+word:book:インターネット:インターネット,インターネット,General
+word:book:故郷:ふるさと,故郷,General
+word:book:ゴルフ:ゴルフ,ゴルフ,General
+word:book:相撲:すもう,相撲,General
+word:book:調子:ちょうし,調子,General
+word:book:一度も:いちども,一度も,General
+word:book:乾杯:かんぱい,乾杯,Phrases
+word:book:ダイエット:ダイエット,ダイエット,General
+word:book:修理する:しゅうりする,修理する,Actions
+word:book:ううん:ううん,ううん,Phrases
+word:book:ビザ:ビザ,ビザ,General
+word:book:気をつける:きをつける,気をつける,Actions
+word:book:留学する:りゅうがくする,留学する,Actions
+word:book:むだ:むだ,むだ,General
+word:book:物価:ぶっか,物価,General
+word:book:アニメ:アニメ,アニメ,General
+word:book:デザイン:デザイン,デザイン,General
+word:book:天才:てんさい,天才,General
+word:book:地球:ちきゅう,地球,Nature & weather
+word:book:カンガルー:カンガルー,カンガルー,General
+word:book:ロボット:ロボット,ロボット,General
+word:book:ユーモア:ユーモア,ユーモア,General
+word:book:家賃:やちん,家賃,General
+word:book:和室:わしつ,和室,School & work
+word:book:サイズ:サイズ,サイズ,General
+word:book:信号:しんごう,信号,Places & travel
+word:book:何回も:なんかいも,何回も,Numbers
+word:book:連れて行く:つれていく,連れて行く,Actions
+word:book:連れて来る:つれてくる,連れて来る,Actions
+word:book:引っ越し:ひっこし,引っ越し,Home & things
+word:book:ホームステイ:ホームステイ,ホームステイ,General
+word:book:自分で:じぶんで,自分で,People & family
+word:book:ほかに:ほかに,ほかに,General
+word:book:チャンス:チャンス,チャンス,General
+word:book:転勤する:てんきんする,転勤する,Actions
+word:book:ベトナム:ベトナム,ベトナム,General
+word:book:診る:みる,診る,Actions
+word:book:運動会:うんどうかい,運動会,Time & calendar
+word:book:盆踊り:ぼんおどり,盆踊り,General
+word:book:フリーマーケット:フリーマーケット,フリーマーケット,General
+word:book:ボランティア:ボランティア,ボランティア,General
+word:book:平日:へいじつ,平日,Time & calendar
+word:book:直接:ちょくせつ,直接,General
+word:book:いつでも:いつでも,いつでも,Time & calendar
+word:book:どこでも:どこでも,どこでも,General
+word:book:だれでも:だれでも,だれでも,General
+word:book:何でも:なんでも,何でも,General
+word:book:片づく:かたづく,片づく,Actions
+word:book:燃えるごみ:もえるごみ,燃えるごみ,General
+word:book:置き場:おきば,置き場,Places & travel
+word:book:瓶:びん,瓶,Food & drink
+word:book:缶:かん,缶,General
+word:book:宇宙:うちゅう,宇宙,General
+word:book:宇宙船:うちゅうせん,宇宙船,General
+word:book:宇宙飛行士:うちゅうひこうし,宇宙飛行士,General
+word:book:飼う:かう,飼う,Actions
+word:book:波:なみ,波,General
+word:book:花火:はなび,花火,General
+word:book:クリーニング:クリーニング,クリーニング,General
+word:book:マンション:マンション,マンション,General
+word:book:キッチン:キッチン,キッチン,Food & drink
+word:book:ほかの:ほかの,ほかの,General
+word:book:家具:かぐ,家具,Home & things
+word:book:主人公:しゅじんこう,主人公,General
+word:book:不思議:ふしぎ,不思議,General
+word:book:自由に:じゆうに,自由に,General
+word:book:売れる:うれる,売れる,Actions
+word:book:メモする:メモする,メモする,Actions
+word:book:偉い:えらい,偉い,Describing
+word:book:美容院:びよういん,美容院,Body & health
+word:book:人気:にんき,人気,General
+word:book:ガム:ガム,ガム,General
+word:book:給料:きゅうりょう,給料,General
+word:book:ボーナス:ボーナス,ボーナス,General
+word:book:ゲーム:ゲーム,ゲーム,Home & things
+word:book:ドラマ:ドラマ,ドラマ,Home & things
+word:book:歌手:かしゅ,歌手,General
+word:book:小説家:しょうせつか,小説家,General
+word:book:実は:じつは,実は,General
+word:book:お知らせ:おしらせ,お知らせ,General
+word:book:参加する:さんかする,参加する,Actions
+word:book:日にち:ひにち,日にち,Time & calendar
+word:book:体育館:たいいくかん,体育館,General
+word:book:無料:むりょう,無料,General
+word:book:誘う:さそう,誘う,Actions
+word:book:イベント:イベント,イベント,General
+word:book:破れる:やぶれる,破れる,Actions
+word:book:付く:つく,付く,Actions
+word:book:外れる:はずれる,外れる,Actions
+word:book:ふく:ふく,ふく,Actions
+word:book:袋:ふくろ,袋,Home & things
+word:book:書類:しょるい,書類,General
+word:book:駅員:えきいん,駅員,Places & travel
+word:book:スピーチ:スピーチ,スピーチ,General
+word:book:網棚:あみだな,網棚,General
+word:book:針:はり,針,Body & health
+word:book:駅前:えきまえ,駅前,Places & travel
+word:book:燃える:もえる,燃える,Actions
+word:book:戻す:もどす,戻す,Actions
+word:book:まとめる:まとめる,まとめる,Actions
+word:book:ミーティング:ミーティング,ミーティング,School & work
+word:book:ガイドブック:ガイドブック,ガイドブック,General
+word:book:ポスター:ポスター,ポスター,General
+word:book:予定表:よていひょう,予定表,General
+word:book:ごみ箱:ごみばこ,ごみ箱,General
+word:book:リュック:リュック,リュック,General
+word:book:非常時:ひじょうじ,非常時,General
+word:book:懐中電灯:かいちゅうでんとう,懐中電灯,General
+word:book:目が覚める:めがさめる,目が覚める,Actions
+word:book:申し込む:もうしこむ,申し込む,Actions
+word:book:休憩する:きゅうけいする,休憩する,Actions
+word:book:連休:れんきゅう,連休,General
+word:book:発表:はっぴょう,発表,General
+word:book:結婚式:けっこんしき,結婚式,General
+word:book:葬式:そうしき,葬式,General
+word:book:本社:ほんしゃ,本社,Body & health
+word:book:支店:してん,支店,School & work
+word:book:大学院:だいがくいん,大学院,School & work
+word:book:温泉:おんせん,温泉,Time & calendar
+word:book:入学試験:にゅうがくしけん,入学試験,Places & travel
+word:book:閉じる:とじる,閉じる,Actions
+word:book:都会:とかい,都会,Places & travel
+word:book:成功する:せいこうする,成功する,Actions
+word:book:合格する:ごうかくする,合格する,Actions
+word:book:冷やす:ひやす,冷やす,Actions
+word:book:やけど:やけど,やけど,General
+word:book:せき:せき,せき,General
+word:book:インフルエンザ:インフルエンザ,インフルエンザ,General
+word:book:太陽:たいよう,太陽,Nature & weather
+word:book:エンジン:エンジン,エンジン,General
+word:book:チーム:チーム,チーム,General
+word:book:遅く:おそく,遅く,Time & calendar
+word:book:こんなに:こんなに,こんなに,General
+word:book:ヨーロッパ:ヨーロッパ,ヨーロッパ,General
+word:book:胃:い,胃,Body & health
+word:book:ストレス:ストレス,ストレス,General
+word:book:宝くじ:たからくじ,宝くじ,General
+word:book:当たる:あたる,当たる,Actions
+word:book:健康:けんこう,健康,Body & health
+word:book:恋愛:れんあい,恋愛,General
+word:book:恋人:こいびと,恋人,General
+word:book:あきらめる:あきらめる,あきらめる,Actions
+word:book:守る:まもる,守る,Actions
+word:book:外す:はずす,外す,Actions
+word:book:リサイクルする:リサイクルする,リサイクルする,Actions
+word:book:マーク:マーク,マーク,General
+word:book:ボール:ボール,ボール,Home & things
+word:book:締め切り:しめきり,締め切り,General
+word:book:立入禁止:たちいりきんし,立入禁止,Phrases
+word:book:非常口:ひじょうぐち,非常口,Places & travel
+word:book:割引:わりびき,割引,General
+word:book:飲み放題:のみほうだい,飲み放題,People & family
+word:book:使用中:しようちゅう,使用中,General
+word:book:罰金:ばっきん,罰金,General
+word:book:助け合う:たすけあう,助け合う,Actions
+word:book:もともと:もともと,もともと,General
+word:book:相手:あいて,相手,People & family
+word:book:組み立てる:くみたてる,組み立てる,Actions
+word:book:気がつく:きがつく,気がつく,Actions
+word:book:城:しろ,城,General
+word:book:説明書:せつめいしょ,説明書,General
+word:book:図:ず,図,General
+word:book:矢印:やじるし,矢印,General
+word:book:紺:こん,紺,General
+word:book:ソース:ソース,ソース,General
+word:book:茶道:さどう,茶道,Food & drink
+word:book:先に:さきに,先に,Numbers
+word:book:載せる:のせる,載せる,Actions
+word:book:材料:ざいりょう,材料,General
+word:book:たまねぎ:たまねぎ,たまねぎ,General
+word:book:調味料:ちょうみりょう,調味料,General
+word:book:なべ:なべ,なべ,General
+word:book:煮る:にる,煮る,Actions
+word:book:煮える:にえる,煮える,Actions
+word:book:どんぶり:どんぶり,どんぶり,Food & drink
+word:book:クリックする:クリックする,クリックする,Actions
+word:book:入力:にゅうりょく,入力,General
+word:book:海外:かいがい,海外,Places & travel
+word:book:山登り:やまのぼり,山登り,Nature & weather
+word:book:許可:きょか,許可,General
+word:book:丸:まる,丸,General
+word:book:ふりがな:ふりがな,ふりがな,School & work
+word:book:設備:せつび,設備,General
+word:book:レバー:レバー,レバー,General
+word:book:キー:キー,キー,Home & things
+word:book:ひも:ひも,ひも,General
+word:book:炊飯器:すいはんき,炊飯器,Food & drink
+word:book:それなら:それなら,それなら,General
+word:book:夜行バス:やこうバス,夜行バス,Places & travel
+word:book:旅行社:りょこうしゃ,旅行社,Places & travel
+word:book:詳しい:くわしい,詳しい,Describing
+word:book:スキー場:スキーじょう,スキー場,General
+word:book:ことわざ:ことわざ,ことわざ,General
+word:book:仲よく:なかよく,仲よく,General
+word:book:貯金する:ちょきんする,貯金する,Actions
+word:book:腐る:くさる,腐る,Actions
+word:book:剣道:けんどう,剣道,General
+word:book:ラッシュ:ラッシュ,ラッシュ,Time & calendar
+word:book:曲:きょく,曲,Home & things
+word:book:かなり:かなり,かなり,General
+word:book:絶対に:ぜったいに,絶対に,General
+word:book:お客様:おきゃくさま,お客様,People & family
+word:book:汚す:よごす,汚す,Actions
+word:book:発明する:はつめいする,発明する,Actions
+word:book:発見する:はっけんする,発見する,Actions
+word:book:麦:むぎ,麦,General
+word:book:石油:せきゆ,石油,General
+word:book:原料:げんりょう,原料,Home & things
+word:book:インスタントラーメン:インスタントラーメン,インスタントラーメン,Food & drink
+word:book:デート:デート,デート,Time & calendar
+word:book:世界中:せかいじゅう,世界中,Nature & weather
+word:book:世紀:せいき,世紀,General
+word:book:何語:なにご,何語,School & work
+word:book:オリンピック:オリンピック,オリンピック,General
+word:book:ロシア:ロシア,ロシア,General
+word:book:その後:そのご,その後,Time & calendar
+word:book:世界遺産:せかいいさん,世界遺産,Nature & weather
+word:book:金色:きんいろ,金色,General
+word:book:本物:ほんもの,本物,Home & things
+word:book:金:きん,金,General
+word:book:豪華:ごうか,豪華,General
+word:book:仲間:なかま,仲間,People & family
+word:book:ねずみ:ねずみ,ねずみ,General
+word:book:電源:でんげん,電源,General
+word:book:きちんと:きちんと,きちんと,General
+word:book:整理する:せいりする,整理する,Actions
+word:book:方法:ほうほう,方法,General
+word:book:はんこ:はんこ,はんこ,General
+word:book:双子:ふたご,双子,General
+word:book:姉妹:しまい,姉妹,General
+word:book:性格:せいかく,性格,General
+word:book:おとなしい:おとなしい,おとなしい,Describing
+word:book:気が強い:きがつよい,気が強い,Describing
+word:book:年齢:ねんれい,年齢,General
+word:book:がっかりする:がっかりする,がっかりする,Actions
+word:book:離婚する:りこんする,離婚する,Actions
+word:book:首相:しゅしょう,首相,General
+word:book:津波:つなみ,津波,General
+word:book:雷:かみなり,雷,General
+word:book:ハイキング:ハイキング,ハイキング,General
+word:book:見合い:みあい,見合い,Describing
+word:book:操作する:そうさする,操作する,Actions
+word:book:フロント:フロント,フロント,Places & travel
+word:book:タオル:タオル,タオル,General
+word:book:トラック:トラック,トラック,General
+word:book:ぶつかる:ぶつかる,ぶつかる,Actions
+word:book:今では:いまでは,今では,General
+word:book:成人式:せいじんしき,成人式,General
+word:book:伝統的:でんとうてき,伝統的,General
+word:book:数える:かぞえる,数える,Actions
+word:book:測る:はかる,測る,Actions
+word:book:確かめる:たしかめる,確かめる,Actions
+word:book:到着する:とうちゃくする,到着する,Actions
+word:book:酔う:よう,酔う,Actions
+word:book:忘年会:ぼうねんかい,忘年会,Time & calendar
+word:book:新年会:しんねんかい,新年会,Time & calendar
+word:book:大会:たいかい,大会,General
+word:book:マラソン:マラソン,マラソン,General
+word:book:コンテスト:コンテスト,コンテスト,General
+word:book:まちがい:まちがい,まちがい,Describing
+word:book:傷:きず,傷,Body & health
+word:book:年寄り:としより,年寄り,People & family
+word:book:長さ:ながさ,長さ,General
+word:book:重さ:おもさ,重さ,General
+word:book:高さ:たかさ,高さ,General
+word:book:大きさ:おおきさ,大きさ,General
+word:book:成績:せいせき,成績,General
+word:book:ところで:ところで,ところで,General
+word:book:様子:ようす,様子,General
+word:book:事件:じけん,事件,General
+word:book:積む:つむ,積む,Actions
+word:book:急に:きゅうに,急に,General
+word:book:動かす:うごかす,動かす,Actions
+word:book:犯人:はんにん,犯人,General
+word:book:手に入れる:てにいれる,手に入れる,Actions
+word:book:今でも:いまでも,今でも,Time & calendar
+word:book:お年玉:おとしだま,お年玉,Time & calendar
+word:book:情報:じょうほう,情報,General
+word:book:猿:さる,猿,General
+word:book:えさ:えさ,えさ,General
+word:book:絵本:えほん,絵本,School & work
+word:book:絵はがき:えはがき,絵はがき,Home & things
+word:book:ドライバー:ドライバー,ドライバー,General
+word:book:幼稚園:ようちえん,幼稚園,General
+word:book:温度:おんど,温度,Nature & weather
+word:book:孫:まご,孫,People & family
+word:book:管理人:かんりにん,管理人,General
+word:book:ひとこと:ひとこと,ひとこと,General
+word:book:昔話:むかしばなし,昔話,General
+word:book:かめ:かめ,かめ,General
+word:book:助ける:たすける,助ける,Actions
+word:book:お姫様:おひめさま,お姫様,General
+word:book:暮らす:くらす,暮らす,Actions
+word:book:陸:りく,陸,General
+word:book:煙:けむり,煙,General
+word:book:真っ白:まっしろ,真っ白,General
+word:book:中身:なかみ,中身,Places & travel
+word:book:混ぜる:まぜる,混ぜる,Actions
+word:book:計算する:けいさんする,計算する,Actions
+word:book:弁護士:べんごし,弁護士,General
+word:book:音楽家:おんがくか,音楽家,General
+word:book:自然:しぜん,自然,Nature & weather
+word:book:平和:へいわ,平和,General
+word:book:目的:もくてき,目的,General
+word:book:論文:ろんぶん,論文,School & work
+word:book:ミキサー:ミキサー,ミキサー,General
+word:book:やかん:やかん,やかん,General
+word:book:ふた:ふた,ふた,General
+word:book:栓抜き:せんぬき,栓抜き,Food & drink
+word:book:缶切り:かんきり,缶切り,General
+word:book:缶詰:かんづめ,缶詰,Food & drink
+word:book:ふろしき:ふろしき,ふろしき,Home & things
+word:book:そろばん:そろばん,そろばん,General
+word:book:体温計:たいおんけい,体温計,Nature & weather
+word:book:国連:こくれん,国連,General
+word:book:ローン:ローン,ローン,General
+word:book:カップめん:カップめん,カップめん,Food & drink
+word:book:めん:めん,めん,Food & drink
+word:book:広める:ひろめる,広める,Actions
+word:book:注ぐ:そそぐ,注ぐ,Actions
+word:book:減る:へる,減る,Actions
+word:book:切れる:きれる,切れる,Actions
+word:book:とれる:とれる,とれる,Actions
+word:book:幸せ:しあわせ,幸せ,Describing
+word:book:楽:らく,楽,Describing
+word:book:パンフレット:パンフレット,パンフレット,General
+word:book:今にも:いまにも,今にも,Time & calendar
+word:book:ばら:ばら,ばら,General
+word:book:ドライブ:ドライブ,ドライブ,Places & travel
+word:book:知り合う:しりあう,知り合う,Actions
+word:book:調節する:ちょうせつする,調節する,Actions
+word:book:濃い:こい,濃い,Food & drink
+word:book:涙:なみだ,涙,General
+word:book:和食:わしょく,和食,Food & drink
+word:book:洋食:ようしょく,洋食,Food & drink
+word:book:おかず:おかず,おかず,Food & drink
+word:book:量:りょう,量,General
+word:book:シングル:シングル,シングル,Home & things
+word:book:ツイン:ツイン,ツイン,Home & things
+word:book:洗濯物:せんたくもの,洗濯物,Home & things
+word:book:カット:カット,カット,General
+word:book:シャンプー:シャンプー,シャンプー,General
+word:book:ショート:ショート,ショート,General
+word:book:嫌がる:いやがる,嫌がる,Actions
+word:book:順序:じゅんじょ,順序,General
+word:book:表現:ひょうげん,表現,General
+word:book:信じる:しんじる,信じる,Actions
+word:book:キャンセルする:キャンセルする,キャンセルする,Actions
+word:book:保証書:ほしょうしょ,保証書,General
+word:book:領収書:りょうしゅうしょ,領収書,General
+word:book:キャンプ:キャンプ,キャンプ,General
+word:book:中止:ちゅうし,中止,General
+word:book:梅:うめ,梅,General
+word:book:無理に:むりに,無理に,Numbers
+word:book:係員:かかりいん,係員,People & family
+word:book:コース:コース,コース,School & work
+word:book:スタート:スタート,スタート,General
+word:book:優勝する:ゆうしょうする,優勝する,Actions
+word:book:悩み:なやみ,悩み,General
+word:book:目覚まし:めざまし,目覚まし,Home & things
+word:book:回答:かいとう,回答,School & work
+word:book:それでも:それでも,それでも,General
+word:book:届く:とどく,届く,Actions
+word:book:宅配便:たくはいびん,宅配便,Home & things
+word:book:半年:はんとし,半年,Numbers
+word:book:たった今:たったいま,たった今,Time & calendar
+word:book:床:ゆか,床,Home & things
+word:book:転ぶ:ころぶ,転ぶ,Actions
+word:book:慌てて:あわてて,慌てて,General
+word:book:順番に:じゅんばんに,順番に,General
+word:book:出来事:できごと,出来事,General
+word:book:実験:じっけん,実験,General
+word:book:データ:データ,データ,General
+word:book:パトカー:パトカー,パトカー,Places & travel
+word:book:救急車:きゅうきゅうしゃ,救急車,General
+word:book:賛成:さんせい,賛成,General
+word:book:大統領:だいとうりょう,大統領,Places & travel
+word:book:婚約する:こんやくする,婚約する,Actions
+word:book:化粧:けしょう,化粧,General
+word:book:長生き:ながいき,長生き,General
+word:book:録音する:ろくおんする,録音する,Actions
+word:book:塾:じゅく,塾,School & work
+word:book:ファイル:ファイル,ファイル,General
+word:book:営業:えいぎょう,営業,School & work
+word:book:小学生:しょうがくせい,小学生,School & work
+word:book:習字:しゅうじ,習字,General
+word:book:過ごす:すごす,過ごす,Actions
+word:book:バス停:バスてい,バス停,Places & travel
+word:book:奥様:おくさま,奥様,People & family
+word:book:経歴:けいれき,経歴,General
+word:book:医学部:いがくぶ,医学部,Body & health
+word:book:目指す:めざす,目指す,Actions
+word:book:開発する:かいはつする,開発する,Actions
+word:book:講演会:こうえんかい,講演会,General
+word:book:存じる:ぞんじる,存じる,Actions
+word:book:お目にかかる:おめにかかる,お目にかかる,Actions
+word:book:ガイド:ガイド,ガイド,General
+word:book:メールアドレス:メールアドレス,メールアドレス,General
+word:book:スケジュール:スケジュール,スケジュール,General
+word:book:緊張する:きんちょうする,緊張する,Actions
+word:book:賞金:しょうきん,賞金,Home & things
+word:book:きりん:きりん,きりん,General
+word:book:かなう:かなう,かなう,Actions
+word:book:応援する:おうえんする,応援する,Actions
+word:book:心から:こころから,心から,Body & health
+word:book:感謝する:かんしゃする,感謝する,Actions

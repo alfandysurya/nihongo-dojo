@@ -8,6 +8,7 @@ import type {
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
 import { applyRating, ladder, cardId } from '../domain/srs';
+import { withLearnedLessons } from '../domain/lessonDone';
 import { gainExtra, pointsOf } from '../domain/points';
 import type { Exercise, ExerciseResult } from '../domain/exercise';
 import { facetsFor } from '../domain/session';
@@ -279,11 +280,12 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
 
   const index = await getIndex();
   const lessons = await db.lessons.toArray();
-  const done = new Set(lessons.map((l) => l.lessonId));
+  const cards = await db.cards.toArray();
+  const done = withLearnedLessons(new Map(lessons.map((l) => [l.lessonId, l])), cards, [index.n5, index.n4], index.item);
   const path = [...index.n5.lessons, ...index.n4.lessons];
   const firstOpen = path.find((l) => !done.has(l.id));
   const level: 'n5' | 'n4' = firstOpen ? (index.n5.lessons.includes(firstOpen) ? 'n5' : 'n4') : 'n4';
-  const withCards = new Set((await db.cards.toArray()).map((c) => c.itemId));
+  const withCards = new Set(cards.map((c) => c.itemId));
   // Only words you haven't started and haven't seen as word of the day in the last 14 days.
   const recent = await recentOf();
   const fresh = (id: string) => !withCards.has(id) && !recent.has(id) && id !== have?.wordId;

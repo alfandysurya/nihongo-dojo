@@ -12,6 +12,8 @@ describe('example sentences', () => {
     expect(containsWord('秋分の日', '秋')).toBe(false)
     expect(containsWord('飲み物を差し上げましょうか。', '上げ')).toBe(false)
     expect(containsWord('私が見る', '見る')).toBe(true)
+    expect(containsWord('彼女はブラインドを降ろした。', 'インド')).toBe(false)
+    expect(containsWord('彼はインドへ行った。', 'インド')).toBe(true)
   })
   it('prefers short sentences with known kanji', () => {
     const mk = (ja: string, grade = 5): SrcSentence => ({ ja, en: ja, word: '', furi: [[ja]], grade })

@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS } from '../domain/model';
 import { writingPref } from '../app/writingPref';
 import { dueCutoff, studyDate } from '../domain/time';
 import { isServed } from '../domain/srs';
+import { withLearnedLessons } from '../domain/lessonDone';
 import { computeStreak } from '../domain/streak';
 import { levelProgress } from '../domain/xp';
 import { applyOverride, bankToItem, metDates, xpByDate } from './derive';
@@ -33,6 +34,13 @@ export function useDueCards(now: number): Card[] | undefined {
 export function useLessons(): Map<string, LessonRow> | undefined {
   const rows = useLiveQuery(() => db.lessons.toArray(), []);
   return useMemo(() => (rows ? new Map(rows.map((l) => [l.lessonId, l])) : undefined), [rows]);
+}
+/** Finished lessons: the saved rows, plus N5 and N4 lessons whose items you had already learned (see domain/lessonDone.ts). */
+export function useDoneLessons(): Map<string, LessonRow> | undefined {
+  const content = useContent();
+  const rows = useLessons();
+  const cards = useCards();
+  return useMemo(() => (content && rows && cards ? withLearnedLessons(rows, cards, [content.n5, content.n4], content.item) : undefined), [content, rows, cards]);
 }
 export function useActivity(): ActivityRow[] | undefined {
   return useLiveQuery(() => db.activity.toArray(), []);

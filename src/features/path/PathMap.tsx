@@ -5,7 +5,7 @@ import { useContent, type ContentIndex } from '../../content/load';
 import type { Lesson, Skill, Track } from '../../content/types';
 import type { Card } from '../../domain/model';
 import { skillStrength } from '../../domain/srs';
-import { useCards, useLessons, useToday } from '../../data/queries';
+import { useCards, useDoneLessons, useToday } from '../../data/queries';
 import { Card as Panel } from '../../ui/Card';
 import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
 
@@ -173,7 +173,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
 
 export default function PathMap() {
   const content = useContent();
-  const lessons = useLessons();
+  const lessons = useDoneLessons();
   const cards = useCards();
   const now = useMemo(() => Date.now(), []);
   const today = useToday(now);

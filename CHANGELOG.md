@@ -6,10 +6,17 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Changed
+- The N5 and N4 paths now follow Minna no Nihongo: N5 is lessons 1 to 25 (book I) and N4 is lessons 26 to 50 (book II), each
+  ending with the JLPT words and kanji the book leaves out. Reviews, levels, XP and streaks are unchanged, and lessons whose
+  words you already know show as done.
+
 ### Added
+- 540 everyday words that Minna no Nihongo teaches and the JLPT lists lack.
 - Word cards ("New word" and "Remember this one") show stroke order for the word's N5/N4 kanji, like kanji cards do.
 
 ### Fixed
+- Example sentences no longer match a katakana word inside a longer one (カーペット for ペット).
 - Writing stroke by stroke: tracing the blue guide now counts as right, also when your earlier strokes were small or off to one
   side.
 

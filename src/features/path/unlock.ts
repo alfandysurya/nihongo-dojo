@@ -4,14 +4,18 @@ import type { LessonRow } from '../../domain/model';
 
 export type NodeState = 'done' | 'current' | 'locked';
 
-/** A lesson unlocks when the previous lesson in its track is complete; the first of each track is always open. */
+/** The first unfinished lesson of a track is open and the ones after it are locked. Finished lessons can be anywhere: the
+ *  book order spread out what was learned on the old path. */
 export function lessonStates(track: Track, done: Map<string, LessonRow>): Map<string, NodeState> {
   const out = new Map<string, NodeState>();
-  track.lessons.forEach((l, i) => {
+  let open = false;
+  for (const l of track.lessons) {
     if (done.has(l.id)) out.set(l.id, 'done');
-    else if (i === 0 || done.has(track.lessons[i - 1].id)) out.set(l.id, 'current');
-    else out.set(l.id, 'locked');
-  });
+    else {
+      out.set(l.id, open ? 'locked' : 'current');
+      open = true;
+    }
+  }
   return out;
 }
 
@@ -22,13 +26,12 @@ export function trackComplete(track: Track, done: Map<string, LessonRow>): boole
 /** The next lesson to continue: in the track of the most recently completed lesson, else the first open one (kana, N5, N4). */
 export function nextLesson(c: ContentIndex, done: Map<string, LessonRow>): Lesson | null {
   const tracks: Track[] = [c.kana, c.n5, c.n4];
-  const firstOpen = (t: Track) => t.lessons.find((l) => !done.has(l.id) && lessonStates(t, done).get(l.id) === 'current') ?? null;
+  const firstOpen = (t: Track) => t.lessons.find((l) => !done.has(l.id)) ?? null;
+  // By id prefix, so a lesson finished on the old path still says which level you were studying.
   let latest: { at: number; track: Track } | null = null;
-  for (const t of tracks) {
-    for (const l of t.lessons) {
-      const row = done.get(l.id);
-      if (row && (!latest || row.completedAt > latest.at)) latest = { at: row.completedAt, track: t };
-    }
+  for (const [id, row] of done) {
+    const track = tracks.find((t) => id.startsWith(`lesson:${t.id}:`));
+    if (track && row.completedAt > (latest?.at ?? 0)) latest = { at: row.completedAt, track };
   }
   if (latest) {
     const l = firstOpen(latest.track);

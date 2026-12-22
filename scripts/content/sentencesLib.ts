@@ -50,14 +50,16 @@ export function needles(w: WordIn): string[] {
 }
 
 const HIRA = /[\u3041-\u309f]/
+const KATA = /[\u30a1-\u30fa\u30fc]/
 /** True when `needle` appears as its own word: not glued to a kanji (or, for kana words, to kana) before it,
- *  and a one-kanji word not followed by another kanji (赤 but not 赤字). */
+ *  a katakana word not part of a longer one (インド but not ブラインド), and a one-kanji word not followed by another kanji (赤 but not 赤字). */
 export function containsWord(text: string, needle: string): boolean {
   for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + 1)) {
     const prev = text[i - 1] ?? ''
     const next = text[i + needle.length] ?? ''
     if (prev && KANJI.test(prev)) continue
     if (prev && HIRA.test(needle[0]!) && HIRA.test(prev)) continue
+    if (KATA.test(needle[0]!) && (KATA.test(prev) || KATA.test(next))) continue
     if (needle.length === 1 && next && KANJI.test(next)) continue
     // compound verbs: 差し上げる, 仰ぎ見る (verb stem ending in an i-row kana, then the word)
     if (KANJI.test(needle[0]!) && /[いきぎしじちにひびみり]/.test(prev) && KANJI.test(text[i - 2] ?? '')) continue
