@@ -66,6 +66,7 @@ it('goes out when the app is hidden, or when a paused voice never ends', () => {
   send('start'); wait(8000);
   expect(lit()).toBe('');
   fireEvent.click(screen.getByRole('button', { name: 'Play pronunciation' }));
+  wait(300); // the stuck voice is cancelled first
   send('start'); wait(80);
   expect(lit()).toBe('私 Watashi');
   const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');

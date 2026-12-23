@@ -157,7 +157,7 @@ function Appearance() {
           <p className="mt-2 text-xs text-muted">{onSilent ? 'Sounds play even on silent, but your music from other apps pauses while Nihongo Dojo is open.' : 'Sounds mix with your music. When the ring/silent switch is on silent, the app stays quiet too.'}</p>
         </>
       ) : null}
-      <button type="button" onClick={() => { play('correct'); speak('こんにちは'); }} className="mt-2 min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test sound</button>
+      <button type="button" data-speaks onClick={() => { play('correct'); speak('こんにちは'); }} className="mt-2 min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test sound</button>
     </Card>
   );
 }

@@ -40,6 +40,7 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   the romaji, and the words to come are faded.
 
 ### Fixed
+- iPhone: a sentence or word you tap is now said also when another one was still playing.
 - Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.
 - Lessons and reviews: each question starts at its top, also when the one before it was scrolled down.
 - Example sentences no longer match a katakana word inside a longer one (カーペット for ペット).
