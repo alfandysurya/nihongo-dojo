@@ -157,7 +157,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   return (
     <section className={open ? 'mb-6' : 'mb-4'} aria-label={skill.title}>
       {/* The top row is the same open or folded, so the arrow stays put and only turns. */}
-      <div data-path-stop={(open ? doneCount > 0 || hasCurrent : allDone) ? 'done' : 'locked'} className={`rounded-2xl border-2 bg-surface-2 ${allDone ? 'border-primary' : 'border-border'}`}>
+      <div data-path-stop={(open ? doneCount > 0 || hasCurrent : allDone) ? 'done' : 'locked'} className={`rounded-2xl border-2 bg-surface-2 ${allDone ? 'border-primary' : doneCount > 0 || hasCurrent ? 'border-dashed border-primary' : 'border-border'}`}>
         <h3>
           <button type="button" onClick={() => setTapped(!open)} aria-expanded={open} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-1 text-left">
             <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
