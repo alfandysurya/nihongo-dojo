@@ -20,6 +20,7 @@ function ListenPrompt({ audio, instruction }: { audio: string; instruction: stri
       <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-6 md:py-10 short:gap-2 short:py-3">
         <button
           type="button"
+          data-speaks
           aria-label="Play the word"
           onClick={() => speak(audio)}
           className="grid h-24 w-24 place-items-center rounded-full border-2 border-b-4 border-blue-dark bg-blue text-white active:translate-y-[2px] active:border-b-2 focus-visible:outline-3 focus-visible:outline-blue/40 md:h-28 md:w-28 short:h-16 short:w-16"
@@ -29,7 +30,7 @@ function ListenPrompt({ audio, instruction }: { audio: string; instruction: stri
             <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
           </svg>
         </button>
-        <button type="button" onClick={() => speak(audio, SLOW_RATE)} className="rounded-full border-2 border-border px-4 py-1.5 text-sm font-extrabold text-muted hover:bg-surface focus-visible:outline-3 focus-visible:outline-blue">
+        <button type="button" data-speaks onClick={() => speak(audio, SLOW_RATE)} className="rounded-full border-2 border-border px-4 py-1.5 text-sm font-extrabold text-muted hover:bg-surface focus-visible:outline-3 focus-visible:outline-blue">
           Play slowly
         </button>
       </div>

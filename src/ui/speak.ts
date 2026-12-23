@@ -25,14 +25,42 @@ export function canListen(): boolean {
   try { return (window.speechSynthesis.getVoices() ?? []).some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ja')); } catch { return false; }
 }
 
+/** iPhone Safari drops, without any error, what is said right after cancel(). Give it this long to settle. */
+const SETTLE_MS = 250;
+/** Auto-play that is due in a moment. */
+let pending: ReturnType<typeof setTimeout> | undefined;
+let cancelledAt = -Infinity;
+let waiting: ReturnType<typeof setTimeout> | undefined;
+/** The silent sound that unlocks speech (initSpeech), until it is over. */
+let silent: SpeechSynthesisUtterance | null = null;
+
+/** Stop the voice, and whatever is waiting to be said. */
+function hush(): void {
+  clearTimeout(pending);
+  clearTimeout(waiting);
+  stopFollowing();
+  const s = window.speechSynthesis;
+  // The unlocking sound is over in an instant: what comes next can queue behind it.
+  if (!(s.speaking || s.pending) || silent) return;
+  s.cancel();
+  cancelledAt = performance.now();
+}
+
 /** Say Japanese text. Kana is the safest input: kanji can be read the wrong way by TTS. */
 export function speak(text: string, rate = 0.85): void {
   if (!canSpeak() || !text) return;
+  hush();
+  const wait = cancelledAt + SETTLE_MS - performance.now();
+  // From silence it is said at once, inside the tap: Safari wants that the first time.
+  if (wait > 0) waiting = setTimeout(() => say(text, rate), wait);
+  else say(text, rate);
+}
+
+function say(text: string, rate: number): void {
   const s = window.speechSynthesis;
   // Safari can be left paused after the app was in the background, and then says nothing at all.
   if (s.paused) s.resume();
-  // Only cancel when something is playing: cancel() right before speak() can make Safari drop the new utterance.
-  if (s.speaking || s.pending) s.cancel();
+  silent = null; // from here on there is something real to cancel
   const u = new SpeechSynthesisUtterance(spokenText(text));
   u.lang = 'ja-JP';
   u.rate = rate;
@@ -54,7 +82,6 @@ export function speak(text: string, rate = 0.85): void {
 }
 
 /** Auto-play (lessons, answers): only when sound effects are on. Buttons call speak() directly. */
-let pending: ReturnType<typeof setTimeout> | undefined;
 export function autoSpeak(text: string, delayMs = 0): void {
   if (!soundOn()) return;
   clearTimeout(pending);
@@ -64,9 +91,7 @@ export function autoSpeak(text: string, delayMs = 0): void {
 
 /** Stop anything being said or about to be said (moving to the next question), so a word never plays over the next one. */
 export function stopSpeaking(): void {
-  clearTimeout(pending);
-  stopFollowing();
-  if (canSpeak()) window.speechSynthesis.cancel();
+  if (canSpeak()) hush();
 }
 
 /** The kana to say for an item: word reading, kana char, or for a kanji the reading the course teaches and quizzes
@@ -86,18 +111,22 @@ export function spokenReading(item: Item | undefined): string {
 export function initSpeech(): void {
   if (!canSpeak()) return;
   let unlocked = false;
-  const unlock = () => {
+  const unlock = (e: Event) => {
     if (unlocked) return;
+    // A finger lifted from a speaker button: its click comes next and unlocks speech with the real thing.
+    if (e.type === 'touchend' && e.target instanceof Element && e.target.closest('[data-speaks]')) return;
     unlocked = true;
     const s = window.speechSynthesis;
     if (s.paused) s.resume();
     if (s.speaking || s.pending) return; // something is already playing from this tap
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
+    silent = u;
+    u.onend = u.onerror = () => { if (silent === u) silent = null; };
     s.speak(u);
     jaVoice();
   };
-  // Bubble phase, so a speaker button's own speak() in the same tap goes first and this one stays out of its way.
+  // Bubble phase, so on click a speaker button's own speak() in the same tap goes first and this one stays out of its way.
   for (const ev of ['touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlock, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { unlocked = false; voice = undefined; }

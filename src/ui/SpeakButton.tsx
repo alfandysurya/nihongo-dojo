@@ -7,6 +7,7 @@ export function SpeakButton({ text, className = '', size = 'md' }: { text: strin
   return (
     <button
       type="button"
+      data-speaks
       aria-label="Play pronunciation"
       title="Play pronunciation"
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); speak(text); }}
