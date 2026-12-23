@@ -55,26 +55,37 @@ describe('PathMap', () => {
     expect(screen.queryByLabelText('Lesson l0, completed')).toBeNull();
     const row = screen.getByRole('button', { name: /Basics/ });
     expect(row.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('button', { name: /Vowels/ })).toBeNull(); // current group has no toggle
     fireEvent.click(row);
     expect(screen.getByLabelText('Lesson l0, completed')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Basics/ }));
     expect(screen.queryByLabelText('Lesson l0, completed')).toBeNull();
   });
 
-  it('shows what a word lesson teaches in English, Japanese and romaji, and lists it on the folded group', () => {
-    const ids = Object.keys(words);
-    const changed = [base.lessons[1]!, finished.lessons[0]!];
-    for (const l of changed) Object.assign(l, { newItemIds: ids });
+  it('the group you are working on starts open and folds the same way', () => {
+    render(<MemoryRouter><PathMap /></MemoryRouter>);
+    const row = screen.getByRole('button', { name: /Vowels/ });
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(row);
+    expect(row.isConnected).toBe(true); // the same button, so focus and the arrow stay
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByLabelText('Lesson l2, start')).toBeNull();
+  });
+
+  it('shows only Japanese beside a word lesson, and romaji and English from the info button', () => {
+    const lesson = base.lessons[1]!;
+    Object.assign(lesson, { newItemIds: Object.keys(words) });
     try {
       render(<MemoryRouter><PathMap /></MemoryRouter>);
       expect(screen.getByRole('link', { name: 'three, South Korea, card (credit card, etc.), four, seven, start' })).toBeTruthy();
-      expect(screen.getByText('South Korea')).toBeTruthy();
-      expect(screen.getByText('韓国').parentElement!.textContent).toBe('韓国 kankoku');
-      expect(screen.getByText('+2 more')).toBeTruthy();
-      expect(screen.getByRole('button', { name: /Basics.*three, South Korea/ })).toBeTruthy();
+      expect(screen.getByText('韓国')).toBeTruthy();
+      expect(screen.queryByText('South Korea')).toBeNull();
+      expect(screen.queryByText('kankoku')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /Romaji and meaning/ }));
+      expect(screen.getByRole('dialog').textContent).toContain('韓国kankokuSouth Korea');
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
     } finally {
-      for (const l of changed) Object.assign(l, { newItemIds: [] });
+      Object.assign(lesson, { newItemIds: [] });
     }
   });
 });

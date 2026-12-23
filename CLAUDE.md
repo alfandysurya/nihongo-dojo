@@ -21,5 +21,5 @@ These were tried and turned down. Don't bring them back unless asked.
 
 Also:
 - Keep phone screens compact, and show each fact once.
-- Romaji goes with Japanese text wherever it appears.
+- Romaji goes with Japanese text wherever it appears, except on the Learn path: there it is behind the info button.
 - Games and "Practice these" never move the review schedule, except for a rating the learner gives.
