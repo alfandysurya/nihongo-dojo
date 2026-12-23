@@ -1,4 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChartIcon } from '../../ui/ChartIcon';
 import { useContent, type ContentIndex } from '../../content/load';
@@ -6,7 +7,9 @@ import type { Skill, Track } from '../../content/types';
 import type { Card } from '../../domain/model';
 import { skillStrength } from '../../domain/srs';
 import { useCards, useDoneLessons, useToday } from '../../data/queries';
+import { Button } from '../../ui/Button';
 import { Card as Panel } from '../../ui/Card';
+import { Modal } from '../../ui/Modal';
 import { romaji } from '../../domain/romaji';
 import { PathLine } from './PathLine';
 import { lessonStates, nextLesson, trackComplete, type NodeState } from './unlock';
@@ -19,28 +22,19 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'grammar', label: 'Grammar' },
 ];
 
-/** Kanji with their primary meaning for the given item ids. */
-function kanjiMeanings(content: ContentIndex, ids: string[]): { char: string; meaning: string }[] {
-  return ids.flatMap((id) => {
-    const k = content.kanjiById.get(id);
-    return k ? [{ char: k.char, meaning: k.primaryMeaning || k.meanings[0] || '' }] : [];
-  });
-}
-/** One thing a lesson teaches, as shown beside its circle: English, plus the Japanese and its romaji where they fit. */
+/** One thing a lesson teaches: the path shows the Japanese, the info button adds romaji and English. Grammar has English only. */
 interface Taught { en: string; ja?: string; roma?: string }
-/** Beside a circle there is room for this many words; the rest become "+2 more". */
-const SHOWN = 3;
 
 /** "South Korea, Korea" -> "South Korea": the first meaning, with its capitals. Commas inside brackets do not split. */
 const firstMeaning = (meaning: string) => meaning.split(/[;,](?![^(]*\))/)[0]!.trim();
 
-/** What a lesson or group teaches, in English first. Empty for practice lessons. */
+/** What a lesson teaches. Empty for practice lessons. */
 function taught(content: ContentIndex, ids: string[]): Taught[] {
   return ids.flatMap((id): Taught[] => {
     const it = content.item(id);
     if (it?.kind === 'word') return [{ en: firstMeaning(it.data.meaning), ja: it.data.written, roma: romaji(it.data.reading) }];
-    if (it?.kind === 'kanji') return [{ en: it.data.primaryMeaning || it.data.meanings[0] || '', ja: it.data.char }];
-    if (it?.kind === 'kana') return [{ en: it.data.romaji, ja: it.data.char }];
+    if (it?.kind === 'kanji') return [{ en: it.data.primaryMeaning || it.data.meanings[0] || '', ja: it.data.char, roma: romaji(it.data.quizReadings.slice(0, 2).join('・')) }];
+    if (it?.kind === 'kana') return [{ en: '', ja: it.data.char, roma: it.data.romaji }];
     const g = content.grammarById.get(id);
     return g ? [{ en: g.meaning }] : [];
   });
@@ -51,7 +45,7 @@ const WIND = [0, 36, 56, 36, 0, -36, -56, -36];
 function StrengthBars({ value }: { value: number }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative flex flex-col items-end">
+    <div className="relative -ml-1">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={`Memory strength ${value} of 5. What is this?`}
         className="flex items-center gap-1.5 rounded-lg px-1 py-0.5 hover:bg-surface">
         <span className="text-[10px] font-extrabold uppercase tracking-wide text-muted">Memory</span>
@@ -61,7 +55,7 @@ function StrengthBars({ value }: { value: number }) {
         <span className="text-xs font-extrabold text-muted">{value}/5</span>
       </button>
       {open ? (
-        <p role="note" className="anim-fade-up absolute right-0 top-full z-20 mt-1 w-64 rounded-xl border-2 border-border bg-surface p-3 text-left text-xs font-semibold text-muted shadow-lg">
+        <p role="note" className="anim-fade-up absolute left-0 top-full z-20 mt-1 w-64 rounded-xl border-2 border-border bg-surface p-3 text-left text-xs font-semibold text-muted shadow-lg">
           How well you remember this group. It fills up as you get reviews right over days (1 day, 3 days, a week, a month)
           and drops one when lots of its reviews are waiting.
         </p>
@@ -76,14 +70,44 @@ const nodeStyle: Record<NodeState, string> = {
   locked: 'bg-border border-border text-muted',
 };
 
-function Node({ id, title, items, state, perfect, offset }: { id: string; title: string; items: Taught[]; state: NodeState; perfect: boolean; offset: number }) {
+/** The Japanese a lesson teaches, beside its circle. Tap it for the romaji and the English. */
+function LessonLabel({ items, right }: { items: Taught[]; right: boolean }) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const shown = [...new Set(items.map((t) => t.ja))]; // 九 is taught twice, as kyuu and ku
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`Romaji and meaning: ${shown.join('、')}`}
+        className={`flex min-h-11 max-w-full items-center gap-1.5 rounded-lg py-1 hover:bg-surface-2 ${right ? 'text-left' : 'flex-row-reverse text-right'}`}>
+        <span lang="ja" className="min-w-0 text-sm font-bold leading-tight text-text">{shown.map((ja) => <span key={ja} className="block truncate">{ja}</span>)}</span>
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-4 w-4 shrink-0 text-muted"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.6v.1" /></svg>
+      </button>
+      {/* In the page body: the circle's own box is shifted sideways, which would shift the sheet too. */}
+      {open ? createPortal(
+        <Modal open title="In this lesson" onClose={close} actions={<Button block variant="outline" onClick={close}>Close</Button>}>
+          <ul className="divide-y-2 divide-border">
+            {items.map((t, i) => (
+              <li key={i} className="flex items-baseline justify-between gap-4 py-2">
+                <span className="min-w-0"><span lang="ja" className="block text-lg font-extrabold text-text">{t.ja}</span>{t.roma}</span>
+                {t.en ? <span className="max-w-[55%] text-right text-text">{t.en}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </Modal>,
+        document.body,
+      ) : null}
+    </>
+  );
+}
+
+function Node({ id, title, items, state, perfect, offset, scrollTo }: { scrollTo: boolean; id: string; title: string; items: Taught[]; state: NodeState; perfect: boolean; offset: number }) {
   const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
   const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
-  const label = `${items.map((t) => t.en).join(', ') || title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  const label = `${items.map((t) => t.en || t.roma).join(', ') || title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
   // Open the path at your next lesson instead of the top, so you don't scroll down every time.
   const ref = useRef<HTMLDivElement>(null);
-  const isCurrent = state === 'current';
+  const isCurrent = state === 'current' && scrollTo;
   useEffect(() => {
     if (!isCurrent) return;
     const raf = requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'center' }));
@@ -99,17 +123,10 @@ function Node({ id, title, items, state, perfect, offset }: { id: string; title:
           <Link to={`/lesson/${id}`} aria-label={label} data-path-stop={state} className={base + gold}>{icon}</Link>
         )}
         {/* Beside the circle, on the roomier side, so the line between lessons stays clear. */}
-        <span style={{ maxWidth: 128 + Math.abs(offset) }} className={`absolute top-1/2 w-max -translate-y-1/2 text-xs leading-tight text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
-          {items.length ? items.slice(0, items.length > SHOWN + 1 ? SHOWN : SHOWN + 1).map((t, i) => t.roma ? (
-            <span key={i} className="block">
-              <span className="block truncate font-bold text-text">{t.en}</span>
-              <span className="block truncate"><span lang="ja">{t.ja}</span> {t.roma}</span>
-            </span>
-          ) : (
-            <span key={i} className={`block font-bold text-text ${t.ja ? 'truncate' : ''}`}>{t.ja ? <span lang="ja" className="text-sm">{t.ja} </span> : null}{t.en}</span>
-          )) : title}
-          {items.length > SHOWN + 1 ? <span className="block">+{items.length - SHOWN} more</span> : null}
-        </span>
+        <div style={{ maxWidth: 128 + Math.abs(offset) }} className={`absolute top-1/2 w-max -translate-y-1/2 text-xs leading-tight text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
+          {items.some((t) => t.ja) ? <LessonLabel items={items} right={offset <= 0} />
+            : items.length ? items.map((t, i) => <span key={i} className="block font-bold text-text">{t.en}</span>) : title}
+        </div>
       </div>
     </div>
   );
@@ -125,72 +142,39 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   startIndex: number;
 }) {
   const lessons = skill.lessonIds.map((id) => track.lessons.find((l) => l.id === id)).filter((l) => !!l);
-  const skillKanji = skill.kind === 'kanji' ? kanjiMeanings(content, skill.itemIds) : [];
+  const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
+  const allDone = lessons.length > 0 && doneCount === lessons.length;
   // Only the group you're working on is open; the rest fold to one line until tapped.
   const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
-  const [open, setOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const toggled = useRef(false);
-  // Folding swaps the button, so hand focus to its replacement without moving the page.
-  useEffect(() => {
-    if (!toggled.current) return;
-    toggled.current = false;
-    toggleRef.current?.focus({ preventScroll: true });
-  }, [open]);
-  const toggle = () => { toggled.current = true; setOpen((v) => !v); };
-  const chevron = <span aria-hidden className={`text-xl leading-none text-muted transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}>›</span>;
+  const [tapped, setTapped] = useState<boolean | null>(null);
+  const open = tapped ?? hasCurrent;
 
-  if (!hasCurrent && !open) {
-    const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
-    const allDone = lessons.length > 0 && doneCount === lessons.length;
-    // Grammar titles already say in English what the group is about.
-    const preview = skill.kind === 'grammar' ? '' : taught(content, lessons.flatMap((l) => l.newItemIds)).map((t) => t.en).join(', ');
-    return (
-      <section className="mb-4" aria-label={skill.title}>
-        <button ref={toggleRef} type="button" onClick={toggle} aria-expanded={false} data-path-stop={allDone ? 'done' : 'locked'}
-          className="flex min-h-12 w-full items-center gap-3 rounded-2xl border-2 border-border bg-surface-2 px-4 py-1 text-left">
-          <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
-            {allDone ? <><span aria-hidden>✓</span><span className="sr-only">Completed</span></>
-              : doneCount === 0 ? <><span aria-hidden>🔒</span><span className="sr-only">Not started</span></>
-              : `${doneCount}/${lessons.length}`}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate font-extrabold">{skill.title}</span>
-            {preview ? <span className="block truncate text-xs text-muted">{preview}</span> : null}
-          </span>
-          <span className="shrink-0 text-xs text-muted">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span>
-          {chevron}
-        </button>
-      </section>
-    );
-  }
   return (
-    <section className="mb-6" aria-label={skill.title}>
-      <div data-path-stop={(states.get(skill.lessonIds[0] ?? '') ?? 'locked') === 'locked' ? 'locked' : 'done'} className="mb-4 rounded-2xl border-2 border-border bg-surface-2 px-4 py-2">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-extrabold">
-            {hasCurrent ? skill.title : (
-              <button ref={toggleRef} type="button" onClick={toggle} aria-expanded className="flex min-h-11 items-center gap-2 text-left font-extrabold">
-                {skill.title}
-                {chevron}
-              </button>
-            )}
-          </h3>
-          <StrengthBars value={strength} />
+    <section className={open ? 'mb-6' : 'mb-4'} aria-label={skill.title}>
+      {/* The top row is the same open or folded, so the arrow stays put and only turns. */}
+      <div data-path-stop={(open ? doneCount > 0 || hasCurrent : allDone) ? 'done' : 'locked'} className="rounded-2xl border-2 border-border bg-surface-2">
+        <h3>
+          <button type="button" onClick={() => setTapped(!open)} aria-expanded={open} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-1 text-left">
+            <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
+              {allDone ? <><span aria-hidden>✓</span><span className="sr-only">Completed</span></>
+                : doneCount === 0 && !hasCurrent ? <><span aria-hidden>🔒</span><span className="sr-only">Not started</span></>
+                : `${doneCount}/${lessons.length}`}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-extrabold">{skill.title}</span>
+            <span className="shrink-0 text-xs text-muted">{lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}</span>
+            <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round"
+              className={`h-5 w-5 shrink-0 text-muted transition-transform motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+        </h3>
+        {open ? <div className="flex pb-2 pl-14 pr-4"><StrengthBars value={strength} /></div> : null}
+      </div>
+      {open ? (
+        <div className="mt-4 flex flex-col items-center gap-8">
+          {lessons.map((l, i) => (
+            <Node key={l.id} id={l.id} title={l.title} items={taught(content, l.newItemIds)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]!} scrollTo={tapped === null} />
+          ))}
         </div>
-        {skillKanji.length ? (
-          <p className="mt-1 text-xs text-muted">
-            {skillKanji.map((k, i) => (
-              <span key={k.char}>{i > 0 ? ' · ' : null}<span lang="ja" className="font-bold text-text">{k.char}</span> {k.meaning}</span>
-            ))}
-          </p>
-        ) : null}
-      </div>
-      <div className={`flex flex-col items-center ${skill.kind === 'vocab' ? 'gap-14 py-4' : 'gap-8'}`}>
-        {lessons.map((l, i) => (
-          <Node key={l.id} id={l.id} title={l.title} items={taught(content, l.newItemIds)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]} />
-        ))}
-      </div>
+      ) : null}
     </section>
   );
 });
