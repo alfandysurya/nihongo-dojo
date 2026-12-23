@@ -12,7 +12,7 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
-import { hasAudioSession, play, setPlayOnSilent, setSoundOn, usePlayOnSilent, useSoundOn } from '../../ui/sound';
+import { hasAudioSession, play, setPlayOnSilent, setSoundOn, soundStatus, usePlayOnSilent, useSoundOn } from '../../ui/sound';
 import { speak } from '../../ui/speak';
 import { writingPref } from '../../app/writingPref';
 import { hideEnglishPref } from '../../app/hideEnglishPref';
@@ -110,6 +110,7 @@ function Appearance() {
   const { pref } = useTheme();
   const sound = useSoundOn();
   const onSilent = usePlayOnSilent();
+  const [soundInfo, setSoundInfo] = useState('');
   const name = namePref.use();
   const [picking, setPicking] = useState(false);
   return (
@@ -157,7 +158,11 @@ function Appearance() {
           <p className="mt-2 text-xs text-muted">{onSilent ? 'Sounds play even on silent, but your music from other apps pauses while Nihongo Dojo is open.' : 'Sounds mix with your music. When the ring/silent switch is on silent, the app stays quiet too.'}</p>
         </>
       ) : null}
-      <button type="button" data-speaks onClick={() => { play('correct'); speak('こんにちは'); }} className="mt-2 min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test sound</button>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" onClick={() => { play('correct'); setTimeout(() => setSoundInfo(soundStatus()), 400); }} className="min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test answer sound</button>
+        <button type="button" data-speaks onClick={() => speak('こんにちは')} className="min-h-11 rounded-xl border-2 border-b-4 border-border px-4 font-extrabold text-blue-dark">Test voice</button>
+      </div>
+      {soundInfo ? <p className="mt-2 text-xs text-muted" aria-live="polite">{soundInfo}</p> : null}
     </Card>
   );
 }
