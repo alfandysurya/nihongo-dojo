@@ -68,15 +68,31 @@ export async function startNewGeneration(): Promise<number | null> {
   return gen;
 }
 
-async function applyRemote(rows: ServerRow[]): Promise<void> {
+/** The pulled rows this device does not have yet. Every pull starts OVERLAP rows back, so most are already here: they are
+ *  sorted out with plain reads, because the write transaction below makes the rest of the app wait for its data. */
+async function onlyNew(rows: ServerRow[]): Promise<ServerRow[]> {
+  const known = rows.filter((r) => isTable(r.tbl));
+  const have = new Map<string, unknown>();
+  for (const t of new Set(known.map((r) => r.tbl as SyncedTable))) {
+    const keys = known.filter((r) => r.tbl === t).map((r) => r.key);
+    (await db.syncedTable(t).bulkGet(keys)).forEach((row, i) => { if (row) have.set(`${t}/${keys[i]}`, row); });
+  }
+  return known.filter((r) => {
+    const mine = have.get(`${r.tbl}/${r.key}`);
+    return !mine || updatedAtOf(mine) !== Number(r.updated_at);
+  });
+}
+
+async function applyRemote(pulled: ServerRow[]): Promise<void> {
   const cutoff = Date.now() - ANSWER_KEEP_MS;
+  const rows = (await onlyNew(pulled)).filter((r) => r.tbl !== 'answers' || Number((r.data as { at?: number }).at ?? 0) >= cutoff);
+  if (!rows.length) return;
   await db.transaction('rw', db.tables, async () => {
     const local = await ensureLocal();
     const stamp = Math.max(Date.now(), local.lastServerMs + 1);
     for (const r of rows) {
       if (!isTable(r.tbl)) continue;
       const remote = r.data;
-      if (r.tbl === 'answers' && Number((remote as { at?: number }).at ?? 0) < cutoff) continue;
       const tbl = db.syncedTable(r.tbl);
       const mine = await tbl.get(r.key);
       if (mine && updatedAtOf(mine) === Number(r.updated_at)) continue;
