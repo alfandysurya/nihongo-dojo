@@ -6,7 +6,8 @@
 <a href="https://alfandysurya.github.io/nihongo-dojo/">Live app</a> · installable PWA · syncs across devices (optional Supabase)</p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" alt="Demo: typing kanji readings in romaji, which turn into hiragana as you type, then the answer is checked" width="260">
+  <a href="docs/screenshots/demo.mp4"><img src="docs/screenshots/demo.gif" alt="80-second tour of Nihongo Dojo: Home, the Learn path, a kanji page with stroke order, writing by hand, example sentences, grammar, reviews, games, the practice N5 exam, stats, search, dark mode and the computer layout" width="800"></a><br>
+  <a href="docs/screenshots/demo.mp4">Watch the 80-second tour in full quality</a> (no sound; the progress shown is made up)
 </p>
 
 <p align="center">
@@ -23,9 +24,11 @@
 ## Features
 
 **Learn**
-- A guided path: hiragana and katakana first (pattern-based, with a placement check), then N5 and N4 kanji and vocabulary in small lessons, with a level test at the end of each level.
-- Kanji study cards in plain English: meaning, Japanese (kun) and Chinese (on) readings with romaji, which reading each word uses, building blocks (parts) and sound families, example words and audio.
-- Words with readings, romaji, example sentences (Tatoeba) and audio (device text-to-speech).
+- A guided path: hiragana and katakana first (pattern-based, with a placement check), then N5 and N4 kanji and vocabulary in small lessons that follow the textbook Minna no Nihongo, with a level test at the end of each level. A lesson needs 60% to open the next one.
+- Kanji study cards in plain English: meaning, Japanese (kun) and Chinese (on) readings with romaji, which reading each word uses, building blocks (parts) and sound families, stroke order, a short story to remember it by, example words and audio.
+- Writing: draw kana and kanji by hand. Each stroke is checked for order, direction and shape.
+- Grammar: 195 N5 and N4 patterns in 80 short lessons. Each has a card with how to build it and example sentences, then questions: fill in the blank, word order and meaning.
+- Words with readings, romaji, example sentences and audio (device text-to-speech). In sentences, verbs, particles and adjectives have their own colours, a line follows the voice, and tapping a word shows its meaning.
 - Type answers in romaji; they turn into kana as you type.
 
 **Remember**
@@ -35,7 +38,10 @@
 - Word of the day: a new word every day, never one you're already reviewing.
 
 **Play**
-- Games: kanji flashcards (flip and swipe), typing challenge, look-alike duel (シ or ツ?) and kana speed tap. Games never change your reviews.
+- Games: kanji flashcards (flip and swipe), typing challenge, writing, look-alike duel (シ or ツ?) and kana speed tap. Games never change your reviews.
+
+**Test yourself**
+- N5 final review: two practice exams with the real test's question types and timing. Vocabulary, and grammar and reading, are ready; listening is still to come.
 
 **Track**
 - Daily goal, XP, levels, streaks with freezes and achievements.
