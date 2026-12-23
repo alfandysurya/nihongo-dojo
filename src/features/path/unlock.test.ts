@@ -17,4 +17,15 @@ describe('path with finished lessons scattered over it', () => {
     expect(nextLesson(content, rows({ 'lesson:n5:0042': 9, 'test:n5': 10, 'lesson:n4:0003': 12 }))?.id).toBe('lesson:n4:2001');
     expect(nextLesson(content, new Map())?.id).toBe('lesson:kana:2001');
   });
+  it('a lesson below 60% stays open to try again and keeps the next one locked', () => {
+    const at = Date.UTC(2027, 0, 1);
+    const scored = (accuracy: number, extra: Partial<LessonRow> = {}) => new Map([['lesson:n5:2001', { lessonId: 'lesson:n5:2001', completedAt: at, accuracy, perfect: false, updatedAt: at, ...extra }]]);
+    const states = (m: Map<string, LessonRow>) => [...lessonStates(content.n5, m).values()].slice(0, 2);
+    expect(states(scored(0.59))).toEqual(['retry', 'locked']);
+    expect(nextLesson(content, scored(0.59))?.id).toBe('lesson:n5:2001');
+    expect(states(scored(0.6))).toEqual(['done', 'current']);
+    // Finished before the rule, or known already: never locks.
+    expect(states(scored(0.3, { completedAt: 1 }))).toEqual(['done', 'current']);
+    expect(states(scored(0.3, { known: true }))).toEqual(['done', 'current']);
+  });
 });

@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChartIcon } from '../../ui/ChartIcon';
 import { useContent, type ContentIndex } from '../../content/load';
 import type { Skill, Track } from '../../content/types';
-import type { Card } from '../../domain/model';
+import type { Card, LessonRow } from '../../domain/model';
+import { lessonGrade, type LessonGrade } from '../../domain/lessonDone';
 import { skillStrength } from '../../domain/srs';
 import { useCards, useDoneLessons, useToday } from '../../data/queries';
 import { Button } from '../../ui/Button';
@@ -67,8 +67,12 @@ function StrengthBars({ value }: { value: number }) {
 const nodeStyle: Record<NodeState, string> = {
   done: 'bg-primary border-primary-dark text-white',
   current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
+  retry: 'bg-danger border-danger-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
   locked: 'bg-border border-border text-muted',
 };
+/** A finished lesson's best score: all right green, 60% or more yellow, less red. */
+const gradeStyle: Record<LessonGrade, string> = { full: '', part: ' !bg-warning !border-warning-dark', low: ' !bg-danger !border-danger-dark' };
+const isOpen = (s: NodeState | undefined) => s === 'current' || s === 'retry';
 
 /** The Japanese a lesson teaches, beside its circle. Tap it for the romaji and the English. */
 function LessonLabel({ items, right }: { items: Taught[]; right: boolean }) {
@@ -100,14 +104,15 @@ function LessonLabel({ items, right }: { items: Taught[]; right: boolean }) {
   );
 }
 
-function Node({ id, title, items, state, perfect, offset, scrollTo }: { scrollTo: boolean; id: string; title: string; items: Taught[]; state: NodeState; perfect: boolean; offset: number }) {
-  const icon = state === 'done' ? '✓' : state === 'current' ? '★' : '🔒';
+function Node({ id, title, items, state, row, offset, scrollTo }: { scrollTo: boolean; id: string; title: string; items: Taught[]; state: NodeState; row: LessonRow | undefined; offset: number }) {
+  const grade = row ? lessonGrade(row) : 'full';
+  const icon = state === 'locked' ? '🔒' : state === 'current' ? '★' : grade === 'low' ? '↻' : '✓';
   const base = `grid h-16 w-16 place-items-center rounded-full border-b-4 text-2xl font-extrabold ${nodeStyle[state]}`;
-  const gold = state === 'done' && perfect ? ' !bg-warning !border-warning-dark' : '';
-  const label = `${items.map((t) => t.en || t.roma).join(', ') || title}, ${state === 'done' ? 'completed' : state === 'current' ? 'start' : 'locked'}`;
+  const score = row && grade !== 'full' ? `, best score ${Math.round(row.accuracy * 100)}%` : '';
+  const label = `${items.map((t) => t.en || t.roma).join(', ') || title}, ${state === 'done' ? `completed${score}` : state === 'retry' ? `try again${score}` : state === 'current' ? 'start' : 'locked'}`;
   // Open the path at your next lesson instead of the top, so you don't scroll down every time.
   const ref = useRef<HTMLDivElement>(null);
-  const isCurrent = state === 'current' && scrollTo;
+  const isCurrent = isOpen(state) && scrollTo;
   useEffect(() => {
     if (!isCurrent) return;
     const raf = requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'center' }));
@@ -115,12 +120,12 @@ function Node({ id, title, items, state, perfect, offset, scrollTo }: { scrollTo
   }, [isCurrent]);
   return (
     <div ref={ref} style={{ transform: `translateX(${offset}px)` }} className="flex flex-col items-center">
-      {state === 'current' && <span className="mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase text-primary-text">Start</span>}
+      {isOpen(state) && <span className={`mb-1 rounded-lg border-2 border-border bg-surface px-2 py-0.5 text-xs font-extrabold uppercase ${state === 'retry' ? 'text-danger-dark' : 'text-primary-text'}`}>{state === 'retry' ? 'Try again' : 'Start'}</span>}
       <div className="relative">
         {state === 'locked' ? (
           <span role="img" aria-label={label} data-path-stop={state} className={base}>{icon}</span>
         ) : (
-          <Link to={`/lesson/${id}`} aria-label={label} data-path-stop={state} className={base + gold}>{icon}</Link>
+          <Link to={`/lesson/${id}`} aria-label={label} data-path-stop={state === 'retry' ? 'current' : state} className={base + (state === 'done' ? gradeStyle[grade] : '')}>{icon}</Link>
         )}
         {/* Beside the circle, on the roomier side, so the line between lessons stays clear. */}
         <div style={{ maxWidth: 128 + Math.abs(offset) }} className={`absolute top-1/2 w-max -translate-y-1/2 text-xs leading-tight text-muted ${offset > 0 ? 'right-full mr-3 text-right' : 'left-full ml-3'}`}>
@@ -137,7 +142,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   skill: Skill;
   track: Track;
   states: Map<string, NodeState>;
-  done: Map<string, { perfect: boolean }>;
+  done: Map<string, LessonRow>;
   strength: number;
   startIndex: number;
 }) {
@@ -145,14 +150,14 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
   const doneCount = lessons.filter((l) => states.get(l.id) === 'done').length;
   const allDone = lessons.length > 0 && doneCount === lessons.length;
   // Only the group you're working on is open; the rest fold to one line until tapped.
-  const hasCurrent = lessons.some((l) => states.get(l.id) === 'current');
+  const hasCurrent = lessons.some((l) => isOpen(states.get(l.id)));
   const [tapped, setTapped] = useState<boolean | null>(null);
   const open = tapped ?? hasCurrent;
 
   return (
     <section className={open ? 'mb-6' : 'mb-4'} aria-label={skill.title}>
       {/* The top row is the same open or folded, so the arrow stays put and only turns. */}
-      <div data-path-stop={(open ? doneCount > 0 || hasCurrent : allDone) ? 'done' : 'locked'} className="rounded-2xl border-2 border-border bg-surface-2">
+      <div data-path-stop={(open ? doneCount > 0 || hasCurrent : allDone) ? 'done' : 'locked'} className={`rounded-2xl border-2 bg-surface-2 ${allDone ? 'border-primary' : 'border-border'}`}>
         <h3>
           <button type="button" onClick={() => setTapped(!open)} aria-expanded={open} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-4 py-1 text-left">
             <span className={`w-8 shrink-0 text-center text-sm font-extrabold ${allDone ? 'text-primary-text' : 'text-muted'}`}>
@@ -171,7 +176,7 @@ const SkillBlock = memo(function SkillBlock({ content, skill, track, states, don
       {open ? (
         <div className="mt-4 flex flex-col items-center gap-8">
           {lessons.map((l, i) => (
-            <Node key={l.id} id={l.id} title={l.title} items={taught(content, l.newItemIds)} state={states.get(l.id) ?? 'locked'} perfect={!!done.get(l.id)?.perfect} offset={WIND[(startIndex + i) % WIND.length]!} scrollTo={tapped === null} />
+            <Node key={l.id} id={l.id} title={l.title} items={taught(content, l.newItemIds)} state={states.get(l.id) ?? 'locked'} row={done.get(l.id)} offset={WIND[(startIndex + i) % WIND.length]!} scrollTo={tapped === null} />
           ))}
         </div>
       ) : null}
@@ -250,21 +255,6 @@ export default function PathMap() {
           </button>
         ))}
       </div>
-
-      {tab === 'kana' && (
-        <div className="mb-4 grid grid-cols-2 gap-2 text-center text-sm font-extrabold">
-          <Link to="/kana" className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-border p-2"><ChartIcon className="h-4 w-4" />Kana chart</Link>
-          <Link to="/kanji-chart" className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-border p-2"><ChartIcon className="h-4 w-4" />Kanji chart</Link>
-          <Link to="/kana/speed" className="rounded-xl border-2 border-border p-2">⚡ Speed tap</Link>
-          <Link to="/kana/duel" className="rounded-xl border-2 border-border p-2">シツ Duel</Link>
-        </div>
-      )}
-
-      {(tab === 'n5' || tab === 'n4') && (
-        <div className="mb-4 text-center text-sm font-extrabold">
-          <Link to="/kanji-chart" className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-4 py-2"><ChartIcon className="h-4 w-4" />Kanji chart</Link>
-        </div>
-      )}
 
       <div className="relative isolate">
       <PathLine key={tab} states={states} />

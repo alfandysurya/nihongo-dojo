@@ -1,3 +1,4 @@
+import { LESSON_PASS } from '../../domain/lessonDone';
 import { BackButton } from '../../ui/BackButton';
 import type { Stage } from '../../domain/model';
 import { POINTS, levelFloor, levelTop } from '../../domain/points';
@@ -53,7 +54,7 @@ export default function GuidePage() {
         <H>XP and streak</H>
         <p className="mb-2 text-sm">XP measures how much you study. It never goes down.</p>
         <ul className="list-disc space-y-1 pl-5 text-sm">
-          <li>Lesson: {XP.lesson} XP, +{XP.perfect} if perfect, +{XP.combo} for every {XP.comboEvery} right in a row.</li>
+          <li>Lesson: {XP.lesson} XP, +{XP.perfect} if perfect, +{XP.combo} for every {XP.comboEvery} right in a row. Get {LESSON_PASS * 100}% right on the first try to unlock the next one.</li>
           <li>Reviews: {XP.review} XP per right answer, up to {XP.reviewDailyCap} a day.</li>
           <li>Word of the day: {XP.vocabOfDay} XP. Mini game: {XP.miniGame} XP (+{XP.speedTapBest} for a new best). Level test: {XP.levelTest} XP on the first pass.</li>
           <li>Meet your daily goal to keep the streak. One missed day a week is covered by a freeze.</li>

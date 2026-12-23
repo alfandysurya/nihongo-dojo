@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, Skill } from '../content/types';
 import type { Card, Item, LessonRow, Stage } from './model';
-import { withLearnedLessons } from './lessonDone';
+import { lessonGrade, withLearnedLessons } from './lessonDone';
 import { ladder } from './srs';
 
 const lesson = (id: string, newItemIds: string[], itemIds = newItemIds): Lesson => ({ id, kind: 'vocab', title: id, skillId: 's', newItemIds, itemIds });
@@ -40,4 +40,9 @@ describe('withLearnedLessons', () => {
     expect(out.has('old')).toBe(true);
     expect(rows.size).toBe(2);
   });
+});
+
+it('grades a lesson by its best score, and one without a score as full', () => {
+  const grade = (accuracy: number, completedAt = 5) => lessonGrade({ lessonId: 'x', completedAt, accuracy, perfect: false, updatedAt: 5 });
+  expect([grade(1), grade(0.99), grade(0.6), grade(0.59), grade(0, 0)]).toEqual(['full', 'part', 'part', 'low', 'full']);
 });

@@ -7,6 +7,10 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Changed
+- Lessons need 60% right on the first try to unlock the next one. Below that the lesson turns red and asks you to try again;
+  your best score counts. Lessons you finished before this change stay finished.
+- Learn path colours: a finished group has a green edge, a lesson with 100% is green, 60 to 99% yellow and below 60% red.
+- Learn shows only lessons: the chart and game buttons at the top are gone. The charts and games are in Review.
 - Colours in example sentences now mean something: verbs are purple, particles orange and adjectives green, in the Japanese,
   the romaji and the English. Other words stay plain, and what you are studying keeps its blue box. A small key under the
   sentences says which is which.

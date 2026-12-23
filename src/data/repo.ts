@@ -30,6 +30,7 @@ export interface LessonResult {
   answers: AnswerInput[]; // first-try answers, logged (cards of new items may not exist yet: logged anyway)
   isLevelTest?: boolean;
   passed?: boolean; // level test only
+  alreadyDone?: boolean; // the path already showed this lesson as done, also when it has no saved row
 }
 
 /** This device's id (created on first call; also asks the browser for persistent storage on first run). */
@@ -130,7 +131,7 @@ export async function completeLesson(lesson: Lesson, r: LessonResult, now: numbe
     const firstPass = !existing && saveRow;
     const earned = lessonXp({ perfect: r.perfect, combos: r.combos, isLevelTest: r.isLevelTest, firstPass });
     const learned = learnedCardIds(await db.cards.where('itemId').anyOf(lesson.newItemIds).toArray());
-    const known = existing ? existing.known : items.length > 0 && items.every((i) => itemLearned(i, learned));
+    const known = existing ? existing.known : r.alreadyDone || (items.length > 0 && items.every((i) => itemLearned(i, learned)));
     const introduced = saveRow ? await ensureCardsTx(ctx, items, 1, now) : 0;
     // The lesson's writing exercise (only built when writing is on and strokes exist) carries the item's write card id.
     if (saveRow) {
