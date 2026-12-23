@@ -126,7 +126,7 @@ export function AppShell() {
             const active = wide ? wideActive : phoneActive;
             return (
               <NavLink key={n.to} to={n.to} end={n.to === '/'} title={wide ? n.label : undefined} style={vt(`tab-${n.label.toLowerCase()}`)} data-tab={n.wideOnly ? undefined : n.to} draggable={false} aria-current={active ? 'page' : undefined} aria-label={n.to === '/review' && due > 0 ? `${n.label}, ${due} due` : undefined} className={`relative z-10 min-h-16 flex-1 select-none transition-all duration-300 max-md:group-data-[compact=true]:min-h-11 flex-col items-center justify-center gap-0.5 text-xs font-extrabold uppercase tracking-wide focus-visible:outline-3 focus-visible:outline-blue md:min-h-0 md:flex-none ${linkWideCls} ${n.wideOnly ? 'hidden md:flex' : 'flex'} ${(wide ? phoneActive : hotKey === n.to) ? 'text-blue' : 'text-muted'} ${wideActive ? 'md:border-blue md:bg-blue/10 md:text-blue' : 'md:border-transparent md:text-muted md:hover:bg-surface-2'} ${phoneActive && !wideActive ? 'md:text-muted' : ''}`}>
-                {n.to === '/review' && reviewCue ? <span className="review-cue relative max-md:inline-flex">{n.icon}<span aria-hidden className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface md:hidden" /></span> : n.icon}
+                {n.to === '/review' && reviewCue ? <ReviewCueIcon icon={n.icon} /> : n.icon}
                 <span className={`max-h-5 overflow-hidden transition-all duration-300 max-md:group-data-[compact=true]:max-h-0 max-md:group-data-[compact=true]:opacity-0 ${labelWideCls}`}>{n.label}</span>
                 {n.to === '/review' && due > 0 ? <span className={`absolute right-[28%] top-1.5 hidden min-w-5 md:inline rounded-full bg-danger px-1 text-center text-[11px] font-extrabold text-white ${badgeWideCls}`} aria-hidden>{due > 99 ? '99+' : due}</span> : null}
               </NavLink>
@@ -265,6 +265,22 @@ function useTabSlide(navRef: React.RefObject<HTMLElement | null>, activeKey: str
   };
   // hotKey: the tab that should look selected (blue), always the one under the lens.
   return { lens, dragging, hotKey: dragging && dragKey ? dragKey : activeKey, handlers };
+}
+
+/** The waiting-reviews icon: a red dot, and one short wiggle at a time so nothing is animating in between. */
+const WIGGLE_EVERY_MS = 2600;
+function ReviewCueIcon({ icon }: { icon: ReactNode }) {
+  const [wiggle, setWiggle] = useState(false);
+  useEffect(() => {
+    const id = window.setInterval(() => setWiggle(true), WIGGLE_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <span data-wiggle={wiggle} onAnimationEnd={() => setWiggle(false)} className="review-cue relative max-md:inline-flex">
+      {icon}
+      <span aria-hidden className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-surface md:hidden" />
+    </span>
+  );
 }
 
 /** Phone tab bar cue for reviews: the Review icon wiggles with a red dot while reviews are waiting that you haven't

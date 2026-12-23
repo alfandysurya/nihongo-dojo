@@ -19,6 +19,9 @@ interface Entry { row: BankRow; stage: Stage; meaning?: CardRow; reading?: CardR
 /** An item learned in the course (it has review cards). */
 interface Learned { id: string; type: 'kana' | 'kanji' | 'word'; written: string; reading: string; meaning: string; stage: Stage; wrong: number; seenAt: number; to: string; search: string }
 
+/** The lists can hold hundreds of rows: phones only lay out and draw the ones near the screen. */
+const ROW = 'min-w-0 max-md:[content-visibility:auto] max-md:[contain-intrinsic-size:auto_81px]';
+
 const hasKana = (s: string) => /[\u3041-\u30ff]/.test(s);
 const romaji = (s: string) => (hasKana(s) ? toRomaji(asSaid(s.replace(/[.-]/g, ''))) : '');
 
@@ -178,7 +181,7 @@ export default function BankPage() {
         ) : (
           <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {learnedShown.map((e) => (
-              <li key={e.id} className="min-w-0">
+              <li key={e.id} className={ROW}>
                 <Link to={e.to}>
                   <Card className="flex items-center gap-3">
                     <div lang="ja" className="min-w-14 text-center text-3xl">{e.written}</div>
@@ -199,7 +202,7 @@ export default function BankPage() {
             <p className="text-sm text-muted">In the course, coming up in later lessons. Tap to look.</p>
             <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
               {upcoming.map((e) => (
-                <li key={e.id} className="min-w-0">
+                <li key={e.id} className={ROW}>
                   <Link to={e.to}>
                     <Card className="flex items-center gap-3 opacity-80">
                       <div lang="ja" className="min-w-14 text-center text-3xl">{e.written}</div>
@@ -221,7 +224,7 @@ export default function BankPage() {
       ) : (
         <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
           {shown.map(({ row, meaning, reading }) => (
-            <li key={row.id} className="min-w-0">
+            <li key={row.id} className={ROW}>
               <Link to={`/bank/${encodeURIComponent(row.id)}`}>
                 <Card className="flex items-center gap-3">
                   <div lang="ja" className="min-w-14 text-center text-3xl">{row.written}</div>

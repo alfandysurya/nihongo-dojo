@@ -49,6 +49,23 @@ describe('sync', () => {
     expect((await db.local.get('local'))!.cursor).toBeGreaterThan(0);
   });
 
+  it('rows it already has are left alone without a write transaction, and newer or missing ones are still taken', async () => {
+    const row = (week: string, date: string, updatedAt: number) => ({ tbl: 'settings', key: 'settings', data: { id: 'settings', goal: Number(week), date, updatedAt }, updated_at: updatedAt, seq: ++server.seq });
+    server.rows.push(row('30', 'a', 3));
+    await syncNow();
+    const tx = vi.spyOn(db, 'transaction');
+    const wide = () => tx.mock.calls.filter(([, t]) => Array.isArray(t) && t.length === db.tables.length).length;
+    await syncNow();
+    expect(wide()).toBe(0);
+    server.rows = [row('40', 'b', 9), { tbl: 'freezes', key: '2026-W51', data: { week: '2026-W51', date: '2026-12-14', updatedAt: 3 }, updated_at: 3, seq: ++server.seq }];
+    await syncNow();
+    expect(wide()).toBe(1);
+    expect((await db.settings.get('settings'))!.goal).toBe(40);
+    expect(await db.freezes.get('2026-W51')).toBeTruthy();
+    expect(await db.outbox.count()).toBe(0);
+    tx.mockRestore();
+  });
+
   it('a higher server generation clears local synced tables and outbox, then full pull', async () => {
     await saveSettings({ goal: 30 });
     server.gen = 2;

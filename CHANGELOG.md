@@ -44,6 +44,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   the romaji, and the words to come are faded.
 
 ### Fixed
+- Smoother on older iPhones: saving to your account no longer makes the app wait after each answer, the long list in Bank draws
+  only the rows near the screen, and the Review icon no longer keeps the phone drawing between its wiggles.
 - iPhone: a sentence or word you tap is now said also when another one was still playing.
 - Practice these: an item now stays on Weakest items if you miss any of its questions, not only the first.
 - Lessons and reviews: each question starts at its top, also when the one before it was scrolled down.
