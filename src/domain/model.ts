@@ -34,7 +34,7 @@ export interface LessonRow {
   completedAt: number;
   accuracy: number; // 0..1, best
   perfect: boolean;
-  /** Everything the lesson teaches was already learned when it was first finished (see domain/lessonDone.ts). */
+  /** The lesson already counted as done (what it teaches was learned) when it was first finished (see domain/lessonDone.ts). */
   known?: boolean;
   updatedAt: number;
 }

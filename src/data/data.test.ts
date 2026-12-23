@@ -146,6 +146,16 @@ describe('repo', () => {
     expect(l.perfect).toBe(true);
   });
 
+  it('a failed lesson can be passed later; one that was already done is marked known', async () => {
+    await completeLesson(lessonA as never, { ...result, accuracy: 0.4 }, NOW);
+    expect(await db.lessons.get('lesson:n5:0001')).toMatchObject({ accuracy: 0.4 });
+    expect((await db.lessons.get('lesson:n5:0001'))!.known).toBeUndefined();
+    await completeLesson(lessonA as never, { ...result, accuracy: 0.7 }, NOW + 1000);
+    expect((await db.lessons.get('lesson:n5:0001'))!.accuracy).toBe(0.7);
+    await completeLesson({ ...lessonA, id: 'practice', newItemIds: [] } as never, { ...result, accuracy: 0.4, alreadyDone: true }, NOW);
+    expect((await db.lessons.get('practice'))!.known).toBe(true);
+  });
+
   it('updatedAt is at least lastServerMs + 1', async () => {
     await getDeviceId();
     const l = (await db.local.get('local'))!;

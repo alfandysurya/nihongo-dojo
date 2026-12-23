@@ -4,7 +4,8 @@ import { makeRng } from '../../domain/rng';
 import { buildLesson } from '../../domain/session';
 import type { Exercise } from '../../domain/exercise';
 import { checkAchievements, completeLesson } from '../../data/repo';
-import { useSettings, useToday } from '../../data/queries';
+import { accuracyPasses, LESSON_PASS, lessonPassed } from '../../domain/lessonDone';
+import { useDoneLessons, useSettings, useToday } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { SessionPlayer, type SessionStats } from './SessionPlayer';
 import { BackButton, LoadingScreen, StudyScreen } from './StudyScreen';
@@ -22,12 +23,16 @@ export default function LessonPage() {
   const [override, setOverride] = useState(false);
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false); // the last attempt left the next lesson locked
+  const done = useDoneLessons();
 
   const lesson = env?.content.lessonById.get(id);
-  const gated = !!lesson && !!today && today.newToday + lesson.newItemIds.length > settings.newPerDay && !override && !exercises;
+  // A lesson you have finished before, or are trying again, has nothing new in it for the daily limit.
+  const gated = !!lesson && !!today && !!done && !done.has(id) && attempt === 0 && today.newToday + lesson.newItemIds.length > settings.newPerDay && !override && !exercises;
 
   useEffect(() => {
-    if (!env || !lesson || !today || gated || exercises) return;
+    if (!env || !lesson || !today || !done || gated || exercises) return;
     try {
       const list = buildLesson(lesson, env.ctx, makeRng(Date.now()));
       if (list.length === 0) setError(true);
@@ -35,19 +40,26 @@ export default function LessonPage() {
     } catch {
       setError(true);
     }
-  }, [env, lesson, today, gated, exercises]);
+  }, [env, lesson, today, done, gated, exercises]);
 
   const onFinish = useCallback(
     async (s: SessionStats) => {
       if (!lesson) return;
-      const res = await completeLesson(lesson, { accuracy: s.accuracy, perfect: s.perfect, combos: s.combos, answers: s.answers }, Date.now());
+      const before = done?.get(lesson.id);
+      const res = await completeLesson(lesson, { accuracy: s.accuracy, perfect: s.perfect, combos: s.combos, answers: s.answers, alreadyDone: lessonPassed(before) }, Date.now());
       const extra = res.newAchievements.length ? res.newAchievements : await checkAchievements(Date.now()).catch(() => []);
+      if (!lessonPassed(before) && !accuracyPasses(s.accuracy)) {
+        setFailed(true);
+        return { xp: res.xp, newAchievements: extra, title: 'Not quite yet', passed: false, failNote: `You need ${LESSON_PASS * 100}% to unlock the next lesson.` };
+      }
       return { xp: res.xp, newAchievements: extra, title: 'Lesson complete!' };
     },
-    [lesson],
+    [lesson, done],
   );
 
-  if (!env || !today) return <LoadingScreen />;
+  const tryAgain = () => { setFailed(false); setExercises(null); setAttempt((a) => a + 1); };
+
+  if (!env || !today || !done) return <LoadingScreen />;
   if (!lesson) return <StudyScreen emoji="🤔" title="Lesson not found" actions={<BackButton onClick={() => navigate('/learn')} label="Back to path" />} />;
   if (error) return <StudyScreen emoji="😕" title="Could not build this lesson" actions={<BackButton onClick={() => navigate('/learn')} label="Back to path" />} />;
   if (gated) {
@@ -64,5 +76,7 @@ export default function LessonPage() {
     );
   }
   if (!exercises) return <LoadingScreen />;
-  return <SessionPlayer exercises={exercises} env={env} onFinish={onFinish} onQuit={() => navigate('/learn')} onContinue={() => navigate(nextStep?.to ?? '/learn')} continueLabel={nextStep?.label ?? 'Back to Learn'} hideBackToLearn={!nextStep} />;
+  const after = failed ? { onContinue: tryAgain, continueLabel: 'Try again', continueVariant: 'danger' as const }
+    : { onContinue: () => navigate(nextStep?.to ?? '/learn'), continueLabel: nextStep?.label ?? 'Back to Learn', hideBackToLearn: !nextStep };
+  return <SessionPlayer key={attempt} exercises={exercises} env={env} onFinish={onFinish} onQuit={() => navigate('/learn')} {...after} />;
 }

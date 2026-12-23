@@ -35,6 +35,8 @@ export interface FinishInfo {
   xp?: number;
   newAchievements?: string[];
   passed?: boolean;
+  /** What `passed: false` says on the summary (default: the level test's line). */
+  failNote?: string;
   title?: string;
   extra?: ReactNode;
 }
@@ -51,6 +53,7 @@ export interface SessionPlayerProps {
   onQuit: () => void;
   onContinue: () => void;
   continueLabel?: string;
+  continueVariant?: 'primary' | 'danger';
   summaryTitle?: string;
   /** Live note under the summary stats (review: "N more due"). */
   summaryNote?: ReactNode;
@@ -80,7 +83,7 @@ const CHEERS = ['Nice!', 'Correct!', 'Great job!', 'Awesome!'];
 const hasKana = (s: string) => /[぀-ヿ]/.test(s);
 const hasJa = (s: string) => /[぀-ヿ一-鿿]/.test(s);
 
-export function SessionPlayer({ exercises, env, onAnswer, onFirstTry, onFinish, onQuit, onContinue, continueLabel = 'Continue', summaryTitle, summaryNote, headerRight, quitNote = 'Your progress in this session will be lost.', requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
+export function SessionPlayer({ exercises, env, onAnswer, onFirstTry, onFinish, onQuit, onContinue, continueLabel = 'Continue', continueVariant, summaryTitle, summaryNote, headerRight, quitNote = 'Your progress in this session will be lost.', requeueMissed = true, retypeWrong = false, summaryActions, timeLimit, rateAfterAnswer, hideBackToLearn }: SessionPlayerProps) {
   const [queue, setQueue] = useState<Exercise[]>(exercises);
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('question');
@@ -265,7 +268,7 @@ export function SessionPlayer({ exercises, env, onAnswer, onFirstTry, onFinish, 
   const View = useMemo(() => (ex ? (exerciseRegistry[ex.type] as ComponentType<ExerciseViewProps>) : null), [ex]);
 
   if (phase === 'summary') {
-    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} onContinue={onContinue} actions={summaryActions} hideBack={hideBackToLearn} />;
+    return <Summary stats={stats} info={info} error={finishError} title={summaryTitle} note={summaryNote} continueLabel={continueLabel} continueVariant={continueVariant} onContinue={onContinue} actions={summaryActions} hideBack={hideBackToLearn} />;
   }
   if (!ex || !View) return null;
 
@@ -430,7 +433,7 @@ function blurAnswer() {
   if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) a.blur();
 }
 
-function Summary({ stats, info, error, title, note, continueLabel, onContinue, actions, hideBack }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; onContinue: () => void; actions?: ReactNode; hideBack?: boolean }) {
+function Summary({ stats, info, error, title, note, continueLabel, continueVariant, onContinue, actions, hideBack }: { stats: SessionStats | null; info: FinishInfo | null; error: boolean; title?: string; note?: ReactNode; continueLabel: string; continueVariant?: 'primary' | 'danger'; onContinue: () => void; actions?: ReactNode; hideBack?: boolean }) {
   const navigate = useNavigate();
   const pct = stats ? Math.round(stats.accuracy * 100) : 0;
   const heading = info?.title ?? title ?? 'Session complete!';
@@ -456,7 +459,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue, a
           </div>
         </div>
         {stats && stats.combos > 0 ? <p className="font-bold text-secondary-dark">{stats.combos} combo bonus{stats.combos > 1 ? 'es' : ''}</p> : null}
-        {info?.passed !== undefined ? <Banner kind={info.passed ? 'success' : 'info'} title={info.passed ? 'Level test passed!' : 'Not quite yet: you need 80% to pass.'} /> : null}
+        {info?.passed !== undefined ? <Banner kind={info.passed ? 'success' : 'info'} title={info.passed ? 'Level test passed!' : info.failNote ?? 'Not quite yet: you need 80% to pass.'} /> : null}
         {info?.newAchievements?.length ? (
           <div className="anim-fade-up w-full space-y-2 [animation-delay:450ms]">
             {info.newAchievements.map((id) => {
@@ -469,7 +472,7 @@ function Summary({ stats, info, error, title, note, continueLabel, onContinue, a
         {note ? <p className="font-bold text-muted">{note}</p> : null}
       </main>
       <div className="flex w-full flex-col gap-2 md:mx-auto md:max-w-xl">
-        <Button block disabled={!info} onClick={onContinue}>{continueLabel}</Button>
+        <Button block variant={continueVariant} disabled={!info} onClick={onContinue}>{continueLabel}</Button>
         {actions}
         {hideBack ? null : <button type="button" disabled={!info} onClick={() => navigate('/learn')} className="mx-auto block py-1 text-sm font-extrabold text-muted hover:text-text disabled:opacity-50">Back to Learn</button>}
       </div>
