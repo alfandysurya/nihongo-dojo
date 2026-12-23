@@ -17,8 +17,9 @@
     "sentences": "tsx scripts/content/sentences.ts",
     "kanji-study": "tsx scripts/content/kanji-study.ts",
     "kana-strokes": "tsx scripts/content/kana-strokes.ts",
-    "grammar": "tsx scripts/content/grammar.ts",
-    "sentence-align": "tsx scripts/content/sentence-align.ts"
+    "grammar": "tsx scripts/content/grammar.ts && tsx scripts/content/sentence-words.ts",
+    "sentence-align": "tsx scripts/content/sentence-align.ts && tsx scripts/content/sentence-words.ts",
+    "word-sentences": "tsx scripts/content/word-sentences.ts && tsx scripts/content/sentence-words.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

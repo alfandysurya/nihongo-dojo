@@ -3,7 +3,7 @@ import { toRomaji } from 'wanakana';
 import { loadSentences, useContent, type ExampleSentence } from '../content/load';
 import { sentenceRomaji } from './ExampleSentences';
 import { SentenceRow } from './SentenceRow';
-import { sentenceSpans, type Span } from './SentenceColors';
+import { sentenceSpans, WordColorKey, type SentenceSpans } from './SentenceColors';
 
 const isKana = (c: string) => /[\u3041-\u309f]/.test(c);
 
@@ -39,21 +39,14 @@ export function englishTarget(text: string, terms: string[]): string | null {
   return null;
 }
 
-/** Word colours for one sentence. The word holding the kanji is the main highlight; when the build found no match
- *  for it, fall back to finding its romaji and English here. */
-function spansFor(s: ExampleSentence, char: string, line: string, terms: string[]): { ja: Span[]; r: Span[]; en: Span[] } {
-  const at = s.f.map(([t]) => t).join('').indexOf(char);
-  const sp = sentenceSpans(s, at);
-  if (!sp.ja.some(([, , c]) => c === 'main')) {
-    const find = (text: string, part: string | null): Span[] => {
-      const i = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
-      return i < 0 ? [] : [[i, i + part!.length, 'main']];
-    };
-    const r = find(line, romajiTarget(s.f, char, line)), en = find(s.en, englishTarget(s.en, terms));
-    const free = (list: Span[], extra: Span[]) => [...list.filter(([a, b]) => !extra.some(([x, y]) => a < y && b > x)), ...extra];
-    return { ja: sp.ja, r: free(sp.r, r), en: free(sp.en, en) };
-  }
-  return sp;
+/** Word colours for one sentence, with the word holding the kanji boxed. When the build found no match for it, its
+ *  romaji and English are looked up here. */
+function spansFor(s: ExampleSentence, char: string, line: string, terms: string[]): SentenceSpans {
+  const find = (text: string, part: string | null): [number, number][] => {
+    const i = part ? text.toLowerCase().indexOf(part.toLowerCase()) : -1;
+    return i < 0 ? [] : [[i, i + part!.length]];
+  };
+  return sentenceSpans(s, s.f.map(([t]) => t).join('').indexOf(char), () => ({ r: find(line, romajiTarget(s.f, char, line)), en: find(s.en, englishTarget(s.en, terms)) }));
 }
 
 /** Example sentences for a kanji, gathered from the sentences of its words (de-duplicated). */
@@ -72,6 +65,8 @@ export function KanjiSentences({ char, wordIds, max = 4, compact = false }: { ch
         if (seen.has(k) || !k.includes(char)) continue;
         seen.add(k); out.push({ ...s, wordId: id });
       }
+      // Ours first: they are written for this level.
+      out.sort((a, b) => Number(!!b.own) - Number(!!a.own));
       // Its own words have none (語): borrow sentences of other words that use this kanji.
       if (out.length < max) for (const [wid, list] of Object.entries(all)) {
         for (const s of list) {
@@ -96,9 +91,10 @@ export function KanjiSentences({ char, wordIds, max = 4, compact = false }: { ch
         const w = content?.wordById.get(s.wordId);
         const terms = [...(w?.meanings ?? []), ...(w ? w.meaning.split(/[;,]/) : []), ...(content?.kanjiByChar.get(char)?.meanings ?? [])];
         const sp = spansFor(s, char, line, terms);
-        return <SentenceRow key={i} f={s.f} romaji={line} en={s.en} spans={sp} strong={(c) => c === char} />;
+        return <SentenceRow key={i} f={s.f} romaji={line} en={s.en} words={s.t} spans={sp} strong={(c) => c === char} />;
       })}
-      <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>
+      <WordColorKey />
+      {list.every((s) => s.own) ? null : <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>}
     </div>
   );
 }

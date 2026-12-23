@@ -1,6 +1,6 @@
 // Builds lesson and review sessions. Pure: takes items, cards and an rng.
 import { isKatakana, toHiragana } from 'wanakana';
-import type { Lesson } from '../content/types';
+import type { GrammarSentence, Lesson } from '../content/types';
 import type { AnswerNote, Exercise, Prompt, WriteMode } from './exercise';
 import { GrammarBuilder, isGrammar } from './grammarSession';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
@@ -38,6 +38,8 @@ export interface SessionContext {
   strokes?(item: Item): string[] | undefined;
   /** Writing questions in lessons and reviews (Settings). On when unset. The writing game ignores it. */
   readonly writing?: boolean;
+  /** Our own example sentences of a word. With them, some meaning questions ask for the word missing from a sentence. */
+  sentences?(item: Item): GrammarSentence[] | undefined;
 }
 
 /** Stage given to cards created by completing a lesson. */
@@ -111,6 +113,9 @@ function romajiOfKana(kana: string): string { return romaji(kana); }
 
 /** How often an eligible question becomes a listening question (about 1 in 6). */
 export const LISTEN_RATE = 1 / 6;
+
+/** How often a word's meaning is asked with a sentence it is missing from, while the question is multiple choice. */
+export const SENTENCE_RATE = 1 / 3;
 
 /** Swap some eligible questions for listening ones (word or kana multiple choice, word reading typing). Keeps each
  *  question's card, so it counts and schedules like the one it replaces. Only draws from the rng when listening is on. */
@@ -192,6 +197,16 @@ class Builder {
     const wrong = this.distractors(item, written, (s) => s, [written(item)], (c) => sharesMeaning(c, mine));
     const prompt: Prompt = { text: primaryMeaning(item), lang: 'en', hint: wordHint(item, 'meaning') };
     return this.choice(item, 'meaning', prompt, written(item), 'ja', wrong);
+  }
+  /** One of the word's own sentences with the word missing: pick it. */
+  sentenceFill(item: Item): Exercise | null {
+    const asks = (this.ctx.sentences?.(item) ?? []).flatMap((s) => { const blank = s.c.findIndex((c) => c.main && c.wrong?.length); return blank < 0 ? [] : [{ s, blank }]; });
+    if (item.kind !== 'word' || !asks.length) return null;
+    const { s, blank } = asks[Math.floor(this.rng() * asks.length)]!;
+    const { f, r, wrong } = s.c[blank]!;
+    const right = { f, r };
+    const options = shuffle([right, ...wrong!], this.rng);
+    return { type: 'grammar-fill', key: this.key('grammar-fill', item.id), cardId: cardId(item.id, 'meaning'), itemId: item.id, facet: 'meaning', sentence: s, blank, options, answer: options.indexOf(right), why: '' };
   }
   readingChoice(item: Item): Exercise | null {
     const correct = displayReading(item);
@@ -404,7 +419,7 @@ function writeRef(item: Item): { cardId: string | null; facet: Facet | null } {
 }
 
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
- *  meaning typing from stage 3 (meaning facet), kana: choice at 1, romaji typing from 2.
+ *  meaning typing from stage 3 (meaning facet; before that, sometimes the word missing from a sentence), kana: choice at 1, romaji typing from 2.
  *  A write card is always a write exercise (checked at the end); null when writing is off or there are no strokes. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const b = new Builder(ctx, rng);
@@ -432,6 +447,10 @@ function buildPlainReview(card: Card, ctx: SessionContext, rng: Rng): Exercise |
     return card.stage >= 2 ? b.readingTyping(item) : b.readingChoice(item);
   }
   if (card.stage >= 3) return b.meaningTyping(item);
+  if (ctx.sentences?.(item)?.length && rng() < SENTENCE_RATE) {
+    const fill = b.sentenceFill(item);
+    if (fill) return fill;
+  }
   return (flip ? b.reverseChoice(item) : b.meaningChoice(item)) ?? b.meaningChoice(item);
 }
 

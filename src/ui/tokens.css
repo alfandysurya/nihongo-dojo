@@ -18,6 +18,10 @@
   --heat-0: #ebedf0; --heat-1: #9be9a8; --heat-2: #40c463; --heat-3: #30a14e; --heat-4: #216e39;
   --color-text: #3c3c3c;
   --color-muted: #777777;
+  /* Word colours in example sentences */
+  --color-word-verb: #8a3ffc;
+  --color-word-particle: #c2500a;
+  --color-word-adjective: #1f7a33;
   --color-success-bg: #d7ffb8;
   --color-danger-bg: #ffdfe0;
 
@@ -51,6 +55,9 @@
   --heat-0: #1f2c33; --heat-1: #0e4429; --heat-2: #006d32; --heat-3: #26a641; --heat-4: #39d353;
   --color-text: #f1f7fb;
   --color-muted: #a3b3bc;
+  --color-word-verb: #c99bff;
+  --color-word-particle: #ff9f4a;
+  --color-word-adjective: #6fdc7f;
   --color-success-bg: #24391a;
   --color-danger-bg: #3d2226;
   --stage-0: #37464f;

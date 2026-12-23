@@ -4,9 +4,10 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import Papa from 'papaparse'
 import { describe, expect, it } from 'vitest'
-import { buildIndex } from './load'
+import { buildIndex, toExample, type ExampleSentence } from './load'
 import { shardBucket } from './shard'
-import type { GrammarContent, KanaContent, LevelContent, LookupKanji, Manifest } from './types'
+import { PARTICLES } from '../domain/particles'
+import type { GrammarContent, GrammarSentence, KanaContent, LevelContent, LookupKanji, Manifest, TapWord } from './types'
 
 const dir = join(process.cwd(), 'public/content')
 const read = <T>(f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as T
@@ -196,5 +197,33 @@ describe('lookup shards', () => {
   it('word shards index by written and reading', () => {
     const byWritten = read<{ w: string; r: string; g: string[] }[]>(`lookup/w-${shardBucket('猫')}.json`)
     expect(byWritten.some(w => w.w === '猫')).toBe(true)
+  })
+})
+
+describe('example sentences', () => {
+  const own = read<Record<string, GrammarSentence[]>>('word-sentences.json')
+  const tatoeba = read<Record<string, ExampleSentence[]>>('sentences.json')
+  const glossary = read<Record<string, [string, string, string]>>('glossary.json')
+  const all: { text: string; t?: TapWord[] }[] = [
+    ...Object.values(tatoeba).flat(), ...[...Object.values(own).flat(), ...grammar.patterns.flatMap(p => p.s)].map(toExample),
+  ].map(s => ({ text: s.f.map(([x]) => x).join(''), t: s.t }))
+
+  it('every tappable word leads to a meaning and to grammar the course has', () => {
+    for (const { text, t } of all) {
+      let at = 0
+      expect(t, text).toBeTruthy()
+      for (const [a, b, id, ...patterns] of t!) {
+        expect(a >= at && b > a && b <= text.length, text).toBe(true)
+        at = b
+        expect(id.startsWith('p:') ? PARTICLES[id.slice(2)] : idx.wordById.get(id) ?? glossary[id], `${id} in ${text}`).toBeTruthy()
+        for (const p of patterns) expect(idx.grammarById.has(`grammar:${p}`), p).toBe(true)
+      }
+    }
+  })
+  it('our own sentences belong to a course word and box it', () => {
+    for (const [id, list] of Object.entries(own)) {
+      expect(idx.wordById.has(id), id).toBe(true)
+      for (const s of list) expect(toExample(s).at, s.en).toBeDefined()
+    }
   })
 })

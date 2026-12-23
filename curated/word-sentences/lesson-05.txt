@@ -1,0 +1,111 @@
+# 行く いく
+I'm going to Kyoto tomorrow. | 明日{あした}>tomorrow ^京都{きょうと}>Kyoto へ>to *行{い}きます[来{き}ます,帰{かえ}ります]>going
+Where did you go on Sunday? | 日曜日{にちようび}>Sunday どこ>Where へ *行{い}きました[寝{ね}ました,起{お}きました]>go か
+# 来る くる
+Emma came to Japan last year. | ^エマさん>Emma は 去年{きょねん}>last_year ^日本{にほん}>Japan へ>to *来{き}ました[帰{かえ}りました,寝{ね}ました]>came
+Mori isn't coming today. | ^森{もり}さん>Mori は 今日{きょう}>today *来{き}ません[帰{かえ}りません,休{やす}みません]>isn't_coming
+# 帰る かえる
+What time do you go home? | 何時{なんじ}>What_time に うち>home へ *帰{かえ}ります[来{き}ます,起{お}きます]>go か
+I went home by taxi. | タクシー>taxi で>by うち>home へ *帰{かえ}りました[来{き}ました,起{お}きました]>went
+# 歩いて あるいて
+I walk to school. | 学校{がっこう}>school へ>to *歩{ある}いて[電車{でんしゃ}_で,バス_で]>walk 行{い}きます
+# 一人で ひとりで
+I went to the department store alone. | *一人{ひとり}で[家族{かぞく}_と,友達{ともだち}_と]>alone デパート>the_department_store へ>to 行{い}きました>went
+# 学校 がっこう
+What time do you go to school? | 何時{なんじ}>What_time に *学校{がっこう}[銀行{ぎんこう},駅{えき}]>school へ>to 行{い}きます>go か
+# 駅 えき
+I went to the station by bicycle. | 自転車{じてんしゃ}>bicycle で>by *駅{えき}[学校{がっこう},病院{びょういん}]>the_station へ>to 行{い}きました>went
+# 電車 でんしゃ
+I go to work by train. | *電車{でんしゃ}[バス,飛行機{ひこうき}]>train で>by 会社{かいしゃ}>work へ>to 行{い}きます>go
+# 地下鉄 ちかてつ
+Do you go by subway or by bus? | *地下鉄{ちかてつ}[飛行機{ひこうき},自転車{じてんしゃ}]>subway で>by 行{い}きます>go か、 バス>bus で>by 行{い}きます か
+# バス バス
+I went to the hospital by bus. | *バス[電車{でんしゃ},タクシー]>bus で>by 病院{びょういん}>the_hospital へ>to 行{い}きました>went
+# タクシー タクシー
+I came here by taxi. | ここ>here へ *タクシー[地下鉄{ちかてつ},バス]>taxi で>by 来{き}ました>came
+# 自転車 じてんしゃ
+Lina goes to university by bicycle. | ^リナさん>Lina は *自転車{じてんしゃ}[地下鉄{ちかてつ},タクシー]>bicycle で>by 大学{だいがく}>university へ>to 行{い}きます>goes
+# 飛行機 ひこうき
+I'll return to my country by plane. | *飛行機{ひこうき}[自転車{じてんしゃ},地下鉄{ちかてつ}]>plane で>by 国{くに}>my_country へ>to 帰{かえ}ります>return
+# 新幹線 しんかんせん
+I went to Osaka by bullet train. | *新幹線{しんかんせん}[飛行機{ひこうき},自転車{じてんしゃ}]>bullet_train で>by ^大阪{おおさか}>Osaka へ>to 行{い}きました>went
+# 人 ひと
+Who is that Chinese person? | あの>that ^中国{ちゅうごく}>Chinese の *人{ひと}[駅{えき},学校{がっこう}]>person は だれ>Who です>is か
+# 友達 ともだち
+I'm going to Kyoto with a friend. | *友達{ともだち}[家族{かぞく},先生{せんせい}]>a_friend と>with ^京都{きょうと}>Kyoto へ>to 行{い}きます>going
+Ali is my friend. | ^アリさん>Ali は 私{わたし}>my の *友達{ともだち}[家族{かぞく},先生{せんせい}]>friend です>is
+# 家族 かぞく
+I came to Japan with my family. | *家族{かぞく}[友達{ともだち},先生{せんせい}]>my_family と>with ^日本{にほん}>Japan へ>to 来{き}ました>came
+# いつ いつ
+When is your birthday? | 誕生日{たんじょうび}>your_birthday は *いつ[どこ,だれ]>When です>is か
+When are you going home to your country? | *いつ[どこ,だれ]>When 国{くに}>your_country へ>to 帰{かえ}ります>going_home か
+# 誕生日 たんじょうび
+My birthday is April 4. | 私{わたし}>My の *誕生日{たんじょうび}[休{やす}み,電話{でんわ}]>birthday は 四月{しがつ}>April 四日{よっか}>4 です>is
+# 先週 せんしゅう
+I went to the bank last week. | *先週{せんしゅう}[来週{らいしゅう},毎週{まいしゅう}]>last_week 銀行{ぎんこう}>the_bank へ>to 行{い}きました>went
+# 今週 こんしゅう
+I'm working on Saturday this week. | *今週{こんしゅう}[先週{せんしゅう},来週{らいしゅう}]>this_week は 土曜日{どようび}>Saturday に>on 働{はたら}きます>working
+# 来週 らいしゅう
+A friend is coming next week. | *来週{らいしゅう}[先週{せんしゅう},昨日{きのう}]>next_week 友達{ともだち}>A_friend が 来{き}ます>coming
+# 先月 せんげつ
+Tanaka came here last month. | ^田中{たなか}さん>Tanaka は *先月{せんげつ}[来月{らいげつ},明日{あした}]>last_month ここ>here へ 来{き}ました>came
+# 今月 こんげつ
+This month I work every day. | *今月{こんげつ}[先月{せんげつ},来月{らいげつ}]>This_month は 毎日{まいにち}>every_day 働{はたら}きます>work
+# 来月 らいげつ
+I'm going to France next month. | *来月{らいげつ}[先月{せんげつ},去年{きょねん}]>next_month ^フランス>France へ>to 行{い}きます>going
+# 去年 きょねん
+I went to China last year. | *去年{きょねん}[来年{らいねん},来月{らいげつ}]>last_year ^中国{ちゅうごく}>China へ>to 行{い}きました>went
+# 今年 ことし
+Where are you going this year? | *今年{ことし}[去年{きょねん},来年{らいねん}]>this_year は どこ>Where へ 行{い}きます>going か
+# 来年 らいねん
+I'll return to Indonesia next year. | *来年{らいねん}[去年{きょねん},先月{せんげつ}]>next_year ^インドネシア>Indonesia へ>to 帰{かえ}ります>return
+# 年 ねん
+I came to Japan in 2020. | 二千二十{にせんにじゅう}>2020 *年{ねん}[月{がつ},日{にち}] に>in ^日本{にほん}>Japan へ>to 来{き}ました>came
+# 月 がつ
+The school holiday is in August. | 学校{がっこう}>school の 休{やす}み>holiday は 八{はち}>August *月{がつ}[時{じ},年{ねん}] です>is
+# 日 にち
+The movie is on June 15. | 映画{えいが}>The_movie は 六月{ろくがつ}>June 十五{じゅうご}>15 *日{にち}[年{ねん},時{じ}] です>is
+# 何年 なんねん
+What year did you come to Japan? | *何年{なんねん}[何番{なんばん},何曜日{なんようび}]>What_year に ^日本{にほん}>Japan へ>to 来{き}ました>come か
+# 何月 なんがつ
+What month is your birthday? | 誕生日{たんじょうび}>your_birthday は *何月{なんがつ}[何時{なんじ},何番{なんばん}]>What_month です>is か
+# 何日 なんにち
+What date is it today? | 今日{きょう}>today は *何日{なんにち}[何時{なんじ},何番{なんばん}]>What_date です>is か
+# 一日 ついたち
+The first of January is a holiday. | 一月{いちがつ}>January *一日{ついたち}[二日{ふつか},十日{とおか}]>The_first は 休{やす}み>a_holiday です>is
+# 二日 ふつか
+I'm going to Osaka on May 2. | 五月{ごがつ}>May *二日{ふつか}[八日{ようか},二十日{はつか}]>2 に>on ^大阪{おおさか}>Osaka へ>to 行{い}きます>going
+# 三日 みっか
+Today is the third. | 今日{きょう}>Today は *三日{みっか}[四日{よっか},六日{むいか}]>the_third です>is
+# 四日 よっか
+I came to Tokyo on March 4. | 三月{さんがつ}>March *四日{よっか}[八日{ようか},三日{みっか}]>4 に>on ^東京{とうきょう}>Tokyo へ>to 来{き}ました>came
+# 五日 いつか
+Is the test on the fifth? | テスト>the_test は *五日{いつか}[六日{むいか},九日{ここのか}]>the_fifth です>Is か
+# 六日 むいか
+Tomorrow is the sixth. | 明日{あした}>Tomorrow は *六日{むいか}[三日{みっか},五日{いつか}]>the_sixth です>is
+# 七日 なのか
+Lina's birthday is July 7. | ^リナさん>Lina's の 誕生日{たんじょうび}>birthday は 七月{しちがつ}>July *七日{なのか}[九日{ここのか},四日{よっか}]>7 です>is
+# 八日 ようか
+I'm going home on the eighth. | *八日{ようか}[四日{よっか},二十日{はつか}]>the_eighth に>on うち>home へ 帰{かえ}ります>going
+# 九日 ここのか
+Yesterday was the ninth. | 昨日{きのう}>Yesterday は *九日{ここのか}[七日{なのか},五日{いつか}]>the_ninth でした>was
+# 十日 とおか
+I'll rest until the tenth. | *十日{とおか}[二十日{はつか},一日{ついたち}]>the_tenth まで>until 休{やす}みます>rest
+# 十四日 じゅうよっか
+The movie is on February 14. | 映画{えいが}>The_movie は 二月{にがつ}>February *十四日{じゅうよっか}[四日{よっか},二十四日{にじゅうよっか}]>14 です>is
+# 二十日 はつか
+Ali will come on the twentieth. | ^アリさん>Ali は *二十日{はつか}[二日{ふつか},十日{とおか}]>the_twentieth に>on 来{き}ます>come
+# 二十四日 にじゅうよっか
+December 24 is my birthday. | 十二月{じゅうにがつ}>December *二十四日{にじゅうよっか}[十四日{じゅうよっか},四日{よっか}]>24 は 私{わたし}>my の 誕生日{たんじょうび}>birthday です>is
+# そうですね そうですね
+Tomorrow is a holiday, isn't it? Yes, that's right. | -明日{あした}>Tomorrow は 休{やす}み>a_holiday です>is ね。 *そうですね[どうぞ,違{ちが}います]>Yes,_that's_right
+# どういたしまして どういたしまして
+Thank you very much. You're welcome. | -どうも_ありがとう_ございます>Thank_you_very_much。 *どう_いたしまして[初{はじ}めまして,どうぞ_よろしく]>You're_welcome
+# ～番線 ～ばんせん
+The train to Kyoto is on platform 3. | ^京都{きょうと}>Kyoto へ の>to 電車{でんしゃ}>The_train は 三{さん}>3 *番線{ばんせん}[階{かい},円{えん}]>platform です>is
+# 次の つぎの
+Does the next train go to Osaka? | *次{つぎ}の[先週{せんしゅう}の,去年{きょねん}の]>the_next 電車{でんしゃ}>train は ^大阪{おおさか}>Osaka へ>to 行{い}きます>go か
+# 甲子園 こうしえん
+Does this train go to Koshien? | この>this 電車{でんしゃ}>train は *^甲子園{こうしえん}[^大阪城{おおさかじょう},^京都{きょうと}]>Koshien へ>to 行{い}きます>go か
+# 大阪城 おおさかじょう
+I went to Osaka Castle with my family. | 家族{かぞく}>my_family と>with *^大阪城{おおさかじょう}[^甲子園{こうしえん},^東京{とうきょう}]>Osaka_Castle へ>to 行{い}きました>went

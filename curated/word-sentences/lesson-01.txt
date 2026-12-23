@@ -1,0 +1,103 @@
+# 私 わたし
+I am a student. | *私{わたし}[だれ,あの_人{ひと}]>I は 学生{がくせい}>a_student です>am
+I am not a doctor. | *私{わたし}[先生{せんせい},あなた]>I は 医者{いしゃ}>a_doctor じゃ_ありません>am_not
+# あなた あなた
+Are you a student? | *あなた[私{わたし},だれ]>you は 学生{がくせい}>a_student です>Are か
+# あの人 あのひと
+Who is that person? | *あの_人{ひと}[私{わたし},あなた]>that_person は だれ>Who です>is か
+That person is a teacher. | *あの_人{ひと}[私{わたし},だれ]>That_person は 先生{せんせい}>a_teacher です>is
+# 学生 がくせい
+Lina is a student. | ^リナさん>Lina は *学生{がくせい}[先生{せんせい},医者{いしゃ}]>a_student です>is
+Is Ali a student too? | ^アリさん>Ali も>too *学生{がくせい}[会社員{かいしゃいん},先生{せんせい}]>a_student です>Is か
+# 先生 せんせい
+Mori is a teacher. | ^森{もり}さん>Mori は *先生{せんせい}[学生{がくせい},医者{いしゃ}]>a_teacher です>is
+Who is the teacher? | *先生{せんせい}[学生{がくせい},私{わたし}]>the_teacher は だれ>Who です>is か
+# 教師 きょうし
+I am a teacher by profession. | 私{わたし}>I は *教師{きょうし}[学生{がくせい},医者{いしゃ}]>a_teacher です>am
+# 医者 いしゃ
+Tanaka is a doctor. | ^田中{たなか}さん>Tanaka は *医者{いしゃ}[先生{せんせい},銀行員{ぎんこういん}]>a_doctor です>is
+Is that person a doctor too? | あの_人{ひと}>that_person も>too *医者{いしゃ}[学生{がくせい},研究者{けんきゅうしゃ}]>a_doctor です>Is か
+# 会社員 かいしゃいん
+I am a company employee. | 私{わたし}>I は *会社員{かいしゃいん}[医者{いしゃ},先生{せんせい}]>a_company_employee です>am
+Lina is not an office worker. | ^リナさん>Lina は *会社員{かいしゃいん}[学生{がくせい},医者{いしゃ}]>an_office_worker じゃ_ありません>is_not
+# 社員 しゃいん
+Ali is an employee of Sakura Motors. | ^アリさん>Ali は ^さくら>Sakura 自動車{じどうしゃ}>Motors の *社員{しゃいん}[学生{がくせい},医者{いしゃ}]>an_employee です>is
+# 銀行員 ぎんこういん
+Mori is a bank employee. | ^森{もり}さん>Mori は *銀行員{ぎんこういん}[医者{いしゃ},教師{きょうし}]>a_bank_employee です>is
+# 研究者 けんきゅうしゃ
+Emma is a researcher at a university. | ^エマさん>Emma は 大学{だいがく}>a_university の>at *研究者{けんきゅうしゃ}[学生{がくせい},先生{せんせい}]>a_researcher です>is
+# 病院 びょういん
+Tanaka is a doctor at a hospital. | ^田中{たなか}さん>Tanaka は *病院{びょういん}[大学{だいがく},銀行{ぎんこう}]>a_hospital の>at 医者{いしゃ}>a_doctor です>is
+# 大学 だいがく
+Mori is a university teacher. | ^森{もり}さん>Mori は *大学{だいがく}[病院{びょういん},会社{かいしゃ}]>university の 先生{せんせい}>teacher です>is
+I am a university student at a Japanese university. | 私{わたし}>I は ^日本{にほん}>Japanese の *大学{だいがく}[病院{びょういん},銀行{ぎんこう}]>university の 学生{がくせい}>student です>am
+# 誰 だれ
+Who is that student? | あの>that 学生{がくせい}>student は *だれ[何歳{なんさい},あなた]>Who です>is か
+# どなた どなた
+Who is that teacher? | あの>that 先生{せんせい}>teacher は *どなた[何歳{なんさい},あなた]>Who です>is か
+# 歳 さい
+Lina is nineteen years old. | ^リナさん>Lina は 十九{じゅうきゅう}>nineteen *歳{さい}[人{にん},時{じ}]>years_old です>is
+# 何歳 なんさい
+How old is Emma? | ^エマさん>Emma は *何歳{なんさい}[だれ,どなた]>How_old です>is か
+# さん さん
+That person is Ms. Mori. | あの_人{ひと}>That_person は ^森{もり}>Mori *さん>Ms. です>is
+# 人 じん
+I am Japanese. | 私{わたし}>I は ^日本{にほん} *人{じん}[語{ご},歳{さい}]>Japanese です>am
+# 一 いち
+One plus two is three. | *一{いち}[四{よん},五{ご}]>One たす>plus 二{に}>two は 三{さん}>three です>is
+# 二 に
+Two plus three is five. | *二{に}[六{ろく},七{なな}]>Two たす>plus 三{さん}>three は 五{ご}>five です>is
+# 三 さん
+Three plus three is six. | 三{さん}>Three たす>plus *三{さん}[二{に},八{はち}]>three は 六{ろく}>six です>is
+# 四 し
+It is April now. | 今{いま}>now *四{し}[七{しち},九{く}]>April 月{がつ} です>is
+# 五 ご
+Five plus one is six. | *五{ご}[三{さん},八{はち}]>Five たす>plus 一{いち}>one は 六{ろく}>six です>is
+# 六 ろく
+Six plus two is eight. | *六{ろく}[五{ご},九{きゅう}]>Six たす>plus 二{に}>two は 八{はち}>eight です>is
+# 七 しち
+It is seven o'clock now. | 今{いま}>now *七{しち}[一{いち},八{はち}]>seven 時{じ}>o'clock です>is
+# 八 はち
+Eight plus one is nine. | *八{はち}[六{ろく},三{さん}]>Eight たす>plus 一{いち}>one は 九{きゅう}>nine です>is
+# 九 きゅう
+Nine plus one is ten. | *九{きゅう}[五{ご},七{なな}]>Nine たす>plus 一{いち}>one は 十{じゅう}>ten です>is
+# 九 く
+It is nine o'clock now. | 今{いま}>now *九{く}[六{ろく},五{ご}]>nine 時{じ}>o'clock です>is
+# 十 じゅう
+Ten plus five is fifteen. | *十{じゅう}[八{はち},二{に}]>Ten たす>plus 五{ご}>five は 十五{じゅうご}>fifteen です>is
+# 十 とお
+Five plus five is ten. | 五{ご}>Five たす>plus 五{ご}>five は *十{じゅう}[八{はち},九{きゅう}]>ten です>is
+# ゼロ ゼロ
+Three minus three is zero. | 三{さん}>Three ひく>minus 三{さん}>three は *ゼロ[六{ろく},一{いち}]>zero です>is
+# 零 れい
+The temperature is zero degrees now. | 気温{きおん}>The_temperature は 今{いま}>now *零{れい}[十{じゅう},五{ご}]>zero 度{ど}>degrees です>is
+# はい はい
+Yes, I am a student. | *はい[いいえ,だれ]>Yes、 学生{がくせい}>a_student です>am
+# いいえ いいえ
+No, I am not a doctor. | *いいえ[はい,だれ]>No、 医者{いしゃ}>a_doctor じゃ_ありません>am_not
+# 初めまして はじめまして
+Nice to meet you. I am Ali. | -*初{はじ}めまして[すみません,いいえ]>Nice_to_meet_you。 ^アリ>Ali です>am
+# どうぞよろしくお願いします どうぞよろしくおねがいします
+I am Emma. Pleased to meet you. | -^エマ>Emma です。>am *どうぞ_よろしく_お願{ねが}いします>Pleased_to_meet_you
+# 失礼ですが しつれいですが
+Excuse me, but are you a doctor? | -*失礼{しつれい}_ですが[初{はじ}めまして,どうぞ]>Excuse_me,_but、 お医者{いしゃ}さん>a_doctor です>are か
+# お名前は おなまえは
+Excuse me, what is your name? | -失礼{しつれい}_ですが>Excuse_me、 *お名前{なまえ}_は![何歳{なんさい},だれ]>what_is_your_name ？
+# イギリス イギリス
+Emma is British. | ^エマさん>Emma は *^イギリス[^インド,^タイ]>British 人{じん} です>is
+# インド インド
+Ali is Indian. | ^アリさん>Ali は *^インド[^ドイツ,^中国{ちゅうごく}]>Indian 人{じん} です>is
+# インドネシア インドネシア
+Lina is an Indonesian student. | ^リナさん>Lina は *^インドネシア[^イギリス,^韓国{かんこく}]>Indonesian の 学生{がくせい}>student です>is
+# 韓国 かんこく
+Is that person Korean? | あの_人{ひと}>that_person は *^韓国{かんこく}[^日本{にほん},^ブラジル]>Korean 人{じん} です>Is か
+# タイ タイ
+The teacher is Thai. | 先生{せんせい}>The_teacher は *^タイ[^中国{ちゅうごく},^インド]>Thai 人{じん} です>is
+# 中国 ちゅうごく
+That student is Chinese. | あの>That 学生{がくせい}>student は *^中国{ちゅうごく}[^韓国{かんこく},^ドイツ]>Chinese 人{じん} です>is
+# ドイツ ドイツ
+That doctor is German. | あの>That 医者{いしゃ}>doctor は *^ドイツ[^イギリス,^タイ]>German 人{じん} です>is
+# 日本 にほん
+Tanaka is a doctor in Japan. | ^田中{たなか}さん>Tanaka は *^日本{にほん}[^中国{ちゅうごく},^韓国{かんこく}]>Japan の>in 医者{いしゃ}>a_doctor です>is
+# ブラジル ブラジル
+Are you Brazilian too? | あなた>you も>too *^ブラジル[^インド,^日本{にほん}]>Brazilian 人{じん} です>Are か

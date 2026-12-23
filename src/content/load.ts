@@ -1,6 +1,7 @@
 // Content loading: fetches /content/*.json once, caches in memory, merges overrides and bank items.
 import { useSyncExternalStore } from 'react';
-import type { GrammarContent, GrammarPattern, KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit } from './types';
+import { grammarSpans, romajiLine, sentenceFuri } from '../domain/grammar';
+import type { GrammarContent, GrammarPattern, GrammarSentence, TapWord, KanaContent, LevelContent, Level, Kana, Kanji, Word, Lesson, Skill, Unit, TypedSpan } from './types';
 import type { Item } from '../domain/model';
 
 export { shardBucket, kanjiShardUrl, wordShardUrl } from './shard';
@@ -51,11 +52,37 @@ export function loadKanaStrokes(): Promise<Record<string, string[]>> {
   return getJson<Record<string, string[]>>('kana-strokes');
 }
 
-/** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts). */
-export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][] }
-/** Up to 2 example sentences per N5/N4 word, keyed by word id (scripts/content/sentences.ts). */
+/** a: word colours, [jaStart, jaEnd, romajiStart, romajiEnd, enStart, enEnd] (scripts/content/sentence-align.ts).
+ *  g: its verbs, particles and adjectives. t: what each word is. own: written for this app; at: where its studied word starts. */
+export interface ExampleSentence { f: [string, string?][]; en: string; r?: string; a?: [number, number, number, number, number, number][]; g?: TypedSpan[]; t?: TapWord[]; own?: true; at?: number }
+
+/** Our own sentences for a word, at its level: short, with words and grammar already met (scripts/content/word-sentences.ts). */
+export function loadWordSentences(): Promise<Record<string, GrammarSentence[]>> {
+  return getJson<Record<string, GrammarSentence[]>>('word-sentences');
+}
+
+/** One of our own sentences in the shape of the Tatoeba ones. A word with no English of its own gets an empty range. */
+export function toExample(s: GrammarSentence): ExampleSentence {
+  const { ja, r, en } = grammarSpans(s);
+  const a = ja.map(([j0, j1, word], i): [number, number, number, number, number, number] => {
+    const e = en.find((x) => x[2] === word);
+    return [j0, j1, r[i]![0], r[i]![1], e?.[0] ?? 0, e?.[1] ?? 0];
+  });
+  return { f: sentenceFuri(s), r: romajiLine(s), en: s.en, a, g: s.g, t: s.t, own: true, at: ja.find((x) => x[3])?.[0] };
+}
+
+let sentences: Promise<Record<string, ExampleSentence[]>> | undefined;
+/** Up to 2 example sentences per N5/N4 word, keyed by word id: our own where we have them, else Tatoeba's (scripts/content/sentences.ts). */
 export function loadSentences(): Promise<Record<string, ExampleSentence[]>> {
-  return getJson<Record<string, ExampleSentence[]>>('sentences');
+  sentences ??= Promise.all([getJson<Record<string, ExampleSentence[]>>('sentences'), loadWordSentences()])
+    .then(([tatoeba, own]) => ({ ...tatoeba, ...Object.fromEntries(Object.entries(own).map(([id, list]) => [id, list.map(toExample)])) }));
+  sentences.catch(() => { sentences = undefined; });
+  return sentences;
+}
+
+/** Words of the example sentences that are not in the course: [written, reading, meaning] (scripts/content/sentence-words.ts). */
+export function loadGlossary(): Promise<Record<string, [string, string, string]>> {
+  return getJson<Record<string, [string, string, string]>>('glossary');
 }
 
 export function loadKana(): Promise<KanaContent> {

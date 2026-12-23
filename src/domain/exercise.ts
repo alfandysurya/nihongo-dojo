@@ -36,7 +36,8 @@ export type Exercise =
   | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode })
   /** Grammar study card: how to build the pattern, a tip and examples. */
   | (Base & { type: 'grammar-intro'; pattern: GrammarPattern })
-  /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result. */
+  /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result.
+   *  A word can be asked this way too: then the result shows the word itself. */
   | (Base & { type: 'grammar-fill'; sentence: GrammarSentence; blank: number; options: { f: Furi[]; r: string }[]; answer: number; why: string })
   /** Put the words in order. tiles = chunk indexes in the order shown. */
   | (Base & { type: 'grammar-order'; sentence: GrammarSentence; tiles: number[] })

@@ -3,7 +3,7 @@ import { toRomaji } from 'wanakana';
 import { useFuriganaHidden } from '../app/furiganaPref';
 import { loadSentences, type ExampleSentence } from '../content/load';
 import { SentenceRow } from './SentenceRow';
-import { sentenceSpans } from './SentenceColors';
+import { sentenceSpans, WordColorKey } from './SentenceColors';
 
 const PARTICLES: Record<string, string> = { は: 'wa', へ: 'e', を: 'o', が: 'ga', に: 'ni', で: 'de', と: 'to', も: 'mo', の: 'no', か: 'ka', や: 'ya' };
 
@@ -34,14 +34,16 @@ export function ExampleSentences({ wordId, max = 2, title = 'Example', card = fa
   const list = useSentences(wordId);
   const hidden = useFuriganaHidden();
   if (!list?.length) return null;
+  const shown = list.slice(0, max);
   return (
     <div className={card ? 'space-y-2 rounded-2xl border-2 border-border bg-surface p-3 text-left' : 'space-y-2 text-left'}>
       <h3 className={card ? 'text-center text-sm font-extrabold' : 'text-sm font-extrabold uppercase tracking-wide text-muted'}>{title}</h3>
-      {list.slice(0, max).map((s, i) => {
-        const sp = sentenceSpans(s);
-        return <SentenceRow key={i} f={s.f} romaji={s.r ?? sentenceRomaji(s.f)} en={s.en} spans={s.r ? sp : { ...sp, r: [] }} furigana={!!s.a?.length || !hidden} />;
+      {shown.map((s, i) => {
+        const sp = sentenceSpans(s, s.at);
+        return <SentenceRow key={i} f={s.f} romaji={s.r ?? sentenceRomaji(s.f)} en={s.en} words={s.t} spans={s.r ? sp : { ...sp, r: [] }} furigana={!!s.a?.length || !hidden} />;
       })}
-      <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>
+      <WordColorKey />
+      {shown.every((s) => s.own) ? null : <p className="text-[10px] text-muted">Sentences from Tatoeba.org (CC BY 2.0 FR)</p>}
     </div>
   );
 }
