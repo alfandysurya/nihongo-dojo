@@ -2,6 +2,7 @@
 import type { ContentIndex } from '../../content/load';
 import { BOOK_WORD_PREFIX, type Word } from '../../content/types';
 import type { ActivityRow, AnswerRow, Card, VocabOfDayRow } from '../../domain/model';
+import { splitCardId } from '../../domain/srs';
 import { dayXp } from '../../domain/xp';
 import { addDays, DAY_MS, dueCutoff, isoWeek } from '../../domain/time';
 
@@ -68,10 +69,10 @@ export function weakestCards(answers: AnswerRow[], now: number, days = 30, n = 1
   const m = new Map<string, Weak>();
   for (const a of answers) {
     if (a.at < since) continue;
-    if (a.at <= (gotIt[a.cardId.split('#')[0]!] ?? 0)) continue;
+    const { itemId, facet } = splitCardId(a.cardId);
+    if (a.at <= (gotIt[itemId] ?? 0)) continue;
     let w = m.get(a.cardId);
     if (!w) {
-      const [itemId, facet] = a.cardId.split('#');
       w = { cardId: a.cardId, itemId, facet, wrong: 0, total: 0 };
       m.set(a.cardId, w);
     }
