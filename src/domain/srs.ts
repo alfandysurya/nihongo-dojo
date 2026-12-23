@@ -16,6 +16,11 @@ export interface Scheduler {
 }
 
 export function cardId(itemId: string, facet: Facet): string { return `${itemId}#${facet}` }
+/** The reverse of cardId. Splits at the last '#', because some word ids contain one themselves ("word:A95yiv24#q"). */
+export function splitCardId(id: string): { itemId: string; facet: string } {
+  const at = id.lastIndexOf('#');
+  return at < 0 ? { itemId: id, facet: '' } : { itemId: id.slice(0, at), facet: id.slice(at + 1) };
+}
 
 function dueFor(stage: Stage, now: number): number {
   return stage === 0 ? now : startOfNextStudyDay(now);

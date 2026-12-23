@@ -29,6 +29,12 @@ describe('dashboard stats', () => {
     const w = weakestCards([ans('x#meaning', false, now), ans('x#meaning', false, now), ans('y#reading', false, now), ans('z#reading', true, now)], now);
     expect(w.map((r) => r.cardId)).toEqual(['x#meaning', 'y#reading']);
   });
+  it('keeps the whole word id when the id itself contains a #', () => {
+    const now = 1e12;
+    const misses = [ans('word:A95yiv24#q#reading', false, now)];
+    expect(weakestCards(misses, now)[0]).toMatchObject({ itemId: 'word:A95yiv24#q', facet: 'reading' });
+    expect(weakestCards(misses, now, 30, 10, { 'word:A95yiv24#q': now })).toEqual([]);
+  });
   it('splits accuracy by facet and window', () => {
     const now = 1e12;
     const a = accuracyByFacet([ans('x#meaning', true, now), ans('x#meaning', false, now), ans('y#reading', true, now - 20 * 86_400_000)], now, 7);

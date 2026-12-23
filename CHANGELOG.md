@@ -7,6 +7,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Fixed
+- Weakest items in Review shows the word instead of a code for about 150 words, such as 赤い. Tapping one opens its page, and it now
+  leaves the list once you get it right.
 - iPhone: answer sounds went silent once a word had been read aloud (the voice takes over the phone's audio and leaves the sound
   player mute). The next answer sound now starts a fresh sound player. Settings splits Test sound into "Test answer sound" (shows
   what the sound player is doing) and "Test voice".
