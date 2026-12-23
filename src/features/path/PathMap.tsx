@@ -66,8 +66,8 @@ function StrengthBars({ value }: { value: number }) {
 
 const nodeStyle: Record<NodeState, string> = {
   done: 'bg-primary border-primary-dark text-white',
-  current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
-  retry: 'bg-danger border-danger-dark text-white h-20 w-20 text-3xl animate-pulse motion-reduce:animate-none',
+  current: 'bg-primary border-primary-dark text-white h-20 w-20 text-3xl path-pulse',
+  retry: 'bg-danger border-danger-dark text-white h-20 w-20 text-3xl path-pulse',
   locked: 'bg-border border-border text-muted',
 };
 /** A finished lesson's best score: all right green, 60% or more yellow, less red. */
