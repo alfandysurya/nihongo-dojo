@@ -6,6 +6,11 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+- iPhone: answer sounds went silent once a word had been read aloud (the voice takes over the phone's audio and leaves the sound
+  player mute). The next answer sound now starts a fresh sound player. Settings splits Test sound into "Test answer sound" (shows
+  what the sound player is doing) and "Test voice".
+
 ### Changed
 - Lessons need 60% right on the first try to unlock the next one. Below that the lesson turns red and asks you to try again;
   your best score counts. Lessons you finished before this change stay finished.

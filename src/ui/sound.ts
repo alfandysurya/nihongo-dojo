@@ -20,14 +20,45 @@ export function useSoundOn(): boolean {
   return useSyncExternalStore((cb) => { listeners.add(cb); return () => { listeners.delete(cb); }; }, soundOn, () => true);
 }
 
+/** True when the sound player must be made again before the next sound (see markSoundStale). */
+let stale = false;
+
+/** iPhone: anything the voice says (text-to-speech) takes over the audio output for a moment, and so does a trip to the
+ *  background. Afterwards the old AudioContext can stay silent while it still says "running". Call this then: the next
+ *  sound makes a fresh AudioContext (nearly every sound plays from a tap, where iOS allows that). */
+export function markSoundStale(): void {
+  stale = true;
+}
+
 function audio(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
-  ctx ??= new AC();
-  // iPhone also uses "interrupted" (after the app was in the background, a call, Siri): resume from anything but running.
+  if (ctx && (stale || ctx.state === 'closed' || (ctx.state as string) === 'interrupted')) {
+    void ctx.close().catch(() => undefined);
+    ctx = null;
+  }
+  stale = false;
+  if (!ctx) {
+    ctx = new AC();
+    // One silent sample is what makes iOS really open the output for a new context.
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch { /* ignore */ }
+  }
   if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
   return ctx;
+}
+
+/** For Settings > Test sound: what the sound player is doing, to tell why nothing is heard. */
+export function soundStatus(): string {
+  const nav = navigator as AudioSessionNav;
+  const parts = [soundOn() ? 'sounds on' : 'sounds off', ctx ? `player ${ctx.state}, ${ctx.sampleRate} Hz` : 'no player yet'];
+  if (nav.audioSession) parts.push(`session ${nav.audioSession.type}`);
+  return parts.join(' · ');
 }
 
 /** iPhone audio session (iOS 17+). "ambient" (default): our sounds mix with music from other apps and follow the
@@ -55,37 +86,14 @@ function applySession(): void {
   try { if (nav.audioSession) nav.audioSession.type = playOnSilent() ? 'playback' : 'ambient'; } catch { /* older Safari */ }
 }
 
-/** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown). After the app
- *  was in the background (lock screen, app switch, call) iOS can leave the old AudioContext silent while it still
- *  says "running", most of all in a Home Screen app. So after every trip to the background the next tap throws the
- *  old context away and makes a new one, inside that tap, and plays one silent sample to open the output. */
-let stale = false;
+/** iPhone Safari only starts audio inside a real tap (touchend or click, not touchstart/pointerdown). So each tap
+ *  gets the sound player ready (a fresh one after speech or the background), before the tap's own sound plays. */
 export function initSound(): void {
   if (typeof window === 'undefined') return;
   applySession();
-  const unlock = () => {
-    if (!soundOn()) return;
-    if (ctx && (stale || ctx.state === 'closed' || (ctx.state as string) === 'interrupted')) {
-      void ctx.close().catch(() => undefined);
-      ctx = null;
-    } else if (ctx) {
-      if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
-      return;
-    }
-    stale = false;
-    const ac = audio();
-    if (!ac) return;
-    try {
-      const src = ac.createBufferSource();
-      src.buffer = ac.createBuffer(1, 1, 22050);
-      src.connect(ac.destination);
-      src.start(0);
-    } catch { /* ignore */ }
-  };
+  const unlock = () => { if (soundOn()) audio(); };
   for (const ev of ['touchend', 'click', 'keydown'] as const) window.addEventListener(ev, unlock, { capture: true, passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') stale = true;
-  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stale = true; });
   window.addEventListener('pagehide', () => { stale = true; });
 }
 

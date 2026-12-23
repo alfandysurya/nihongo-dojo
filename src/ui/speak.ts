@@ -2,7 +2,7 @@
 import type { Item } from '../domain/model';
 import { spokenText } from '../domain/karaoke';
 import { followSpeech, stopFollowing } from './karaoke';
-import { soundOn } from './sound';
+import { markSoundStale, soundOn } from './sound';
 
 let voice: SpeechSynthesisVoice | null | undefined;
 
@@ -75,9 +75,13 @@ function say(text: string, rate: number): void {
     again.lang = 'ja-JP';
     again.rate = rate;
     followSpeech(again);
+    again.addEventListener('start', markSoundStale);
     s.speak(again);
   };
   followSpeech(u);
+  // The voice takes over iPhone's audio output: the next answer sound needs a fresh player.
+  u.addEventListener('start', markSoundStale);
+  u.addEventListener('end', markSoundStale);
   s.speak(u);
 }
 
@@ -122,7 +126,7 @@ export function initSpeech(): void {
     const u = new SpeechSynthesisUtterance(' ');
     u.volume = 0;
     silent = u;
-    u.onend = u.onerror = () => { if (silent === u) silent = null; };
+    u.onend = u.onerror = () => { if (silent === u) silent = null; markSoundStale(); };
     s.speak(u);
     jaVoice();
   };
