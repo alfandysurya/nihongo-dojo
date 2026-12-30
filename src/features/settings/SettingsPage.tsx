@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { googleEnabled, signInWithGoogle, signOut, sendEmailCode, syncConfigured, useSession, verifyEmailCode } from '../../data/auth';
 import { exportBackup, readBackup, resetProgress } from '../../data/backup';
 import { useSettings } from '../../data/queries';
+import { SRS } from '../../domain/srs.config';
 import { saveSettings } from '../../data/repo';
 import { syncNow, useSyncStatus } from '../../data/sync';
 import { Button } from '../../ui/Button';
@@ -211,6 +212,11 @@ export default function SettingsPage() {
         </label>
         <label className="mb-4 block text-sm font-bold">New items per day
           <input className={input} type="number" min={1} max={100} value={settings.newPerDay} onChange={(e) => { const n = Math.round(Number(e.target.value)); if (n >= 1 && n <= 100) void saveSettings({ newPerDay: n }); }} />
+        </label>
+        <label className="mb-4 block text-sm font-bold">Reviews per day
+          <input className={input} type="number" min={10} max={500} key={settings.reviewsPerDay ?? SRS.reviewsPerDay} defaultValue={settings.reviewsPerDay ?? SRS.reviewsPerDay}
+            onBlur={(e) => { const n = Math.min(500, Math.max(10, Math.round(Number(e.target.value)) || SRS.reviewsPerDay)); e.target.value = String(n); void saveSettings({ reviewsPerDay: n }); }} />
+          <span className="block text-xs font-normal text-muted">10 to 500. The most overdue come first; the rest wait, and new lessons pause until you catch up.</span>
         </label>
         <label className="block text-sm font-bold">Exam date
           <div className="flex min-w-0 gap-2">

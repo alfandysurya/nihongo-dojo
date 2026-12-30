@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useCards } from '../../data/queries';
+import { useCards, useDueCards, useToday } from '../../data/queries';
 import { isServed } from '../../domain/srs';
 import { DAY_MS, dueCutoff } from '../../domain/time';
 import { writingPref } from '../../app/writingPref';
@@ -30,18 +30,20 @@ export default function ReviewHub() {
   const navigate = useNavigate();
   const now = useStudyNow();
   const cards = useCards();
+  const dueCards = useDueCards(now);
+  const waiting = useToday(now)?.waiting ?? 0;
   const writing = writingPref.use();
   const nextStep = useNextStep();
 
   const info = useMemo(() => {
-    if (!cards) return null;
+    if (!cards || !dueCards) return null;
     const cut = dueCutoff(now);
     const live = cards.filter((c) => !c.orphaned && isServed(c, writing));
-    const due = live.filter((c) => c.dueAt <= cut);
+    const due = dueCards;
     const tomorrow = live.filter((c) => c.dueAt > cut && c.dueAt <= cut + DAY_MS).length;
     const byKind = KINDS.map((k) => ({ ...k, n: due.filter((c) => c.itemId.startsWith(k.prefix)).length })).filter((k) => k.n > 0);
     return { due: due.length, tomorrow, byKind, learned: live.length };
-  }, [cards, now, writing]);
+  }, [cards, dueCards, now, writing]);
 
   const due = info?.due ?? 0;
   return (
@@ -67,12 +69,12 @@ export default function ReviewHub() {
           <Button block onClick={() => navigate('/review/session')}>{`Start review (${due})`}</Button>
         ) : info ? (
           <>
-            <p className="font-extrabold text-muted">All caught up</p>
+            <p className="font-extrabold text-muted">{waiting ? 'Done for today' : 'All caught up'}</p>
             {nextStep ? <Button block variant="blue" onClick={() => navigate(nextStep.to)}>{nextStep.label}</Button> : null}
           </>
         ) : null}
         <p className="text-sm font-semibold text-muted">
-          {info?.tomorrow ? `${info.tomorrow} more open at midnight.` : due ? 'New reviews open every day at midnight.' : 'Nothing due. New reviews open at midnight.'}
+          {waiting ? `${waiting} more wait for another day. New lessons are paused until you catch up.` : info?.tomorrow ? `${info.tomorrow} more open at midnight.` : due ? 'New reviews open every day at midnight.' : 'Nothing due. New reviews open at midnight.'}
         </p>
       </Card>
 

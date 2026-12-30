@@ -97,6 +97,7 @@ export default function Dashboard() {
 
   const nothingYet = settings && !settings.placementDone && cards !== undefined && cards.length === 0;
   const due = today?.due ?? 0;
+  const waiting = today?.waiting ?? 0;
   const goalRatio = today ? Math.min(1, today.xp / Math.max(1, today.goal)) : 0;
 
   const startFromA = async () => {
@@ -127,14 +128,14 @@ export default function Dashboard() {
         </div>
         <div className="mt-4 grid gap-2 lg:grid-cols-2">
           {due ? <Button block onClick={() => navigate('/review/session')}>{`Review ${due}`}</Button> : null}
-          {next ? (
+          {waiting ? null : next ? (
             <Button block variant="blue" onClick={() => navigate(`/lesson/${next.id}`)}>Continue learning</Button>
           ) : (
             <Button block variant="blue" onClick={() => navigate('/learn')}>Open the path</Button>
           )}
         </div>
-        {due === 0 ? <p className="mt-2 text-center text-sm font-bold text-muted">Nothing due · all caught up</p> : null}
-        {due > 100 && <p className="mt-2 text-center text-sm font-bold text-danger">Lots of reviews waiting. Clear some before new lessons.</p>}
+        {waiting ? <p className="mt-2 text-center text-sm font-bold text-muted">{due ? '' : 'Done for today. '}{waiting} more wait for another day. New lessons are paused until you catch up.</p>
+          : due === 0 ? <p className="mt-2 text-center text-sm font-bold text-muted">Nothing due · all caught up</p> : null}
       </Card>
     ),
     games: <GamesSection />,

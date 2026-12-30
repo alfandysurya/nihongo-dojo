@@ -6,5 +6,6 @@ export const SRS = {
   jitter: 0.1,
   jitterFromDays: 7,
   reviewRoundSize: 20,
-  reviewFirstThreshold: 100,
+  /** Reviews a day (Settings can change it). What is left over waits, and new lessons wait with it. */
+  reviewsPerDay: 60,
 } as const;

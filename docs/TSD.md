@@ -311,7 +311,7 @@ Constants (intervals, drops, day start) live in one srs.config.ts.
 Sessions
 Lesson: introduces 5 to 8 new items, then about 12 exercises that start with choice questions and end with typing. Items missed are re-asked before the lesson ends.
 Review: up to 20 due cards per round, most overdue first (overdue time divided by interval), with the two facets of one item never back to back. Continue offers another round.
-New-item limit: default 15 new items per day (setting). When more than 100 reviews are due, the path shows Review first and new lessons wait.
+New-item limit: default 15 new items per day (setting). Reviews are limited to 60 a day (setting), most overdue first; while more are due than that, new lessons are paused ("Continue anyway" opens one).
 Skill strength (0 to 5 bars) = average stage of the skill's cards, minus one bar when more than a third are overdue.
 ## Romaji-to-kana input and answer checking
 Reading answers are typed in romaji and shown as kana as you type, using WanaKana's IME mode; every check happens in kana, never in romaji. Typing kana directly from a Japanese phone keyboard works too.

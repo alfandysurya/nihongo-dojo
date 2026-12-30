@@ -35,6 +35,7 @@ vi.mock('../content/load', () => ({
 import { db, SYNCED_TABLES } from './db';
 import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, pauseUnlearnedVocabOfDay, getOrPickVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards, reconcileContent, saveExamPart } from './repo';
 import { studyDate } from '../domain/time';
+import { dueToday } from './queries';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
 import { previewCsv, importCsvRows, exportBankCsv } from './bankio';
@@ -173,6 +174,19 @@ describe('repo', () => {
     expect(act.reviews).toBe(1);
     expect(act.reviewsCorrect).toBe(1);
     expect(await db.answers.count()).toBe(1);
+  });
+
+  it('the daily review limit follows the setting and counts reviews done today on every device', async () => {
+    await ensureCards(['word:1', 'word:2', 'kanji:水'], 1, NOW);
+    const next = NOW + 86_400_000;
+    expect(await dueToday(next, true)).toMatchObject({ waiting: 0, today: { length: 6 } });
+    await saveSettings({ reviewsPerDay: 4 });
+    expect(await dueToday(next, true)).toMatchObject({ waiting: 2, today: { length: 4 } });
+    const c = (await dueToday(next, true)).today[0]!;
+    await recordReview(c, { cardId: c.id, correct: true, given: '', expected: '', ms: 1 }, next);
+    const row = (await db.activity.toArray()).find((a) => a.reviews === 1)!;
+    await db.activity.put({ ...row, id: `${row.date}:other`, deviceId: 'other' });
+    expect(await dueToday(next, true)).toMatchObject({ waiting: 3, today: { length: 2 } });
   });
 
   describe('words of the day you only saw', () => {

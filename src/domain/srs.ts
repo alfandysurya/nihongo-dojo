@@ -100,6 +100,15 @@ export function overdueRatio(card: Card, now: number): number {
   const days = SRS.intervalDays[card.stage] || 1;
   return (now - card.dueAt) / (days * DAY_MS);
 }
+/** Today's share of the due cards: the most overdue ones, up to the daily limit less the reviews already done today.
+ *  `waiting` = due cards left for another day. The order is total, so answering a card never swaps another one out. */
+export function todaysReviews(cards: Card[], now: number, limit: number, doneToday: number): { today: Card[]; waiting: number } {
+  const due = cards.filter((c) => isDue(c, now));
+  const left = Math.max(0, limit - doneToday);
+  if (due.length <= left) return { today: due, waiting: 0 };
+  const today = due.map((c) => ({ c, r: overdueRatio(c, now) })).sort((a, b) => b.r - a.r || (a.c.id < b.c.id ? -1 : 1)).slice(0, left).map((x) => x.c);
+  return { today, waiting: due.length - left };
+}
 /** Due cards, most overdue first, with the two facets of one item never back to back (when avoidable). Limit applied. */
 export function orderDue(cards: Card[], now: number, limit?: number): Card[] {
   const rest = cards

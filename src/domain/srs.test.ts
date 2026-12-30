@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Card, Stage } from './model';
 import { makeRng } from './rng';
 import { SRS } from './srs.config';
-import { applyRating, cardId, isDue, ladder, orderDue, overdueRatio, skillStrength } from './srs';
+import { applyRating, cardId, isDue, ladder, orderDue, overdueRatio, skillStrength, todaysReviews } from './srs';
 import { DAY_MS, startOfNextStudyDay, startOfStudyDay } from './time';
 
 const now = new Date(2026, 11, 8, 15, 0).getTime();
@@ -96,6 +96,23 @@ describe('srs', () => {
     expect(skillStrength(overdue, 2, now)).toBe(4); // 1 of 2 overdue is more than a third
   });
   it('config sanity', () => { expect(SRS.intervalDays[4]).toBe(30) });
+});
+
+describe('todaysReviews', () => {
+  const now = new Date(2026, 11, 30, 12).getTime();
+  const pile = Array.from({ length: 10 }, (_, i) => ({ ...ladder.introduce(`w${i}`, 'meaning', now, 1), dueAt: startOfStudyDay(now) - i * DAY_MS }));
+  it('serves the most overdue up to the limit, less what was done today, and counts the rest', () => {
+    const r = todaysReviews(pile, now, 6, 2);
+    expect(r.today.map((c) => c.itemId)).toEqual(['w9', 'w8', 'w7', 'w6']);
+    expect(r.waiting).toBe(6);
+    expect(todaysReviews(pile, now, 6, 9)).toEqual({ today: [], waiting: 10 });
+    expect(todaysReviews(pile, now, 60, 0).waiting).toBe(0);
+  });
+  it('keeps serving the same cards while you answer them', () => {
+    const first = todaysReviews(pile, now, 4, 0).today.map((c) => c.id);
+    const after = todaysReviews(pile.map((c) => (c.id === first[0] ? ladder.answer(c, true, now) : c)), now, 4, 1).today.map((c) => c.id);
+    expect(after).toEqual(first.slice(1));
+  });
 });
 
 describe('applyRating', () => {

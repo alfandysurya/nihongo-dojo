@@ -31,6 +31,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
+- A daily review limit, 60 to start with. Change it in Settings under "Reviews per day". When more are due, the most overdue come first
+  and the rest wait for another day. New lessons pause until you catch up; you can still open one with "Continue anyway".
 - Example sentences do more for you:
   - 267 short sentences of our own for the 241 words of Minna lessons 1 to 5, made of words and grammar from that lesson or
     earlier. They replace the harder Tatoeba ones for those words, and give a sentence to words that had none.
