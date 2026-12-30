@@ -420,13 +420,14 @@ function writeRef(item: Item): { cardId: string | null; facet: Facet | null } {
 
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
  *  meaning typing from stage 3 (meaning facet; before that, sometimes the word missing from a sentence), kana: choice at 1, romaji typing from 2.
- *  A write card is always a write exercise (checked at the end); null when writing is off or there are no strokes. */
+ *  A write card is always a write exercise (checked stroke by stroke, with the tries left shown); null when writing is off or there are no strokes. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const b = new Builder(ctx, rng);
   if (card.facet === 'write') {
     const item = ctx.getItem(card.itemId);
     if (!item || !hasWriteFacet(item) || ctx.writing === false) return null;
-    return b.writeExercise(item, { cardId: card.id, facet: 'write' }, 'end');
+    const ex = b.writeExercise(item, { cardId: card.id, facet: 'write' });
+    return ex?.type === 'write' ? { ...ex, showTries: true } : null;
   }
   const ex = buildPlainReview(card, ctx, rng);
   if (!ex) return null;
