@@ -14,6 +14,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   what the sound player is doing) and "Test voice".
 
 ### Changed
+- Writing in reviews checks each stroke as you draw it, like in lessons, and shows how many tries are left. You get 3
+  for a kana and 4 for a kanji; Settings, Study changes each from 1 to 5. "Show me" uses one try. The Writing game still offers "Check at the end".
 - Lessons need 60% right on the first try to unlock the next one. Below that the lesson turns red and asks you to try again;
   your best score counts. Lessons you finished before this change stay finished.
 - Learn path colours: a finished group has a green edge and one in progress a dashed green edge; a lesson with 100% is green, 60 to 99% yellow and below 60% red.

@@ -393,14 +393,20 @@ describe('writing questions', () => {
     expect(k.prompt).toMatchObject({ text: 'shi', lang: 'romaji', hint: 'hiragana' });
   });
 
-  it('review: a write card is always a write exercise, checked at the end, keeping its card', () => {
+  it('review: a write card is always a write exercise, checked stroke by stroke with the tries left shown, keeping its card', () => {
     for (const [id, stage] of [['kana:h:a', 0], ['kana:h:a', 3], ['kanji:日', 0], ['kanji:日', 4]] as const) {
       for (let seed = 1; seed <= 20; seed++) {
         const c = ladder.introduce(id, 'write', 0, stage);
         const ex = buildReviewExercise(c, withStrokes, makeRng(seed));
-        expect(ex).toMatchObject({ type: 'write', cardId: `${id}#write`, facet: 'write', mode: 'end', itemId: id });
+        expect(ex).toMatchObject({ type: 'write', cardId: `${id}#write`, facet: 'write', mode: 'stroke', tries: id.startsWith('kana:') ? 3 : 4, itemId: id });
       }
     }
+  });
+
+  it('review: the tries set in Settings are used, for kana and kanji apart', () => {
+    const mine = { ...withStrokes, writeTries: { kana: 1, kanji: 5 } };
+    expect(buildReviewExercise(ladder.introduce('kana:h:a', 'write', 0, 2), mine, makeRng(1))).toMatchObject({ tries: 1 });
+    expect(buildReviewExercise(ladder.introduce('kanji:日', 'write', 0, 2), mine, makeRng(1))).toMatchObject({ tries: 5 });
   });
 
   it('review: meaning, reading and recognize cards are never swapped for writing any more', () => {
@@ -424,13 +430,9 @@ describe('writing questions', () => {
     expect(hasWriteFacet({ ...byId.get('kanji:日')!, id: 'bank:x' })).toBe(false);
   });
 
-  it('modes: reviews check at the end, lessons, weak practice and the default game stroke by stroke', () => {
-    for (let seed = 1; seed <= 200; seed++) {
-      const ex = buildReviewExercise(ladder.introduce('kana:h:a', 'recognize', 0, 3), withStrokes, makeRng(seed));
-      if (ex?.type === 'write') expect(ex.mode).toBe('end');
-    }
-    expect(buildReviewExercise(ladder.introduce('kana:h:a', 'write', 0, 3), withStrokes, makeRng(1))).toMatchObject({ type: 'write', mode: 'end' });
-    expect(writes(buildLesson(lesson('kana', ['kana:h:a']), withStrokes, makeRng(1))).every((e) => e.mode === 'stroke')).toBe(true);
+  it('modes: everything is stroke by stroke, except the game when asked to check at the end; only reviews show the tries left', () => {
+    expect(buildReviewExercise(ladder.introduce('kana:h:a', 'write', 0, 3), withStrokes, makeRng(1))).toMatchObject({ type: 'write', mode: 'stroke', tries: 3 });
+    expect(writes(buildLesson(lesson('kana', ['kana:h:a']), withStrokes, makeRng(1))).every((e) => e.mode === 'stroke' && e.tries === undefined)).toBe(true);
     const weak = buildWeakPractice([byId.get('kana:h:a')!, byId.get('kanji:日')!], withStrokes, makeRng(2));
     expect(writes(weak).every((e) => e.mode === 'stroke')).toBe(true);
     expect(writes(buildWritingChallenge(items, withStrokes, makeRng(2), 5)).every((e) => e.mode === 'stroke')).toBe(true);

@@ -32,8 +32,9 @@ export type Exercise =
   | (Base & { type: 'listen-choice'; audio: string; options: string[]; optionRomaji?: string[]; answer: number; note?: AnswerNote })
   /** Hear a word (audio only), type its reading in romaji (turns into kana). */
   | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
-  /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning. */
-  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode })
+  /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning.
+   *  tries (reviews): the wrong try that makes the answer wrong, counted down on screen. Unset: the lesson limits, not shown. */
+  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode; tries?: number })
   /** Grammar study card: how to build the pattern, a tip and examples. */
   | (Base & { type: 'grammar-intro'; pattern: GrammarPattern })
   /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result.
@@ -46,7 +47,7 @@ export type Exercise =
   /** Tap 5 pairs (left ja, right en/romaji). itemId = first pair's item. */
   | (Base & { type: 'match'; pairs: { itemId: string; left: string; right: string }[] });
 
-/** 'stroke': each stroke is checked as it is drawn (learning, practice). 'end': draw it all, then Check (reviews, the game's choice). */
+/** 'stroke': each stroke is checked as it is drawn (lessons, reviews, practice). 'end': draw it all, then Check (the Writing game's other choice). */
 export type WriteMode = 'stroke' | 'end';
 
 export type ExerciseType = Exercise['type'];

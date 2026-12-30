@@ -43,19 +43,23 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
   const fadeId = useRef(0);
   const total = misses.reduce((a, b) => a + b, 0);
   const finished = done >= n;
-  const showHint = !finished && !locked && (misses[done]! >= HINT_AFTER || shown === done);
+  const maxMisses = ex.tries !== undefined ? ex.tries - 1 : kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES;
+  const triesLeft = Math.max(0, maxMisses + 1 - total); // at 0 the answer counts as wrong
+  const out = ex.tries !== undefined && triesLeft === 0;
+  const showHint = !finished && !locked && (misses[done]! >= HINT_AFTER || shown === done || out);
 
-  // Nothing grades by itself: once every stroke is drawn, Check (or Enter) grades it.
-  useEffect(() => onCanCheck(finished && !locked), [finished, locked, onCanCheck]);
+  // Nothing grades by itself: once every stroke is drawn, or no tries are left, Check (or Enter) grades it.
+  const canCheck = finished || out;
+  useEffect(() => onCanCheck(canCheck && !locked), [canCheck, locked, onCanCheck]);
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
   const later = useCallback((fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)); }, []);
   useImperativeHandle(handle, () => ({
     check: () => {
-      if (!finished || reported.current) return;
+      if (!canCheck || reported.current) return;
       reported.current = true;
-      onResult({ correct: total <= (kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES), given: ex.char, expected: ex.char });
+      onResult({ correct: total <= maxMisses, given: ex.char, expected: ex.char });
     },
-  }), [finished, total, kanji, ex.char, onResult]);
+  }), [canCheck, total, maxMisses, ex.char, onResult]);
 
   const point = (e: PointerEvent<SVGSVGElement>): Pt => {
     const r = svg.current!.getBoundingClientRect();
@@ -138,13 +142,18 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
           : null}
       </svg>
       <div className="flex w-64 max-w-full items-center justify-between md:w-80 short:w-44">
-        <span aria-live="polite" className="text-sm font-extrabold text-muted">{full ? `${n} ${n === 1 ? 'stroke' : 'strokes'}` : `Stroke ${done + 1} of ${n}`}</span>
+        <span aria-live="polite" className="text-sm font-extrabold text-muted">
+          {full ? `${n} ${n === 1 ? 'stroke' : 'strokes'}` : `Stroke ${done + 1} of ${n}`}
+          {ex.tries !== undefined && !locked && (out || !finished) ? (
+            <span className={`block ${triesLeft <= 1 ? 'text-danger' : ''}`}>{out ? 'No tries left' : `${triesLeft} ${triesLeft === 1 ? 'try' : 'tries'} left`}</span>
+          ) : null}
+        </span>
         <button type="button" onClick={showMe} disabled={full}
           className="min-h-9 rounded-xl border-2 border-b-4 border-border px-3 text-sm font-extrabold hover:bg-surface-2 active:translate-y-[2px] active:border-b-2 disabled:opacity-40">
           Show me
         </button>
       </div>
-      <p aria-live="polite" className="min-h-5 text-sm font-bold text-danger">{full ? '' : note}</p>
+      <p aria-live="polite" className="min-h-5 text-sm font-bold text-danger">{locked ? '' : out ? `Counts as wrong. ${finished ? 'Press Check.' : 'Finish it for practice, or press Check.'}` : full ? '' : note}</p>
     </div>
   );
 }

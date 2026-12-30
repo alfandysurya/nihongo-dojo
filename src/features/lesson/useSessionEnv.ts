@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadKanaStrokes, loadKanjiStudy, loadWordSentences, useContent, type ContentIndex } from '../../content/load';
-import { writingPref } from '../../app/writingPref';
+import { writeTriesPref, writingPref } from '../../app/writingPref';
 import type { SessionContext } from '../../domain/session';
 import { canListen } from '../../ui/speak';
 import { shouldShowFurigana } from '../../domain/furigana';
@@ -64,6 +64,7 @@ export function useSessionEnv(): SessionEnv | null {
       // Read at build time: voices can load a moment after the page opens.
       get listening() { return canListen(); },
       get writing() { return writingPref.get(); },
+      get writeTries() { return writeTriesPref.get(); },
       strokes: (item) => (item.kind === 'kana' ? strokes[item.data.char] : item.kind === 'kanji' ? strokes[item.data.char] : undefined),
       sentences: (item) => sentences[item.id],
       pool: (item) => (pools.get(poolKey(item)) ?? []).filter((i) => i.id !== item.id),

@@ -2,6 +2,7 @@
 import { isKatakana, toHiragana } from 'wanakana';
 import type { GrammarSentence, Lesson } from '../content/types';
 import type { AnswerNote, Exercise, Prompt, WriteMode } from './exercise';
+import { DEFAULT_WRITE_TRIES, type WriteTries } from './strokeMatch';
 import { GrammarBuilder, isGrammar } from './grammarSession';
 import { acceptedKanjiReadings, normMeaning, normReading, otherKanjiReadings, splitGloss } from './grading';
 import type { Card, Facet, Item, Stage } from './model';
@@ -38,6 +39,8 @@ export interface SessionContext {
   strokes?(item: Item): string[] | undefined;
   /** Writing questions in lessons and reviews (Settings). On when unset. The writing game ignores it. */
   readonly writing?: boolean;
+  /** Tries for writing questions in reviews (Settings). The lesson limits when unset. */
+  readonly writeTries?: WriteTries;
   /** Our own example sentences of a word. With them, some meaning questions ask for the word missing from a sentence. */
   sentences?(item: Item): GrammarSentence[] | undefined;
 }
@@ -420,13 +423,14 @@ function writeRef(item: Item): { cardId: string | null; facet: Facet | null } {
 
 /** Review question for one card: choice at stage <= 1, reading typing from stage 2 (reading facet),
  *  meaning typing from stage 3 (meaning facet; before that, sometimes the word missing from a sentence), kana: choice at 1, romaji typing from 2.
- *  A write card is always a write exercise (checked at the end); null when writing is off or there are no strokes. */
+ *  A write card is always a write exercise (checked stroke by stroke, with the tries left shown); null when writing is off or there are no strokes. */
 export function buildReviewExercise(card: Card, ctx: SessionContext, rng: Rng): Exercise | null {
   const b = new Builder(ctx, rng);
   if (card.facet === 'write') {
     const item = ctx.getItem(card.itemId);
     if (!item || !hasWriteFacet(item) || ctx.writing === false) return null;
-    return b.writeExercise(item, { cardId: card.id, facet: 'write' }, 'end');
+    const ex = b.writeExercise(item, { cardId: card.id, facet: 'write' });
+    return ex?.type === 'write' ? { ...ex, tries: (ctx.writeTries ?? DEFAULT_WRITE_TRIES)[item.kind === 'kana' ? 'kana' : 'kanji'] } : null;
   }
   const ex = buildPlainReview(card, ctx, rng);
   if (!ex) return null;
