@@ -43,9 +43,9 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
   const fadeId = useRef(0);
   const total = misses.reduce((a, b) => a + b, 0);
   const finished = done >= n;
-  const maxMisses = kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES;
+  const maxMisses = ex.tries !== undefined ? ex.tries - 1 : kanji ? KANJI_MAX_MISSES : KANA_MAX_MISSES;
   const triesLeft = Math.max(0, maxMisses + 1 - total); // at 0 the answer counts as wrong
-  const out = !!ex.showTries && triesLeft === 0;
+  const out = ex.tries !== undefined && triesLeft === 0;
   const showHint = !finished && !locked && (misses[done]! >= HINT_AFTER || shown === done || out);
 
   // Nothing grades by itself: once every stroke is drawn, or no tries are left, Check (or Enter) grades it.
@@ -144,7 +144,7 @@ function WriteByStroke({ exercise: ex, locked, onResult, onCanCheck, handle }: P
       <div className="flex w-64 max-w-full items-center justify-between md:w-80 short:w-44">
         <span aria-live="polite" className="text-sm font-extrabold text-muted">
           {full ? `${n} ${n === 1 ? 'stroke' : 'strokes'}` : `Stroke ${done + 1} of ${n}`}
-          {ex.showTries && !locked && (out || !finished) ? (
+          {ex.tries !== undefined && !locked && (out || !finished) ? (
             <span className={`block ${triesLeft <= 1 ? 'text-danger' : ''}`}>{out ? 'No tries left' : `${triesLeft} ${triesLeft === 1 ? 'try' : 'tries'} left`}</span>
           ) : null}
         </span>

@@ -55,6 +55,12 @@ export type StrokeVerdict = 'ok' | 'tap' | 'wrong' | 'order';
 export const KANA_MAX_MISSES = 2;
 export const KANJI_MAX_MISSES = 3;
 
+/** Tries in review writing questions: the wrong try with this number makes the answer wrong. */
+export interface WriteTries { kana: number; kanji: number }
+export const DEFAULT_WRITE_TRIES: WriteTries = { kana: KANA_MAX_MISSES + 1, kanji: KANJI_MAX_MISSES + 1 };
+/** Choices in Settings. 5 is the most: a stroke missed 5 times is filled in for you. */
+export const WRITE_TRIES_CHOICES = [1, 2, 3, 4, 5];
+
 /** Expected strokes shorter than this (dots, ticks) are judged by direction and rough place only. */
 const SHORT = 20;
 /** Expected strokes shorter than this are ticks: judged by direction, rough size and the place of their middle. */

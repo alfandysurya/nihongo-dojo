@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 type Write = Extract<Exercise, { type: 'write' }>;
 const make = (over: Partial<Write> = {}): Write => ({
-  type: 'write', key: 'w', cardId: 'kana:h:ni#write', itemId: 'kana:h:ni', facet: 'write', char: 'x', mode: 'stroke', showTries: true,
+  type: 'write', key: 'w', cardId: 'kana:h:ni#write', itemId: 'kana:h:ni', facet: 'write', char: 'x', mode: 'stroke', tries: 3,
   strokes: ['M20,30L90,30', 'M20,80L90,80'], prompt: { text: 'x', lang: 'romaji' }, ...over,
 });
 
@@ -65,11 +65,22 @@ describe('writing in reviews', () => {
     expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
   });
 
-  it('kanji get 4 tries; lessons show no count', () => {
-    setup(make({ itemId: 'kanji:二' }));
-    expect(screen.getByText('4 tries left')).toBeTruthy();
+  it('with one try, the first wrong stroke makes it wrong', () => {
+    const { wrong, onResult, handle } = setup(make({ tries: 1 }));
+    expect(screen.getByText('1 try left')).toBeTruthy();
+    wrong();
+    handle.current!.check();
+    expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false }));
+  });
+
+  it('five tries: four wrong strokes still count as right; lessons show no count', () => {
+    const { wrong, draw, onResult, handle } = setup(make({ itemId: 'kanji:二', tries: 5 }));
+    wrong(); wrong(); wrong(); wrong();
+    draw(20, 30, 90, 30); draw(20, 80, 90, 80);
+    handle.current!.check();
+    expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
     cleanup();
-    setup(make({ showTries: undefined }));
+    setup(make({ tries: undefined }));
     expect(screen.queryByText(/tries left/)).toBeNull();
   });
 });

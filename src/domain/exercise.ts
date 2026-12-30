@@ -33,8 +33,8 @@ export type Exercise =
   /** Hear a word (audio only), type its reading in romaji (turns into kana). */
   | (Base & { type: 'listen-type'; audio: string; script: 'h' | 'k'; accepted: string[]; other: string[]; note?: AnswerNote })
   /** Draw a kana or kanji stroke by stroke. Prompt never shows the character; reading (kanji) is shown beside the meaning.
-   *  showTries (reviews): show how many wrong tries are left before the answer counts as wrong. */
-  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode; showTries?: boolean })
+   *  tries (reviews): the wrong try that makes the answer wrong, counted down on screen. Unset: the lesson limits, not shown. */
+  | (Base & { type: 'write'; char: string; strokes: string[]; prompt: Prompt; reading?: string; mode?: WriteMode; tries?: number })
   /** Grammar study card: how to build the pattern, a tip and examples. */
   | (Base & { type: 'grammar-intro'; pattern: GrammarPattern })
   /** Pick the word that goes in the blank (chunk `blank` of the sentence). why: one line shown with the result.

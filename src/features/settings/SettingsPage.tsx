@@ -14,7 +14,8 @@ import { Modal } from '../../ui/Modal';
 import { downloadBlob } from '../bank/download';
 import { hasAudioSession, play, setPlayOnSilent, setSoundOn, soundStatus, usePlayOnSilent, useSoundOn } from '../../ui/sound';
 import { speak } from '../../ui/speak';
-import { writingPref } from '../../app/writingPref';
+import { writeTriesPref, writingPref } from '../../app/writingPref';
+import { WRITE_TRIES_CHOICES } from '../../domain/strokeMatch';
 import { hideEnglishPref } from '../../app/hideEnglishPref';
 import { furiganaPref, type FuriganaPref } from '../../app/furiganaPref';
 import { setThemePref, useTheme, type ThemePref } from '../../app/theme';
@@ -170,6 +171,7 @@ function Appearance() {
 export default function SettingsPage() {
   const settings = useSettings();
   const writing = writingPref.use();
+  const tries = writeTriesPref.use();
   const hideEnglish = hideEnglishPref.use();
   const [pending, setPending] = useState<{ summary: Record<string, number>; apply(): Promise<void> } | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -205,6 +207,20 @@ export default function SettingsPage() {
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={writing} onChange={(e) => writingPref.set(e.target.checked)} />
           <span>Writing questions<span className="block text-xs font-normal text-muted">Draw kana and kanji stroke by stroke in lessons and reviews. The Writing game always works. Saved on this device.</span></span>
         </label>
+        {writing ? (
+          <div role="group" aria-labelledby="tries-label" className="mb-4 pl-8 text-sm font-bold">
+            <div id="tries-label">Tries in reviews<span className="block text-xs font-normal text-muted">Wrong strokes before a writing answer counts as wrong.</span></div>
+            <div className="mt-2 flex gap-4">
+              {(['kana', 'kanji'] as const).map((k) => (
+                <label key={k} className="flex items-center gap-2">{k === 'kana' ? 'Kana' : 'Kanji'}
+                  <select aria-label={k === 'kana' ? 'Kana tries' : 'Kanji tries'} className="min-h-11 rounded-xl border-2 border-border bg-surface px-3 text-base font-extrabold" value={tries[k]} onChange={(e) => writeTriesPref.set({ ...tries, [k]: Number(e.target.value) })}>
+                    {WRITE_TRIES_CHOICES.map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </div>
+        ) : null}
         <label className="mb-4 flex items-center gap-3 text-sm font-bold">
           <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={hideEnglish} onChange={(e) => hideEnglishPref.set(e.target.checked)} />
           <span>Hide the English of example sentences<span className="block text-xs font-normal text-muted">Try the Japanese first, then tap Show English. Saved on this device.</span></span>
