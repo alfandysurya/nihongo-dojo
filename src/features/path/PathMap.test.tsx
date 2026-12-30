@@ -25,7 +25,7 @@ vi.mock('../../domain/srs', () => ({ skillStrength: () => 3 }));
 vi.mock('../../data/queries', () => ({
   useCards: () => [],
   useDoneLessons: () => new Map<string, LessonRow>(['l0', 'l1'].map((id) => [id, { lessonId: id, completedAt: 1, accuracy: 1, perfect: true, updatedAt: 1 }])),
-  useToday: () => ({ date: '2026-12-08', xp: 0, goal: 20, goalMet: false, streak: 0, due: 150, newToday: 0 }),
+  useToday: () => ({ date: '2026-12-08', xp: 0, goal: 20, goalMet: false, streak: 0, due: 60, waiting: 90, newToday: 0 }),
 }));
 
 import PathMap from './PathMap';
@@ -33,12 +33,12 @@ import PathMap from './PathMap';
 afterEach(cleanup);
 
 describe('PathMap', () => {
-  it('shows done, current and locked nodes and the review-first banner', () => {
+  it('shows done, current and locked nodes and the paused-lessons banner', () => {
     render(<MemoryRouter><PathMap /></MemoryRouter>);
     expect(screen.getByLabelText('Lesson l1, completed')).toBeTruthy();
     expect(screen.getByLabelText('Lesson l2, start')).toBeTruthy();
     expect(screen.getByLabelText('Lesson l3, locked')).toBeTruthy();
-    expect(screen.getByText(/Review first/)).toBeTruthy();
+    expect(screen.getByText(/New lessons are paused/)).toBeTruthy();
     expect([...document.querySelectorAll('[data-line]')].map((l) => l.getAttribute('data-line'))).toEqual(['done', 'done', 'done', 'next']);
     expect(screen.getByRole('button', { name: /Memory strength 0 of 5/ })).toBeTruthy();
   });

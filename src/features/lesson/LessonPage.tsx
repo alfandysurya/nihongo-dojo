@@ -29,10 +29,11 @@ export default function LessonPage() {
 
   const lesson = env?.content.lessonById.get(id);
   // A lesson you have finished before, or are trying again, has nothing new in it for the daily limit.
+  const held = !!lesson && lesson.newItemIds.length > 0 && !!today && today.waiting > 0 && !!done && !done.has(id) && attempt === 0 && !override && !exercises;
   const gated = !!lesson && !!today && !!done && !done.has(id) && attempt === 0 && today.newToday + lesson.newItemIds.length > settings.newPerDay && !override && !exercises;
 
   useEffect(() => {
-    if (!env || !lesson || !today || !done || gated || exercises) return;
+    if (!env || !lesson || !today || !done || held || gated || exercises) return;
     try {
       const list = buildLesson(lesson, env.ctx, makeRng(Date.now()));
       if (list.length === 0) setError(true);
@@ -40,7 +41,7 @@ export default function LessonPage() {
     } catch {
       setError(true);
     }
-  }, [env, lesson, today, done, gated, exercises]);
+  }, [env, lesson, today, done, held, gated, exercises]);
 
   const onFinish = useCallback(
     async (s: SessionStats) => {
@@ -62,6 +63,19 @@ export default function LessonPage() {
   if (!env || !today || !done) return <LoadingScreen />;
   if (!lesson) return <StudyScreen emoji="🤔" title="Lesson not found" actions={<BackButton onClick={() => navigate('/learn')} label="Back to path" />} />;
   if (error) return <StudyScreen emoji="😕" title="Could not build this lesson" actions={<BackButton onClick={() => navigate('/learn')} label="Back to path" />} />;
+  if (held) {
+    return (
+      <StudyScreen emoji="🔁" title="Reviews first" actions={
+        <>
+          {today.due ? <Button block onClick={() => navigate('/review/session')}>{`Review ${today.due}`}</Button> : null}
+          <Button block variant="outline" onClick={() => setOverride(true)}>Continue anyway</Button>
+          <BackButton onClick={() => navigate('/learn')} />
+        </>
+      }>
+        {today.waiting} more {today.waiting === 1 ? 'review is' : 'reviews are'} waiting beyond today's limit. New lessons open again once you have caught up.
+      </StudyScreen>
+    );
+  }
   if (gated) {
     return (
       <StudyScreen emoji="🛑" title="Daily new limit reached" actions={

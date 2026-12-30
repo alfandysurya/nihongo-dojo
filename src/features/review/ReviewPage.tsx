@@ -8,7 +8,7 @@ import { orderDue } from '../../domain/srs';
 import { SRS } from '../../domain/srs.config';
 import { checkAchievements, logPracticeAnswer, recordReview } from '../../data/repo';
 import { markGotIt } from '../../app/gotIt';
-import { useBank, useCardMap, useDueCards } from '../../data/queries';
+import { useBank, useCardMap, useDueCards, useToday } from '../../data/queries';
 import { Button } from '../../ui/Button';
 import { goBack } from '../../ui/goBack';
 import { SessionPlayer } from '../lesson/SessionPlayer';
@@ -32,7 +32,8 @@ export default function ReviewPage() {
   const nextLessonStep = nextStep?.kind === 'lesson' ? nextStep : null;
   const bank = useBank();
   const [now, setNow] = useState(() => Date.now());
-  const due = useDueCards(now);
+  const due = useDueCards(now, !!tag);
+  const overLimit = useToday(now)?.waiting ?? 0; // due, but over today's limit
   const [round, setRound] = useState<Round | null>(null);
   const [roundNo, setRoundNo] = useState(0);
 
@@ -121,8 +122,8 @@ export default function ReviewPage() {
 
   if (!round) {
     return (
-      <StudyScreen emoji="✅" title="All caught up" actions={<>{nextLessonStep ? <Button block onClick={() => navigate(nextLessonStep.to)}>{nextLessonStep.label}</Button> : null}<Button block variant={nextLessonStep ? 'outline' : 'primary'} onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
-        {tag ? `No cards due for tag "${tag}".` : 'No reviews due right now. Nice work!'}
+      <StudyScreen emoji="✅" title={overLimit && !tag ? 'Done for today' : 'All caught up'} actions={<>{nextLessonStep ? <Button block onClick={() => navigate(nextLessonStep.to)}>{nextLessonStep.label}</Button> : null}<Button block variant={nextLessonStep ? 'outline' : 'primary'} onClick={() => navigate('/review')}>Back to Review</Button><Button block variant="secondary" onClick={() => navigate('/practice')}>Typing challenge</Button></>}>
+        {tag ? `No cards due for tag "${tag}".` : overLimit ? `${overLimit} more wait for another day.` : 'No reviews due right now. Nice work!'}
       </StudyScreen>
     );
   }
@@ -186,7 +187,7 @@ export default function ReviewPage() {
       onQuit={() => navigate('/review')}
       headerRight={(left) => `${left + waiting} left`}
       quitNote="Answers so far are saved. The rest stay due."
-      summaryNote={more ? `${remaining} more due` : 'All caught up'}
+      summaryNote={more ? `${remaining} more due` : overLimit && !tag ? `Done for today. ${overLimit} more wait for another day.` : 'All caught up'}
       continueLabel={more ? 'Another round' : nextLessonStep?.label ?? 'Done'}
       onContinue={() => {
         if (more) {

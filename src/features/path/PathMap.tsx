@@ -233,13 +233,13 @@ export default function PathMap() {
     counter += track.skills.find((s) => s.id === sid)?.lessonIds.length ?? 0;
   }
   const complete = trackComplete(track, done);
-  const due = today?.due ?? 0;
+  const waiting = today?.waiting ?? 0;
 
   return (
     <div className="mx-auto max-w-xl p-4 md:max-w-2xl lg:max-w-3xl lg:py-8">
-      {due > 100 && (
-        <Link to="/review/session" className="mb-4 block rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 font-extrabold">
-          Review first: {due} reviews are waiting. New lessons can wait.
+      {waiting > 0 && (
+        <Link to="/review" className="mb-4 block rounded-2xl border-2 border-warning-dark bg-warning/20 p-3 font-extrabold">
+          New lessons are paused until you catch up on reviews.
         </Link>
       )}
       <div role="tablist" aria-label="Track" style={{ viewTransitionName: 'nd-tracks' }} className="glass sticky top-[max(0.5rem,env(safe-area-inset-top))] z-20 -mx-2 mb-4 flex gap-2 rounded-2xl border-2 border-border/60 p-1.5 shadow-[0_2px_12px_rgb(0_0_0/0.08)] md:top-(--float-top)">

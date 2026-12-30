@@ -7,7 +7,7 @@ import type {
 } from '../domain/model';
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { newlyEarned, type AchievementSummary } from '../domain/achievements';
-import { applyRating, ladder, cardId } from '../domain/srs';
+import { applyRating, ladder, cardId, NOT_SCHEDULED } from '../domain/srs';
 import { itemLearned, learnedCardIds, withLearnedLessons } from '../domain/lessonDone';
 import { gainExtra, pointsOf } from '../domain/points';
 import type { Exercise, ExerciseResult } from '../domain/exercise';
@@ -300,7 +300,6 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
     const hasCards = (await db.cards.where('itemId').equals(have.wordId).count()) > 0;
     if (keepStoredPick(have, hasCards, (await recentOf()).has(have.wordId))) return { date, itemId: have.wordId, action: have.action };
   }
-  await reviewSkippedVocabOfDay(now);
 
   const index = await getIndex();
   const lessons = await db.lessons.toArray();
@@ -328,23 +327,36 @@ export async function getOrPickVocabOfDay(now: number): Promise<{ date: string; 
   });
 }
 
-/** Words of the day from the last 3 days that were shown but never added or marked: put them in
- *  today's review (stage 1, due now) so every word you saw comes back the next day. Never lowers a card. */
-export async function reviewSkippedVocabOfDay(now: number): Promise<number> {
+/** Repair: until 2026-12-30 a word of the day you only saw (no Add, no Got it) was put into reviews without being taught.
+ *  Takes the ones you never learned out again: their cards go back to New with no date, so finishing the word's lesson
+ *  starts them as usual. A word stays in reviews when anything says you know it: a right review answer, an answer
+ *  outside reviews, a finished lesson that teaches it, or Add / Got it on another day. My bank words stay too (you chose
+ *  them). Safe to run again. Returns how many cards changed. */
+export async function pauseUnlearnedVocabOfDay(now: number): Promise<number> {
   const today = studyDate(now);
-  const recent = (await db.vocabOfDay.toArray()).filter((r) => r.date < today && !r.action && r.date >= studyDate(now - 3 * 86_400_000));
-  if (!recent.length) return 0;
-  const items = [...(await resolveItems(recent.map((r) => r.wordId))).values()];
+  const shown = await db.vocabOfDay.toArray();
+  const acted = new Set(shown.filter((r) => r.action).map((r) => r.wordId));
+  const skipped = [...new Set(shown.filter((r) => r.date < today && !r.action).map((r) => r.wordId))].filter((id) => !acted.has(id) && !id.startsWith('bank:'));
+  if (!skipped.length) return 0;
+  const index = await getIndex();
+  const lessons = [...index.n5.lessons, ...index.n4.lessons];
   return writeTx(async (ctx) => {
-    let added = 0;
-    for (const item of items) {
-      for (const facet of facetsFor(item)) {
-        if (await db.cards.get(cardId(item.id, facet))) continue;
-        await ctx.put('cards', { ...ladder.introduce(item.id, facet, now, 1), dueAt: now });
-        added++;
+    const finished = new Set((await db.lessons.toArray()).map((l) => l.lessonId));
+    const taught = new Set(lessons.filter((l) => finished.has(l.id)).flatMap((l) => l.newItemIds));
+    let n = 0;
+    for (const itemId of skipped) {
+      if (taught.has(itemId)) continue;
+      const cards = await db.cards.where('itemId').equals(itemId).toArray();
+      if (!cards.length || cards.some((c) => c.orphaned || c.stage !== 1 || c.correct > 0)) continue;
+      // Answers from before 0.4.0 don't say where they were given: count them as learned rather than guess.
+      const answers = await db.answers.where('cardId').anyOf(cards.map((c) => c.id)).toArray();
+      if (answers.some((a) => a.src !== 'review' && a.src !== 'practice')) continue;
+      for (const c of cards) {
+        await ctx.put('cards', { ...c, stage: 0, points: 0, dueAt: NOT_SCHEDULED });
+        n++;
       }
     }
-    return added;
+    return n;
   });
 }
 

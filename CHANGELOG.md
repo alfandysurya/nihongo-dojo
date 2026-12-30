@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Fixed
+- Reviews no longer ask words you never learned. A word of the day you only looked at used to go into the next day's reviews; now it
+  only does when you tap "Add to my reviews" or "Got it". Words that got in that way and that you never answered right leave your
+  reviews, and come back when you finish their lesson.
 - Weakest items in Review shows the word instead of a code for about 150 words, such as 赤い. Tapping one opens its page, and it now
   leaves the list once you get it right.
 - iPhone: answer sounds went silent once a word had been read aloud (the voice takes over the phone's audio and leaves the sound
@@ -30,6 +33,8 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   words you already know show as done.
 
 ### Added
+- A daily review limit, 60 to start with. Change it in Settings under "Reviews per day". When more are due, the most overdue come first
+  and the rest wait for another day. New lessons pause until you catch up; you can still open one with "Continue anyway".
 - Example sentences do more for you:
   - 267 short sentences of our own for the 241 words of Minna lessons 1 to 5, made of words and grammar from that lesson or
     earlier. They replace the harder Tatoeba ones for those words, and give a sentence to words that had none.

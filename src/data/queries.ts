@@ -6,7 +6,8 @@ import type { ActivityRow, AnswerRow, BankRow, Card, Item, LessonRow, SettingsRo
 import { DEFAULT_SETTINGS } from '../domain/model';
 import { writingPref } from '../app/writingPref';
 import { dueCutoff, studyDate } from '../domain/time';
-import { isServed } from '../domain/srs';
+import { isServed, todaysReviews } from '../domain/srs';
+import { SRS } from '../domain/srs.config';
 import { withLearnedLessons } from '../domain/lessonDone';
 import { computeStreak } from '../domain/streak';
 import { levelProgress } from '../domain/xp';
@@ -27,9 +28,17 @@ export function useCardMap(): Map<string, Card> | undefined {
   const cards = useCards();
   return useMemo(() => (cards ? new Map(cards.map((c) => [c.id, c])) : undefined), [cards]);
 }
-export function useDueCards(now: number): Card[] | undefined {
+const allDue = (now: number, writing: boolean) => db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned && isServed(c, writing)).toArray();
+/** Due cards within the daily review limit (Settings), and how many wait for another day. */
+export async function dueToday(now: number, writing: boolean): Promise<{ today: Card[]; waiting: number }> {
+  const date = studyDate(now);
+  const [due, activity, settings] = await Promise.all([allDue(now, writing), db.activity.filter((a) => a.date === date).toArray(), db.settings.get('settings')]);
+  return todaysReviews(due, now, settings?.reviewsPerDay ?? SRS.reviewsPerDay, activity.reduce((n, a) => n + a.reviews, 0));
+}
+/** Cards to review now: today's share of the due cards, or every due card with `all` (reviewing one tag). */
+export function useDueCards(now: number, all = false): Card[] | undefined {
   const writing = writingPref.use();
-  return useLiveQuery(() => db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned && isServed(c, writing)).toArray(), [now, writing]);
+  return useLiveQuery(async () => (all ? allDue(now, writing) : (await dueToday(now, writing)).today), [now, writing, all]);
 }
 export function useLessons(): Map<string, LessonRow> | undefined {
   const rows = useLiveQuery(() => db.lessons.toArray(), []);
@@ -58,23 +67,23 @@ export function useVocabOfDayHistory(): VocabOfDayRow[] | undefined {
   return useLiveQuery(async () => (await db.vocabOfDay.toArray()).sort((a, b) => b.date.localeCompare(a.date)), []);
 }
 
-export interface Today { date: string; xp: number; goal: number; goalMet: boolean; streak: number; due: number; newToday: number }
+export interface Today { date: string; xp: number; goal: number; goalMet: boolean; streak: number; /** Reviews left in today's share. */ due: number; /** Due reviews over the daily limit. */ waiting: number; newToday: number }
 /** Today's totals, summed over every device's activity rows of the study date. */
 export function useToday(now: number): Today | undefined {
   const writing = writingPref.use();
   const date = studyDate(now);
   const minute = Math.floor(now / 60_000);
   return useLiveQuery(async () => {
-    const [activity, vocab, freezes, settings, due] = await Promise.all([
+    const [activity, vocab, freezes, settings, reviews] = await Promise.all([
       db.activity.toArray(), db.vocabOfDay.toArray(), db.freezes.toArray(), db.settings.get('settings'),
-      db.cards.where('dueAt').belowOrEqual(dueCutoff(now)).filter((c) => !c.orphaned && isServed(c, writing)).count(),
+      dueToday(now, writing),
     ]);
     const goal = (settings ?? DEFAULT_SETTINGS).goal;
     const xpMap = xpByDate(activity, vocab);
     const xp = xpMap.get(date) ?? 0;
     const streak = computeStreak(metDates(xpMap, goal), new Set(freezes.map((f) => f.date)), date);
     const newToday = activity.filter((a) => a.date === date).reduce((s, a) => s + a.newItems, 0);
-    return { date, xp, goal, goalMet: xp >= goal, streak, due, newToday };
+    return { date, xp, goal, goalMet: xp >= goal, streak, due: reviews.today.length, waiting: reviews.waiting, newToday };
   }, [date, minute, writing]);
 }
 

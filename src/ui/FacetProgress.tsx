@@ -4,6 +4,7 @@ import { useItemAnswers } from '../data/queries';
 import type { AnswerRow, Card, Stage } from '../domain/model';
 import { DAY_MS, startOfStudyDay } from '../domain/time';
 import { POINTS, levelProgress, levelTop, pointsOf } from '../domain/points';
+import { NOT_SCHEDULED } from '../domain/srs';
 import { STAGE_NAMES, StageChip, stageColor } from './StageChip';
 
 export type FacetCard = Pick<Card, 'stage' | 'correct' | 'wrong' | 'lastSeenAt' | 'dueAt' | 'points' | 'lastDelta' | 'lastShield'>;
@@ -110,6 +111,7 @@ function SkillBar({ card, list }: { card: FacetCard | undefined; list: AnswerRow
 function proof(f: FacetRow, now: number): string[] {
   const c = f.card;
   if (!c) return [f.notStarted ?? 'Not started yet.'];
+  if (c.dueAt === NOT_SCHEDULED) return ['Not learned yet. It joins your reviews when you finish its lesson.'];
   const lines: string[] = [];
   const total = c.correct + c.wrong;
   lines.push(total ? `${c.correct} right, ${c.wrong} missed in reviews${c.lastSeenAt ? `, last tested ${dayWord(c.lastSeenAt, now)}` : ''}.` : c.stage ? 'Learned in a lesson, not reviewed yet.' : 'In your reviews, waiting for its first test.');

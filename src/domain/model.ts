@@ -119,6 +119,7 @@ export interface SettingsRow {
   id: 'settings';
   goal: 10 | 20 | 30 | 50;
   newPerDay: number; // default 15
+  reviewsPerDay?: number; // unset (rows saved before the limit existed): SRS.reviewsPerDay
   examDate: string | null; // YYYY-MM-DD
   placementDone: boolean;
   speedTapBest: number;
