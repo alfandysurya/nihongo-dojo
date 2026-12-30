@@ -33,7 +33,7 @@ vi.mock('../content/load', () => ({
 }));
 
 import { db, SYNCED_TABLES } from './db';
-import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, reviewSkippedVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards, reconcileContent, saveExamPart } from './repo';
+import { completeLesson, getDeviceId, recordReview, saveBankItem, saveSettings, deleteBankItem, ensureCards, pauseUnlearnedVocabOfDay, getOrPickVocabOfDay, actOnVocabOfDay, rateCard, backfillWriteCards, reconcileContent, saveExamPart } from './repo';
 import { studyDate } from '../domain/time';
 import { exportBackup, readBackup, resetProgress } from './backup';
 import { xpByDate } from './derive';
@@ -175,14 +175,51 @@ describe('repo', () => {
     expect(await db.answers.count()).toBe(1);
   });
 
-  it('puts a skipped word of the day into the next day\'s review', async () => {
-    await db.vocabOfDay.put({ date: studyDate(NOW), wordId: 'word:2', action: '', actedAt: null, updatedAt: 0 });
+  describe('words of the day you only saw', () => {
     const next = NOW + 86_400_000;
-    expect(await reviewSkippedVocabOfDay(next)).toBe(2);
-    const c = (await db.cards.get('word:2#meaning'))!;
-    expect(c.stage).toBe(1);
-    expect(c.dueAt).toBeLessThanOrEqual(next);
-    expect(await reviewSkippedVocabOfDay(next)).toBe(0); // only once
+    const skip = (wordId: string) => db.vocabOfDay.put({ date: studyDate(NOW), wordId, action: '', actedAt: null, updatedAt: 0 });
+    const answer = (src?: 'review' | 'lesson', correct = false) => ({ id: `a-${src}`, cardId: 'word:2#meaning', at: NOW, correct, given: '', expected: '', ms: 1, src, updatedAt: 0 });
+
+    it('are not put into reviews', async () => {
+      await skip('word:2');
+      await getOrPickVocabOfDay(next);
+      expect(await db.cards.count()).toBe(0);
+    });
+
+    it('leave reviews when they were put there unlearned, also after a miss, and their lesson starts them again', async () => {
+      await skip('word:1');
+      await ensureCards(['word:1'], 1, NOW);
+      const card = (await db.cards.get('word:1#meaning'))!;
+      await recordReview(card, { cardId: card.id, correct: false, given: '', expected: 'water', ms: 5 }, next);
+      expect(await pauseUnlearnedVocabOfDay(next)).toBe(2);
+      expect(await db.cards.where('dueAt').belowOrEqual(next + 365 * 86_400_000).count()).toBe(0);
+      expect(await pauseUnlearnedVocabOfDay(next)).toBe(0); // safe to run again
+      await completeLesson(lessonA as never, result, next);
+      const c = (await db.cards.get('word:1#meaning'))!;
+      expect(c.stage).toBe(1);
+      expect(c.dueAt).toBeLessThanOrEqual(next + 86_400_000);
+      expect(await pauseUnlearnedVocabOfDay(next + 86_400_000)).toBe(0); // learned now: stays
+    });
+
+    it('stay when you know them: a right review, an answer outside reviews, a finished lesson, or Got it', async () => {
+      await skip('word:2');
+      await ensureCards(['word:2'], 1, NOW);
+      const card = (await db.cards.get('word:2#meaning'))!;
+      await db.cards.put({ ...card, correct: 1 });
+      expect(await pauseUnlearnedVocabOfDay(next)).toBe(0);
+      await db.cards.put(card);
+      for (const src of ['lesson', undefined] as const) {
+        await db.answers.put(answer(src));
+        expect(await pauseUnlearnedVocabOfDay(next)).toBe(0);
+        await db.answers.clear();
+      }
+      await db.vocabOfDay.put({ date: studyDate(NOW - 20 * 86_400_000), wordId: 'word:2', action: 'known', actedAt: 1, updatedAt: 0 });
+      expect(await pauseUnlearnedVocabOfDay(next)).toBe(0);
+      await db.vocabOfDay.clear();
+      await skip('word:1');
+      await completeLesson(lessonA as never, { ...result, answers: [] }, NOW);
+      expect(await pauseUnlearnedVocabOfDay(next)).toBe(0);
+    });
   });
 
   it('"Got it" on the word of the day brings it back tomorrow', async () => {

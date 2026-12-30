@@ -18,7 +18,7 @@ export function pickVocabOfDay(i: VocabPickInput): string | null {
 }
 
 /** Keep a stored pick for today unless you never acted on it and it is no longer new: it already has review cards
- *  (added some other way, e.g. a skipped word of the day put into review) or it was shown in the last 14 days. */
+ *  (added some other way, e.g. by its lesson) or it was shown in the last 14 days. */
 export function keepStoredPick(row: { wordId: string; action: string }, hasCards: boolean, shownRecently: boolean): boolean {
   return !!row.action || (!hasCards && !shownRecently);
 }

@@ -7,6 +7,9 @@ and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 ### Fixed
+- Reviews no longer ask words you never learned. A word of the day you only looked at used to go into the next day's reviews; now it
+  only does when you tap "Add to my reviews" or "Got it". Words that got in that way and that you never answered right leave your
+  reviews, and come back when you finish their lesson.
 - Weakest items in Review shows the word instead of a code for about 150 words, such as 赤い. Tapping one opens its page, and it now
   leaves the list once you get it right.
 - iPhone: answer sounds went silent once a word had been read aloud (the voice takes over the phone's audio and leaves the sound

@@ -22,6 +22,9 @@ export function splitCardId(id: string): { itemId: string; facet: string } {
   return at < 0 ? { itemId: id, facet: '' } : { itemId: id.slice(0, at), facet: id.slice(at + 1) };
 }
 
+/** dueAt of a card that waits for its lesson: it never comes up in reviews until something raises it. */
+export const NOT_SCHEDULED = Number.MAX_SAFE_INTEGER;
+
 function dueFor(stage: Stage, now: number): number {
   return stage === 0 ? now : startOfNextStudyDay(now);
 }
